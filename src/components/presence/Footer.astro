@@ -40,6 +40,7 @@ const year = new Date().getUTCFullYear();
         <h2>Contacto</h2>
         <a href="mailto:hola@juancapower.com">hola@juancapower.com</a>
         <a href={path('agenda')}>Conversemos <span aria-hidden="true">↗</span></a>
+        <QuickWhatsApp />
       </div>
     </div>
     <div class="footer-bottom">
@@ -50,7 +51,6 @@ const year = new Date().getUTCFullYear();
       <p class="footer-copyright">© {year} JuanCa Power.</p>
       {!leanRelease && <p class="footer-note">Staging · Validación previa al lanzamiento.</p>}
     </div>
-    <QuickWhatsApp />
   </div>
 </footer>
 <style>
