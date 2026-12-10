@@ -4,6 +4,7 @@ import { socialIcons } from '../data/social-icons';
 ---
 <a class="quick-whatsapp" href={whatsapp} aria-label="Escribir a JuanCa Power por WhatsApp">
   <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d={socialIcons.whatsapp} /></svg>
+  <span>WhatsApp</span>
 </a>
 <style>
   .quick-whatsapp {
@@ -22,6 +23,21 @@ import { socialIcons } from '../data/social-icons';
     box-shadow: 0 4px 16px #0b0d1766;
   }
   .quick-whatsapp:hover { background: #304bcf; }
+  .quick-whatsapp span { display: none; }
+  @media (max-width: 860px) {
+    .quick-whatsapp {
+      position: static;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      inline-size: fit-content;
+      padding-inline: 1rem;
+      border-radius: 2rem;
+      margin-block-start: .5rem;
+    }
+    .quick-whatsapp span { display: inline; }
+  }
   .quick-whatsapp:focus-visible { outline: 3px solid #f1e5ac; outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     .quick-whatsapp { animation: quick-whatsapp-in 280ms ease-out; transition: transform 160ms ease-out, background-color 160ms ease-out; }
