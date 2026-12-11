@@ -8,7 +8,44 @@ const links = [{name:'Coaching POWER 4',url:live ? path('coaching') : path('conc
   <a class="presence-brand" href={path(live ? '' : 'conceptos')} aria-label={live ? 'JuanCa Power, inicio' : 'JuanCa Power, propuestas de diseño'}><img src={`${path()}images/isotipo.png`} alt="" width="34" height="34" /><span>JUANCA <strong>POWER</strong></span></a>
   <nav class="presence-nav" aria-label="Navegación principal">{links.map(link => <a href={link.url}>{link.name}</a>)}</nav>
   <a class="presence-header-cta" href={booking}>Agenda tu sesión <Arrow /></a>
-  <details class="presence-menu"><summary>Menú <span aria-hidden="true">＋</span></summary><nav aria-label="Navegación móvil">{links.map(link => <a href={link.url}>{link.name}</a>)}{live && ['test-power4','comunidad','recursos','sobre-mi','contacto'].map((route,i)=><a href={path(route)}>{['Mapa POWER 4','Comunidad','Recursos','Sobre mí','Contactar'][i]}</a>)}</nav></details>
+  <details class="presence-menu">
+    <summary>Menú <i aria-hidden="true"></i></summary>
+    <nav aria-label="Navegación móvil">
+      <div class="menu-featured">
+        {links.map(link => <a href={link.url}>{link.name}<Arrow /></a>)}
+      </div>
+      {live && <div class="menu-directory">
+        {[['test-power4','Mapa POWER 4'],['comunidad','Comunidad'],['recursos','Recursos'],['sobre-mi','Sobre mí'],['contacto','Contactar']].map(([route,name]) => <a href={path(route)}>{name}</a>)}
+      </div>}
+    </nav>
+  </details>
 </header>
 
 {live && <nav class="explore-nav presence-wrap" aria-label="Más de JuanCa Power">{['test-power4','comunidad','recursos','sobre-mi','contacto'].map((route,i)=><a href={path(route)}>{['Mapa POWER 4','Comunidad','Recursos','Sobre mí','Contactar'][i]}</a>)}</nav>}
+
+<style>
+  @media (max-width:900px) {
+    .presence-menu summary { justify-content:center; gap:8px; padding-inline:10px; border:1px solid currentColor; border-radius:24px; font-size:.75rem; }
+    summary i { width:14px; height:8px; border-block:1.5px solid currentColor; }
+    details[open] summary i { height:0; border-bottom:0; }
+    .presence-menu nav { top:calc(100% - 2px); background:#101420; border-radius:16px; border-top:2px solid #f1e5ac; padding:12px 20px; box-shadow:0 16px 36px #05071066; max-height:65dvh; overflow:auto; }
+    .menu-featured a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 0; border-bottom:1px solid #727b8959; font-size:clamp(1rem,4vw,1.35rem); font-weight:700; text-decoration:none; }
+    .menu-featured svg { width:17px; }
+    .menu-directory { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; padding-block:8px; }
+    .menu-directory a { display:flex; align-items:center; min-height:44px; padding:4px 0; text-decoration:none; }
+    .presence-menu nav a:focus-visible, summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  }
+</style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.presence-menu');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (menu?.open && event.target instanceof Element &&
+      (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
+  });
+</script>
