@@ -36,7 +36,8 @@ import { socialIcons } from '../data/social-icons';
   }
   .quick-whatsapp:focus-visible { outline: 3px solid #f1e5ac; outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
-    .quick-whatsapp { animation: quick-whatsapp-in 280ms ease-out; transition: transform 160ms ease-out, background-color 160ms ease-out; }
+    .quick-whatsapp { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+    .quick-whatsapp svg { animation: quick-whatsapp-in 280ms ease-out; }
     .quick-whatsapp:hover { transform: scale(1.06); }
     @keyframes quick-whatsapp-in { from { transform: scale(.92); } }
   }
