@@ -1,12 +1,10 @@
-# Home · Experiencia y autoridad
+# Home · Experiencia y encuentros
 
-Stage Presence conserva el hero, la oferta, el método POWER 4 y el carrusel de diez fotos de experiencias del PR #15.
+La galería de diez fotos conserva el hero, la oferta y el método POWER 4. En escritorio la fotografía principal se acompaña de dos vistas seleccionables. En móvil hay una tira de miniaturas y desplazamiento táctil. Sin JavaScript se puede recorrer la galería mediante desplazamiento nativo.
 
-## He compartido escenario con...
+## Encuentros dentro y fuera del escenario
 
-La sección de autoridad usa siete fotos de encuentros, un panel expandido desde 1100 px y una tira nativa con scroll-snap en tamaños menores. La tira también funciona sin JavaScript. En escritorio, los botones indican el panel seleccionado y admiten Tab, flechas, Inicio, Fin, Enter y Espacio. La transición se elimina con movimiento reducido. Las menciones de Ana Pierr, Regina Carrot, Rita Denegri y Gisela Rosales aparecen en texto.
-
-Las fotos fueron suministradas por JuanCa Power en el brief de Visual Authority 2.0. Los pies y textos alternativos describen lo visible. Las imágenes documentan encuentros, sin afirmar avales ni alianzas comerciales. Alcance de revisión y publicación limitado a staging.
+Solo se muestran las siete fotografías compartidas con JuanCa que ya figuraban en la Home. Los nombres acompañan a sus fotos, sin menciones adicionales ni afirmaciones de avales o alianzas comerciales.
 
 | Persona | Original de Cloudinary | Orientación y contexto |
 | --- | --- | --- |
@@ -18,4 +16,4 @@ Las fotos fueron suministradas por JuanCa Power en el brief de Visual Authority 
 | Héctor Raúl González | `JuanCa-Power-Hector-Raul-Gonzalez_taisqx.jpg` | 1126 × 1500, ambos en una terraza. |
 | Jorge Loza | `juanca_y_jorge_loza_tyijnt.jpg` | 960 × 1280, ambos ante el cartel «Libera tu propósito». |
 
-Derivados locales WebP de 360 y hasta 720 px. Se respeta la orientación original y se usa un punto focal por foto, con un ajuste independiente para el panel estrecho. Las fotos son lazy, sin consultas a Cloudinary al navegar. Capturas y pruebas de 360, 390, 768, 1024 y 1440 px en el artefacto `browser-evidence` de CI.
+Los retratos se sirven en WebP de 360 y hasta 720 px. Las imágenes se cargan desde el sitio al acercarse a la galería. El visor muestra el encuadre completo y permite recorrer cada colección con los botones, las flechas o los gestos táctiles. Escape cierra el visor y devuelve el foco al elemento de origen.

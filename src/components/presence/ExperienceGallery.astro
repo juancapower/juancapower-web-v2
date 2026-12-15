@@ -1,23 +1,85 @@
 ---
 import photos from '../../data/home-experience.json';
 import { path } from '../../data/site';
+import Arrow from './Arrow.astro';
 import '../../styles/home-experience.css';
+
+const number = (i: number) => String(i + 1).padStart(2, '0');
+const photoUrl = (slug: string, width: number) => path() + `images/experience/${slug}-${width}.webp`;
 ---
 <section class="presence-experience presence-experience-editorial" id="experiencia" aria-labelledby="experience-title" data-experience-reel>
   <div class="presence-wrap">
-    <div class="experience-top"><p class="presence-kicker">EN ESCENA · CON PERSONAS</p><h2 id="experience-title">La presencia<br />también se comparte.</h2><p>Del auditorio a una mesa de trabajo. Una selección de momentos reales de mis conferencias y encuentros con equipos.</p></div>
-    <div class="reel-toolbar" data-reel-controls hidden>
-      <p class="reel-hint">Recorre los encuentros<span class="reel-touch"> · Desliza para explorar</span></p>
-      <div class="reel-navigation"><button type="button" data-reel-prev aria-label="Fotografía anterior" aria-controls="experience-reel" disabled><span aria-hidden="true">←</span></button><p class="reel-count" role="status" aria-live="polite" aria-atomic="true"><span class="reel-sr">Fotografía </span><span data-reel-index>01</span><span aria-hidden="true"> / </span><span class="reel-sr"> de </span>{String(photos.length).padStart(2,'0')}</p><button type="button" data-reel-next aria-label="Fotografía siguiente" aria-controls="experience-reel"><span aria-hidden="true">→</span></button></div>
+    <header class="reel-header">
+      <div>
+        <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
+        <h2 id="experience-title">La presencia<br/> también se comparte.</h2>
+      </div>
+      <div class="reel-navigation" data-reel-controls hidden>
+        <p class="reel-count" role="status" aria-atomic="true">
+          <span class="reel-sr">Fotografía </span><strong data-reel-index>01</strong>
+          <span aria-hidden="true"> / </span><span class="reel-sr"> de </span>{photos.length}
+        </p>
+        <button type="button" data-reel-prev aria-label="Fotografía anterior" aria-controls="experience-reel" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <button type="button" data-reel-next aria-label="Fotografía siguiente" aria-controls="experience-reel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="reel-mosaic">
+      <div class="reel-feature">
+        <div class="experience-reel" id="experience-reel" role="region" aria-roledescription="carrusel" aria-label="Conferencias y trabajo con equipos" tabindex="0">
+          {photos.map((photo,i) => (
+            <figure class="experience-slide" role="group" aria-roledescription="diapositiva" aria-label={`${i+1} de ${photos.length}`} data-reel-slide>
+              <div class="reel-image">
+                <img src={photoUrl(photo.slug,960)}
+                  srcset={photo.variants.map(w => `${photoUrl(photo.slug,w)} ${w}w`).join(', ')}
+                  sizes="(max-width:800px) 94vw, (max-width:1440px) 60vw, 880px"
+                  width={photo.width} height={photo.height} alt={photo.alt}
+                  style={`object-position:${photo.position}`} loading="lazy" decoding="async"
+                  data-large={photoUrl(photo.slug,photo.variants[2])} data-preview={photoUrl(photo.slug,480)} />
+              </div>
+              <figcaption><span>{photo.category}</span><h3>{photo.title}</h3></figcaption>
+            </figure>
+          ))}
+        </div>
+        <button type="button" class="reel-expand" data-reel-controls hidden aria-label="Ampliar fotografía" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+        </button>
+      </div>
+      <div class="reel-related" data-reel-controls hidden>
+        {[1,8].map(offset => (
+          <button type="button" data-offset={offset} aria-controls="experience-reel">
+            <img src={photoUrl(photos[offset].slug,480)} width="480" height="320" alt="" loading="lazy" decoding="async"/>
+            <span>{photos[offset].title}</span><Arrow />
+          </button>
+        ))}
+      </div>
     </div>
-    <div class="experience-reel" id="experience-reel" role="region" aria-roledescription="carrusel" aria-label="Conferencias y trabajo con equipos" tabindex="0">
-      {photos.map((photo,i)=><figure class="experience-slide" role="group" aria-roledescription="diapositiva" aria-label={`${i+1} de ${photos.length}`} data-reel-slide>
-        <div class="reel-image"><img src={`${path()}images/experience/${photo.slug}-960.webp`} srcset={photo.variants.map(w=>`${path()}images/experience/${photo.slug}-${w}.webp ${w}w`).join(', ')} sizes="(max-width:700px) 88vw, (max-width:1280px) 80vw, 1020px" width={photo.width} height={photo.height} alt={photo.alt} style={`object-position:${photo.position}`} loading="lazy" decoding="async" /></div>
-        <figcaption><div><span class="reel-category">{photo.category}</span><h3>{photo.title}</h3><p>{photo.caption}</p></div><span class="reel-frame-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span></figcaption>
-      </figure>)}
+    <div class="reel-thumbnails" role="group" aria-label="Elegir una fotografía" data-reel-controls hidden>
+      {photos.map((photo,i) => (
+        <button type="button" data-reel-thumb={i} aria-label={`Ver fotografía ${number(i)}: ${photo.title}`} aria-pressed={i===0?'true':'false'} aria-controls="experience-reel">
+          <img src={photoUrl(photo.slug,160)} width="160" height="107" alt="" loading="lazy" decoding="async" />
+        </button>
+      ))}
     </div>
-    <div class="reel-thumbnails" role="group" aria-label="Elegir una fotografía" data-reel-controls hidden>{photos.map((photo,i)=><button type="button" data-reel-thumb={i} aria-label={`Ver fotografía ${String(i+1).padStart(2,'0')}: ${photo.title}`} aria-pressed={i===0?'true':'false'} aria-controls="experience-reel"><img src={`${path()}images/experience/${photo.slug}-160.webp`} width="160" height="107" alt="" loading="lazy" decoding="async" /><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span></button>)}</div>
-    <div class="reel-next"><p>¿Qué conversación quieres abrir en tu organización?</p><a class="presence-button" href={path('speaker')}>Solicita una conferencia o taller <span aria-hidden="true">→</span></a></div>
+    <div class="reel-next">
+      <p>¿Qué conversación quieres abrir en tu organización?</p>
+      <a class="presence-button" href={path('speaker')}>Solicita una conferencia o taller <Arrow /></a>
+    </div>
   </div>
 </section>
+<dialog class="photo-viewer" aria-label="Fotografía ampliada">
+  <button type="button" class="viewer-close" aria-label="Cerrar fotografía" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+  </button>
+  <img alt="" />
+  <div class="viewer-controls">
+    <button type="button" aria-label="Imagen anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+    <p role="status" aria-atomic="true"></p>
+    <button type="button" aria-label="Imagen siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </div>
+</dialog>
 <script>import '../../scripts/experience-reel';</script>

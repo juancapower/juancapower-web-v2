@@ -16,7 +16,24 @@ for (const width of [360,390,768,1024,1440]) {
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    await expect(page.locator('h1')).toHaveCount(1);
    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content','noindex,nofollow');
-   for(const image of await page.locator('img').all()){await image.scrollIntoViewIfNeeded();expect(await image.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);}
+   if (route === 'stage-presence/') {
+    // The viewer receives its image only when a visitor opens it.
+    await page.getByRole('button', {name:'Ampliar fotografía'}).click();
+    const viewer = page.locator('.photo-viewer');
+    await expect(viewer).toBeVisible();
+    await viewer.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+   }
+   for (const image of await page.locator('img').all()) {
+    if (await image.isVisible()) {
+     await image.scrollIntoViewIfNeeded();
+    } else {
+     // Validate the alternate breakpoint's thumbnails without scrolling to hidden content.
+     await image.evaluate((img: HTMLImageElement) => { img.loading = 'eager'; });
+    }
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+   }
    await page.evaluate(()=>scrollTo(0,0));
    if(!route.startsWith('wireframes')){
     const hero=page.locator('.stage-hero,.editorial-hero');
