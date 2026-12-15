@@ -1,4 +1,5 @@
 import {speakerRequest} from './speaker.mjs';
+import {mapRequest} from './map-delivery.mjs';
 import {releaseAvailable,recipientAllowed} from './release-gate.mjs';
 import consentTexts from './consent-texts.json' with {type:'json'};
 import {BrevoAdapter} from './brevo.mjs';
@@ -27,6 +28,7 @@ export function createHandler({fetcher=fetch,synthetic=false}={}){return async f
  if(!origin||!allowed.includes(origin))return reply(403,{error:'ORIGIN'});
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'}});
  if(url.pathname==='/v1/speaker'||url.pathname==='/v1/orientation')return speakerRequest(request,env,fetcher,reply,hmac);
+ if(url.pathname==='/v1/map/report')return mapRequest(request,env,fetcher,reply,hmac);
  const local=synthetic&&fetcher!==globalThis.fetch&&env.TEST_MODE==='local'&&['127.0.0.1','localhost'].includes(url.hostname);
  if(env.CAPTURE_ENABLED!=='true'||env.PRIVACY_APPROVED!=='true'||(!local&&env.LIVE_SENDS_ENABLED!=='true'))return reply(503,{error:'DISABLED'});
  if(!local&&!releaseAvailable(env))return reply(503,{error:'RELEASE_NOT_APPROVED'});

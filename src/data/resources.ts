@@ -1,4 +1,5 @@
-export const resources=[{title:'Mapa POWER 4',kind:'Autopercepción interactiva',description:'Doce afirmaciones para observar tu momento actual. Sin registro y con cálculo local.',route:'test-power4',image:'images/gallery/pizarra-720.webp',width:1080,height:1920},{title:'Kit de Marca Personal',kind:'Biblioteca original',description:'Explora el recurso existente para trabajar tu marca personal en la biblioteca de JuanCa Power.',url:'https://juancapower.github.io/recursos/kit-marca/',image:'images/kit-marca-cover.webp',width:600,height:900},
+import {mapDelivery} from './capture';
+export const resources=[{title:'Mapa POWER 4',kind:'Autopercepción interactiva',description:mapDelivery?'Doce afirmaciones y un informe personal en PDF que recibirás por correo.':'Doce afirmaciones para observar tu momento actual. Sin registro y con cálculo local.',route:'test-power4',image:'images/gallery/pizarra-720.webp',width:1080,height:1920},{title:'Kit de Marca Personal',kind:'Biblioteca original',description:'Explora el recurso existente para trabajar tu marca personal en la biblioteca de JuanCa Power.',url:'https://juancapower.github.io/recursos/kit-marca/',image:'images/kit-marca-cover.webp',width:600,height:900},
   {
     title: 'Crea contenido con propósito',
     kind: 'RECURSO GRATUITO · POWER DIGITAL',

@@ -1,5 +1,7 @@
 ---
 import Architecture from '../components/presence/Architecture.astro';
+import MapDelivery from '../components/MapDelivery.astro';
+import { mapDelivery } from '../data/capture';
 import { leanRelease, orientationLive } from '../data/release';
 import Power4Capture from '../components/Power4Capture.astro';import {captureConfig} from '../data/capture';
 import Platform from '../layouts/Platform.astro';import legacyQuestions from '../data/power4.json';import localQuestions from '../data/power4-local.json';import {booking,path} from '../data/site';
@@ -23,11 +25,11 @@ const examples: Record<number, string> = {
   12: 'Piensa en cómo te tratas y en tus vínculos con amistades, familiares, tu pareja o quienes tú elijas.',
 };
 ---
-<Platform title="Mapa POWER 4 · Evaluación de Alineación Personal" description="Doce afirmaciones de autopercepción con resultados locales y sin registro.">  <section class="platform-hero secondary-stage power-hero">
+<Platform title="Mapa POWER 4 · Evaluación de Alineación Personal" description={mapDelivery?'Responde 12 afirmaciones y recibe tu Mapa POWER 4 en PDF por correo.':'Doce afirmaciones de autopercepción con resultados locales y sin registro.'}>  <section class="platform-hero secondary-stage power-hero">
     <div class="presence-wrap secondary-stage-copy">
-      <p class="presence-kicker">AUTOPERCEPCIÓN · SIN REGISTRO</p>
+      <p class="presence-kicker">{mapDelivery?'AUTOPERCEPCIÓN · PDF POR CORREO':'AUTOPERCEPCIÓN · SIN REGISTRO'}</p>
       <h1>Tu momento.<br /><span>Tu mapa POWER&nbsp;4.</span></h1>
-      <p>Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.</p>
+      <p>{mapDelivery?'Piensa en las últimas dos semanas y responde 12 afirmaciones. Al final, escribe tu nombre y correo para recibir tu PDF. JuanCa Power recibirá una copia con tu autorización.':'Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.'}</p>
       {!captureConfig.preview && <button id="start-map" type="button" class="presence-button" disabled>Iniciar test <span aria-hidden="true">→</span></button>}
       <a class:list={[captureConfig.preview ? 'presence-button' : 'skip-map']} href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
     </div>
@@ -93,9 +95,10 @@ const examples: Record<number, string> = {
           <button id="previous-step" class="presence-button" type="button" hidden><span aria-hidden="true">←</span> Anterior</button>
           {!captureConfig.preview && <span class="choice-hint">Elige una opción para avanzar</span>}
           <button id="next-step" class="presence-button" type="button" hidden>Siguiente</button>
-          <button id="show-map" class="presence-button" type="submit" disabled>Ver mi mapa POWER 4</button>
+          <button id="show-map" class="presence-button" type="submit" disabled>{mapDelivery?'Continuar':'Ver mi mapa POWER 4'}</button>
         </div>
-      </form>      <section id="power-result" class:list={[{ 'power-editorial-result': !captureConfig.preview }]} hidden tabindex="-1" aria-labelledby="result-title">
+      </form>
+      {mapDelivery ? <MapDelivery /> : <section id="power-result" class:list={[{ 'power-editorial-result': !captureConfig.preview }]} hidden tabindex="-1" aria-labelledby="result-title">
         {captureConfig.preview ? <h2 id="result-title">Tu mapa de hoy.</h2> :
           <div class="result-header">
             <h2 id="result-title" aria-describedby="map-note">Así estás construyendo tu casa POWER 4<span aria-hidden="true">*</span></h2>
@@ -111,7 +114,7 @@ const examples: Record<number, string> = {
         </div>
         {!captureConfig.preview && (orientationLive || !leanRelease) && <p><a href={path('contacto')+'#solicitud'}>Solicitar contacto sin compartir mi mapa</a></p>}
         <p id="map-note">* Resultados orientativos basados en tus respuestas. Este mapa de autopercepción no está validado científicamente ni constituye un diagnóstico.</p>
-      </section><p>{captureConfig.enabled ? 'Las respuestas individuales se calculan aquí y no se envían. Los datos de contacto y los cuatro puntajes solo se comparten al confirmar tu solicitud y la autorización correspondiente. Puedes reservar sin enviar nada.' : 'Las respuestas se procesan solo en esta página y se eliminan al recargar. No se envían ni guardan. La reserva siempre es opcional y directa.'}</p></div></section></Platform>
+      </section>}<p>{mapDelivery ? 'Las respuestas individuales se quedan en tu navegador. El informe de autopercepción se entrega por correo y no constituye un diagnóstico. Siempre puedes reservar sin solicitarlo.' : captureConfig.enabled ? 'Las respuestas individuales se calculan aquí y no se envían. Los datos de contacto y los cuatro puntajes solo se comparten al confirmar tu solicitud y la autorización correspondiente. Puedes reservar sin enviar nada.' : 'Las respuestas se procesan solo en esta página y se eliminan al recargar. No se envían ni guardan. La reserva siempre es opcional y directa.'}</p></div></section></Platform>
 <script>
 const form = document.querySelector<HTMLFormElement>('#power-form')!;
 const result = document.querySelector<HTMLElement>('#power-result')!;
@@ -122,8 +125,9 @@ const submit = form.querySelector<HTMLButtonElement>('#show-map')!;
 const label = form.querySelector<HTMLElement>('#step-label')!;
 const meter = form.querySelector<HTMLProgressElement>('#step-meter')!;
 const error = form.querySelector<HTMLElement>('#step-error')!;
-const scores = result.querySelector<HTMLElement>('#scores')!;
-const summary = result.querySelector<HTMLElement>('#score-summary')!;
+const delivery = document.querySelector<HTMLElement>('#map-delivery');
+const scores = result?.querySelector<HTMLElement>('#scores')!;
+const summary = result?.querySelector<HTMLElement>('#score-summary')!;
 const synthetic = form.dataset.synthetic === 'true';
 const start = document.querySelector<HTMLButtonElement>('#start-map');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -228,13 +232,24 @@ form.addEventListener('submit', event => {
   const size = synthetic ? 4 : 3;
   if ([...data.keys()].length !== 4 * size) return;
   if (!synthetic && [...data.values()].some(value => !/^[1-5]$/.test(String(value)))) return;
+  const groups = Array.from({length:4}, (_, group) =>
+    Array.from({length:size}, (_, index) => Number(data.get('q' + (group * size + index)))));
+  const totals = groups.map(answers => answers.reduce((total, answer) => total + answer, 0));
+  if (delivery) {
+    form.hidden = true;
+    form.reset();
+    form.querySelectorAll<HTMLInputElement>('input[type="hidden"]').forEach(input => { input.value = ''; });
+    form.querySelectorAll('.choice').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    delivery.dispatchEvent(new CustomEvent('map-complete', {detail:totals}));
+    return;
+  }
 
   const names = [...new Set(steps.map(step => step.getAttribute('aria-label')!))];
   const values: number[] = [];
   scores.replaceChildren();
   names.forEach((name, group) => {
-    const answers = Array.from({ length: size }, (_, index) => Number(data.get('q' + (group * size + index))));
-    const sum = answers.reduce((total, answer) => total + answer, 0);
+    const answers = groups[group];
+    const sum = totals[group];
     const percent = Math.round((sum - 3) / 12 * 100);
     values.push(sum);
 
@@ -287,7 +302,7 @@ form.addEventListener('submit', event => {
   }));
 });
 
-result.querySelector('#repeat')!.addEventListener('click', () => {
+result?.querySelector('#repeat')!.addEventListener('click', () => {
   form.reset();
   form.querySelectorAll('.choice').forEach(button => button.setAttribute('aria-pressed', 'false'));
   form.querySelectorAll<HTMLInputElement>('input[type="hidden"]').forEach(input => { input.value = ''; });

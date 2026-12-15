@@ -1,0 +1,159 @@
+---
+import { booking, path } from '../data/site';
+import { mapPreview } from '../data/capture';
+import services from '../data/services.json';
+import notice from '../data/map-delivery.json';
+const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api).href;
+---
+<section id="map-delivery" hidden tabindex="-1" aria-labelledby="delivery-title"
+  data-preview={String(mapPreview)} data-endpoint={endpoint} data-key={services.power4.sitekey}>
+  <div class="cover">
+    <img src={path()+'images/presence/stage-768.webp'} width="768" height="1152" alt="" loading="lazy" />
+    <div><span>INFORME PERSONAL</span><strong>Tu mapa<br/><em>POWER 4</em></strong></div>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">12 DE 12 · INFORME EN PDF</p>
+    <h2 id="delivery-title">¿Dónde te envío tu mapa?</h2>
+    <p id="delivery-intro">Recibe una lectura de tus cuatro pilares y una práctica para los próximos siete días.</p>
+    {mapPreview && <p class="demo">Prueba local sin envíos. Usa un correo @example.invalid.</p>}
+    <form method="dialog">
+      <div id="recipient">
+        <label>Nombre<input name="name" required minlength="2" maxlength="70" autocomplete="given-name" placeholder="Tu nombre" /></label>
+        <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@ejemplo.com" aria-describedby="check-address" /></label>
+        <small id="check-address">Revisa tu dirección. Enviaremos el PDF directamente a ese correo.</small>
+        <label class="permission"><input type="checkbox" name="permission" required />
+          <span>{notice.consent} <a href={path('privacidad')} target="_blank" rel="noopener">Privacidad</a></span>
+        </label>
+        <div id="map-check"></div>
+      </div>
+      <button class="presence-button" type="submit" disabled>Recibir mi mapa en PDF</button>
+      <button class="link-button" id="retry-check" type="button" hidden>Volver a conectar</button>
+    </form>
+    <p role="status" tabindex="-1"></p>
+    <a class="agenda" href={booking}>Agendar una orientación sin enviar mi mapa</a>
+  </div>
+</section>
+<script>
+  import notice from '../data/map-delivery.json';
+  const panel = document.querySelector<HTMLElement>('#map-delivery');
+  if (panel) {
+    const preview = panel.dataset.preview==='true';
+    const form=panel.querySelector('form')!;
+    const submit=form.querySelector('button')!;
+    const title=panel.querySelector('h2')!;
+    const intro=panel.querySelector<HTMLElement>('#delivery-intro')!;
+    const change=form.querySelector<HTMLButtonElement>('#retry-check')!;
+    const status=panel.querySelector<HTMLElement>('[role=status]')!;
+    const widget=form.querySelector<HTMLElement>('#map-check')!;
+    const challengeError=()=>{submit.disabled=true;status.textContent='No pudimos verificar la conexión. Vuelve a intentarlo.';change.hidden=false;};
+    let token='', id=crypto.randomUUID(), identity='', busy=false, widgetId:string|undefined;
+    let totals:number[]=[];
+    function challenge(){
+      token='';
+      submit.disabled=true;
+      const draw=()=>{
+        const api=window.turnstile;
+        if (!api) return challengeError();
+        if(widgetId) api.remove(widgetId);
+        widgetId=api.render(widget,{sitekey:panel!.dataset.key,action:'map_pdf',size:'flexible',
+          callback:(value:string)=>{token=value;if(!busy)submit.disabled=false;},
+          'expired-callback':challengeError,'error-callback':challengeError});
+      };
+      if(preview){token='preview';submit.disabled=false;}
+      else if(window.turnstile)draw();
+      else{
+        const script=document.createElement('script');
+        script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.onload=draw;script.onerror=challengeError;
+        document.head.append(script);
+      }
+    }
+    panel.addEventListener('map-complete', event=>{
+      totals=(event as CustomEvent<number[]>).detail;
+      panel.hidden=false;
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
+      challenge();
+    },{once:true});
+    change.addEventListener('click',()=>{
+      change.hidden=true;status.textContent='';
+      challenge();
+    });
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(busy||submit.disabled||!totals.length||!form.reportValidity())return;
+      const data=new FormData(form);
+      const name=String(data.get('name')).trim(), email=String(data.get('email')).trim();
+      const next=JSON.stringify([name,email.toLowerCase()]);
+      if(identity!==next){id=crypto.randomUUID();identity=next;}
+      const body={name,email,permission:data.get('permission')==='on',version:notice.version,id,token,totals};
+      busy=true;submit.disabled=true;change.disabled=true;
+      form.querySelectorAll('input').forEach(input=>{input.disabled=true;});
+      status.textContent='Preparando tu PDF…';
+      try {
+        const res=await fetch(panel.dataset.endpoint+'/report',{
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(32000)
+        });
+        const result=await res.json();
+        if(!res.ok){
+          if (result.error==='REVIEW') {
+            status.textContent='No pudimos confirmar el envío. Antes de repetirlo, revisa tu bandeja o escribe a hola@juancapower.com.';
+            form.hidden=true;return;
+          }
+          const messages:Record<string,string>={
+            INVALID:'Revisa tu nombre y correo electrónico.',
+            RATE:'Alcanzaste el límite de solicitudes. Inténtalo más tarde.',
+            PROCESSING:'Ya estamos preparando el informe. Espera un momento antes de volver a consultar.'
+          };
+          throw new Error(messages[result.error]||'No pudimos completar el envío. Vuelve a intentarlo.');
+        }
+        if(result.status==='ACCEPTED'){
+          title.textContent=preview?'Simulación completada.':'Revisa tu correo.';
+          intro.textContent=preview?'Se generó tu PDF de prueba. No enviamos correos ni registramos contactos.':
+            'Tu informe está en camino a '+email+'. Si no aparece en unos minutos, revisa tu carpeta de spam.';
+          form.reset();form.hidden=true;totals=[];status.textContent='';
+          panel.querySelector('.agenda')!.textContent='Agenda tu sesión POWER 4';
+          panel.focus();
+        }else throw new Error('No pudimos confirmar la solicitud.');
+      }catch(error){
+        status.textContent=error instanceof Error && error.constructor===Error ? error.message :
+          'No pudimos conectar. Tus respuestas siguen aquí. Inténtalo de nuevo.';
+        status.focus();
+      }finally{
+        busy=false;change.disabled=false;
+        form.querySelectorAll('input').forEach(input=>{input.disabled=false;});
+        if(!form.hidden)challenge();
+      }
+    });
+  }
+</script>
+<style>
+  #map-delivery [hidden], #map-delivery[hidden]{display:none}
+  #map-delivery{display:grid;grid-template-columns:minmax(0,1fr);background:white;border-radius:16px;overflow:clip;scroll-margin-top:20px;box-shadow:0 16px 54px #0b0d1714;color:#0b0d17}
+  .cover{background:#0b0d17;position:relative;min-height:150px;isolation:isolate;display:flex;align-items:end}
+  .cover img,.cover::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:50% 29%}
+  .cover::after{content:'';background:linear-gradient(90deg,#0b0d17 5%,#0b0d17ba 37%,transparent 82%)}
+  .cover div{padding:24px;color:white}.cover span,.eyebrow{font-size:.69rem;font-weight:800;letter-spacing:.11em}
+  .cover strong{display:block;margin-top:10px;font-size:clamp(1.7rem,5vw,3.4rem);line-height:1.04;letter-spacing:-.05em}
+  .cover em{font-style:normal;color:#f1e5ac}
+  .panel{min-width:0;padding:clamp(18px,4vw,42px);overflow-wrap:anywhere}
+  .panel h2{font-size:clamp(1.8rem,3.2vw,2.7rem);line-height:1.1;letter-spacing:-.05em;margin:12px 0}
+  .panel p{color:#454c60;line-height:1.5;margin:0 0 16px;font-size:.97rem}
+  .panel .eyebrow{color:#334dcb;font-size:.72rem}.panel .demo{background:#f1f3fc;padding:10px;font-size:.85rem}
+  label{display:block;font-weight:700;font-size:.94rem;margin:14px 0}
+  input{display:block;font:inherit;font-size:1rem;font-weight:500;width:100%;border:1px solid #80889b;border-radius:6px;padding:12px;margin-top:6px;color:#0b0d17;background:#fff;box-sizing:border-box}
+  #check-address{display:block;color:#454c60;margin:-5px 0 12px;line-height:1.5}
+  .permission{display:flex;align-items:start;gap:10px;font-weight:500;line-height:1.5;font-size:.86rem}
+  .permission input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:#4361ee}
+  .panel a,.link-button{color:#3048bd;text-decoration:underline;text-underline-offset:3px}
+  .link-button,.agenda{display:flex;align-items:center;min-height:44px;font:inherit;font-size:.88rem;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+  .presence-button{width:100%;justify-content:center;margin:10px 0;min-height:52px}
+  .presence-button:disabled{opacity:.65;cursor:wait}
+  .panel :focus-visible{outline:3px solid #4361ee;outline-offset:4px}
+  .panel [role=status]:empty{margin:0}
+  @media(min-width:820px){
+    #map-delivery{grid-template-columns:40% 60%;min-height:540px}
+    .cover div{padding:10%}.cover::after{background:linear-gradient(0deg,#0b0d17 4%,#0b0d17a8 38%,transparent 75%)}
+  }
+</style>

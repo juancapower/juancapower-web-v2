@@ -9,6 +9,15 @@ assert(!existsSync('dist/CNAME'), 'Production CNAME is forbidden');
 assert(!existsSync('.env'), 'No .env in staging project');
 const walk = dir => readdirSync(dir).flatMap(x => statSync(join(dir,x)).isDirectory() ? walk(join(dir,x)) : [join(dir,x)]);
 const inlineScripts = new Set();
+if (lean && process.env.MAP_PDF_ENABLED === '1' && process.env.LEAN_REHEARSAL !== '1') {
+  const map = readFileSync('dist/test-power4/index.html','utf8');
+  assert.match(map,/id="map-delivery"/);
+  assert.match(map,/data-endpoint="https:\/\/[^"]+\.workers\.dev\/v1\/map"/);
+  assert.doesNotMatch(map,/id="power-result"|id="scores"|data-preview="true"|SIN REGISTRO|name="phone"/);
+  const privacy = readFileSync('dist/privacidad/index.html','utf8');
+  assert.match(privacy,/Tu Mapa POWER 4 por correo/);
+  assert.doesNotMatch(privacy,/Test anónimo/);
+}
 for (const file of pages) {
   const html = readFileSync(`dist/${file}`, 'utf8');
   for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (!match[1].includes('application/ld+json') && !match[1].includes('src=')) inlineScripts.add(match[2]);

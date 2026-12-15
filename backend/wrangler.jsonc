@@ -5,6 +5,8 @@
   "workers_dev": true,
   "vars": {
     "CAPTURE_ENABLED": "false",
+    "MAP_PDF_ENABLED": "false",
+    "MAP_CONTROLLED_TEST_ONLY": "true",
     "SPEAKER_ENABLED": "false",
     "ORIENTATION_ENABLED": "false",
     "PRIVACY_APPROVED": "false",
