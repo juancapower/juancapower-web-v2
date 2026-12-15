@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test(`Agenda conserva el acceso a la reserva a ${width}px`, async ({page}, info) => {
+    await page.setViewportSize({width, height: 844});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    // No consultar disponibilidad real desde CI. El enlace debe servir incluso sin el iframe.
+    await page.route('https://calendar.google.com/**', route => route.abort());
+    await page.goto('/juancapower-web-v2/agenda/');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator('.appointment img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const jump = page.getByRole('link', {name: 'Ver horarios'});
+    await expect(jump).toBeInViewport();
+    await jump.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#horarios')).toBeFocused();
+    const external = page.getByRole('link', {name: /Abrir en Google Calendar/});
+    await expect(external).toBeInViewport();
+    await expect(external).toHaveAttribute('target', '_blank');
+    const source = new URL((await external.getAttribute('href'))!);
+    expect(source.origin).toBe('https://calendar.google.com');
+    source.pathname = source.pathname.replace('/calendar/u/0/', '/calendar/');
+    source.searchParams.set('gv','true');
+    const calendar = page.locator('#booking-calendar');
+    await expect(calendar).toHaveAttribute('src', source.href);
+    await expect(calendar).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await expect(page.locator('#calendar-privacy a')).toHaveAttribute('href', '/juancapower-web-v2/privacidad/');
+    if (width === 390 || width === 1440) {
+      const results = await new AxeBuilder({page}).include('main').exclude('iframe').analyze();
+      expect(results.violations).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.screenshot({path: info.outputPath(`agenda-${width}.png`)});
+    }
+  });
+}
