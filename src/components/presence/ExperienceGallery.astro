@@ -32,7 +32,7 @@ const photoUrl = (slug: string, width: number) => path() + `images/experience/${
       <div class="reel-feature">
         <div class="experience-reel" id="experience-reel" role="region" aria-roledescription="carrusel" aria-label="Conferencias y trabajo con equipos" tabindex="0">
           {photos.map((photo,i) => (
-            <figure class="experience-slide" role="group" aria-roledescription="diapositiva" aria-label={`${i+1} de ${photos.length}`} data-reel-slide>
+            <figure class="experience-slide" aria-roledescription="diapositiva" aria-label={`${i+1} de ${photos.length}`} data-reel-slide>
               <div class="reel-image">
                 <img src={photoUrl(photo.slug,960)}
                   srcset={photo.variants.map(w => `${photoUrl(photo.slug,w)} ${w}w`).join(', ')}
