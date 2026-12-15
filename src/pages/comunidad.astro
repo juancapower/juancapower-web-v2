@@ -1,20 +1,90 @@
 ---
-import Platform from '../layouts/Platform.astro';import {path} from '../data/site';import {communities} from '../data/communities';
+import Platform from '../layouts/Platform.astro';
+import Collection from '../components/presence/Collection.astro';
+import { path } from '../data/site';
+import { communities, live } from '../data/communities';
+import { socialIcons } from '../data/social-icons';
+
+const groups = [
+  {
+    ...communities.general,
+    title: 'Salón Power',
+    label: 'COMUNIDAD',
+    image: 'salon-power.webp',
+    description: 'Comparte una idea, un hábito que quieras retomar o una decisión que estés considerando. Conversamos sobre propósito, mentalidad y acción en el día a día.',
+  },
+  {
+    ...communities.conversations,
+    title: communities.conversations.name,
+    label: 'EN VIVO',
+    image: 'conversaciones-power.webp',
+    description: `Cada ${live.weekday} conversamos en vivo sobre crecimiento personal. Únete para conocer el próximo tema y compartir tus preguntas antes del encuentro.`,
+  },
+];
 ---
-<Platform title="Comunidad y Conversaciones que Despiertan" description="Conoce los espacios de conversación, propósito y crecimiento de JuanCa Power y consulta cómo participar."><section class="platform-hero secondary-stage secondary-stage--comunidad"><div class="presence-wrap secondary-stage-copy"><p class="presence-kicker">CRECER EN CONVERSACIÓN</p><h1>Lo que descubres<br/><span>puede compartirse.</span></h1><p>Dos maneras de seguir explorando el propósito, la mentalidad y la acción con otras personas.</p></div><figure class="secondary-stage-photo"><img src={path() + "images/presence/comunidad-duelo-1440.webp"} alt="Foto grupal del encuentro Trascendiendo el Duelo" fetchpriority="high" /></figure></section><section class="platform-section community-banner" style={ "--community-art: url(" + path() + "images/presence/salon-power.webp)" }><div class="presence-wrap community-feature"><p class="presence-kicker">01 · REFLEXIÓN Y ACCIÓN</p><h2>Únete al Salón Power.</h2><p>Un espacio de crecimiento personal para conectar ideas sobre mentalidad y propósito con lo que vivimos cada día.</p><ul><li>Explorar perspectivas de crecimiento personal.</li><li>Continuar la reflexión sobre propósito y acción.</li></ul><a class="presence-button" href={communities.general.invite} target="_blank" rel="noopener noreferrer">Unirme a Comunidad JuanCa Power ↗</a><p>Abre la invitación al grupo oficial en WhatsApp. Tú decides si ingresar.</p></div></section><section class="platform-section community-banner" style={ "--community-art: url(" + path() + "images/presence/conversaciones-power.webp)" }><div class="presence-wrap community-feature"><p class="presence-kicker">02 · LIVES Y ENCUENTROS</p><h2>Conversaciones<br/><span>que Despiertan.</span></h2><p>Un espacio vinculado a nuestros lives y conversaciones de desarrollo personal. Para escuchar otras perspectivas y abrir preguntas que merecen tiempo.</p><a class="presence-button" href={communities.conversations.invite} target="_blank" rel="noopener noreferrer">Unirme a Conversaciones que Despiertan ↗</a><p>Lives los miércoles. Tema, invitado y horario del próximo encuentro por confirmar.</p><p class="community-route"><a href={path('conversaciones-que-despiertan')}>Conoce los lives de los miércoles →</a></p><p>WhatsApp aplica sus condiciones y ajustes de privacidad. Unirte a un grupo no te suscribe a correos.</p></div></section></Platform>
+<Platform title="Comunidad y Conversaciones que Despiertan" description="Elige entre el Salón Power y los lives de Conversaciones que Despiertan. Conoce los dos grupos oficiales de JuanCa Power en WhatsApp.">
+  <Collection label="Comunidad JuanCa Power" title="Lo que descubres" accent="puede compartirse."
+    intro={`Comparte lo que estás aprendiendo en el Salón Power o acompáñanos en las conversaciones en vivo de los ${live.weekday}.`}
+    photo="images/presence/comunidad-duelo-1440.webp" mobilePhoto="images/presence/comunidad-duelo-800.webp"
+    width={1280} height={960} alt="Foto grupal del encuentro Trascendiendo el Duelo"
+    section="grupos" action="Elegir mi grupo" more={`Ver los lives de los ${live.weekday}`} moreUrl={path('conversaciones-que-despiertan')}>
+    <div class="groups">
+      {groups.map((group, i) => (
+        <article>
+          <div class="banner">
+            <img src={path() + 'images/presence/' + group.image} alt="" width="1440" height="810" decoding="async" />
+            <div class="index"><span aria-hidden="true">0{i + 1}</span>{group.label}</div>
+          </div>
+          <div class="copy">
+            <h2>{group.title}</h2>
+            <p>{group.description}</p>
+            <a class="presence-button" href={group.invite} target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialIcons.whatsapp}/></svg>
+              <span>Unirme por WhatsApp<span class="group-name"> a {group.name}</span></span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <aside class="notice">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5z M8 12l3 3 5-6"/>
+      </svg>
+      <p>La invitación se abre en WhatsApp. Tú decides si entras al grupo. Se aplican las condiciones de privacidad de WhatsApp. Unirte no te suscribe a correos.</p>
+    </aside>
+  </Collection>
+</Platform>
 
 <style>
-.community-banner {
-  background: linear-gradient(90deg,#0b0d17 4%,rgba(11,13,23,.95) 34%,rgba(11,13,23,.56) 76%), var(--community-art) top center / cover no-repeat, #0b0d17;
-  color: #f8f9fa;
-  padding-block: clamp(52px, 7vw, 104px);
-  border-top: 1px solid #343b50;
-}
-.community-banner .presence-kicker { color: #f1e5ac; }
-.community-banner .community-feature > :is(h2, p, ul) { max-width: 48ch; }
-.community-banner .community-feature h2 { max-width: 15ch; text-wrap: balance; }
-.community-banner .presence-button { margin-top: 12px; }
-@media(max-width:767px) {
-  .community-banner { background-image: linear-gradient(0deg,#0b0d17 15%,rgba(11,13,23,.9) 72%,rgba(11,13,23,.65)), var(--community-art); }
-}
+  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2vw, 32px); }
+  .groups article, .copy { display: flex; flex-direction: column; }
+  .banner { position: relative; border-radius: 18px 18px 0 0; overflow: hidden; background: var(--presence-bg); color: var(--presence-gold); }
+  article + article .banner { background: #faf1e6; color: #10254a; }
+  .banner img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; }
+  .index {
+    position: absolute;
+    left: 7%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(.6rem, .8vw, .76rem);
+    letter-spacing: .14em;
+    font-weight: 700;
+  }
+  .index span { display: block; font-size: clamp(2.5rem, 4.8vw, 4.5rem); line-height: 1; font-weight: 500; letter-spacing: -.065em; margin-bottom: 12px; }
+  .copy { align-items: flex-start; padding: clamp(24px, 3vw, 44px); flex: 1; }
+  .copy h2 { font-size: clamp(1.55rem, 2.24vw, 2.1rem); }
+  .copy p { margin-block: 15px 28px; color: var(--copy); }
+  .copy .presence-button { margin-top: auto; }
+  .group-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .notice { display: flex; gap: 14px; align-items: flex-start; max-width: 85ch; margin: clamp(32px, 4vw, 56px) auto 0; color: var(--copy); font-size: 14px; }
+  .notice svg { flex: none; color: var(--action); }
+  @media (max-width: 760px) {
+    .groups { grid-template-columns: 1fr; }
+    .copy .presence-button { width: 100%; }
+    .notice { padding-inline: 8px 32px; }
+  }
+  @media (max-width: 359px) {
+    .copy { padding-inline: 18px; }
+    .index { font-size: .55rem; }
+  }
 </style>
