@@ -54,7 +54,7 @@ test('Sprint 1 keyboard, optional test and reduced motion live toggle',async({pa
  await expect(page).toHaveURL(/wireframes\/coaching\/$/);
  await page.getByText('¿Tengo que completar el test?',{exact:true}).click();
  await expect(page.getByText('No. Será un cuestionario opcional', {exact:false})).toBeVisible();
- await expect(page.getByRole('link',{name:'Agenda una sesión de orientación'}).first()).toHaveAttribute('href',/^https:\/\/calendar.google.com\//);
+ await expect(page.getByRole('link',{name:'Agenda una sesión de orientación'}).first()).toHaveAttribute('href','/juancapower-web-v2/agenda/');
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(base+'stage-presence/');
  expect(await page.locator('.stage-image img').evaluate(x=>getComputedStyle(x).animationName)).toBe('stage-arrival');
  await page.emulateMedia({reducedMotion:'reduce'});

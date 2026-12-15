@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const base = (process.env.BASE_PATH ?? '/juancapower-web-v2').replace(/\/$/, '');
 const lean = process.env.GO_LIVE_LEAN === '1';
 const site = process.env.SITE_URL || 'https://juancapower.github.io';
-const pages = ['index.html','404.html', ...['coaching','speaker','contacto','test-power4','comunidad','conversaciones-que-despiertan','recursos','sobre-mi','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'].map(x=>`${x}/index.html`)];
+const pages = ['index.html','404.html', ...['agenda','coaching','speaker','contacto','test-power4','comunidad','conversaciones-que-despiertan','recursos','sobre-mi','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'].map(x=>`${x}/index.html`)];
 assert(!existsSync('dist/CNAME'), 'Production CNAME is forbidden');
 assert(!existsSync('.env'), 'No .env in staging project');
 const walk = dir => readdirSync(dir).flatMap(x => statSync(join(dir,x)).isDirectory() ? walk(join(dir,x)) : [join(dir,x)]);
@@ -37,7 +37,13 @@ for (const file of pages) {
   assert.match(html, /name="twitter:card"/);
   const schema=html.match(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/);
   assert(schema, `WebPage schema: ${file}`);assert.equal(JSON.parse(schema[1])['@type'],'WebPage');
-  assert(!/<script[^>]+src=["\']https?:|<noscript[^>]*>(?:(?!<\/noscript\s*>)[\s\S])*?<img|GEMINI_API_KEY|<iframe/i.test(html));
+  assert(!/<script[^>]+src=["\']https?:|<noscript[^>]*>(?:(?!<\/noscript\s*>)[\s\S])*?<img|GEMINI_API_KEY/i.test(html));
+  const isAgenda = file === 'agenda/index.html';
+  const frames = html.match(/<iframe\b[^>]*>/gi) ?? [];
+  assert.equal(frames.length, isAgenda ? 1 : 0, `Unexpected iframe count in ${file}`);
+  if (isAgenda) assert.match(frames[0], /src="https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\//);
+  const externalBookings = html.match(/href="https?:\/\/(?:calendar\.google\.com|calendar\.app\.google)\//gi) ?? [];
+  assert.equal(externalBookings.length, isAgenda ? 1 : 0, `Unexpected Google Calendar link in ${file}`);
   for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
     const url = match[1].split('#')[0].split('?')[0];
     if (/^https?:|^mailto:|^data:/.test(url)) continue;
