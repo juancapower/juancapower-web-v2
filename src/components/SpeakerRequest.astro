@@ -1,24 +1,32 @@
 ---
 import { path, speakerContact } from '../data/site';
-import { leanRelease } from '../data/release';
+import { leanRelease, speakerLive, orientationLive } from '../data/release';
 import services from '../data/services.json';
 
-const enabled = import.meta.env.SPEAKER_REQUESTS_ENABLED === '1';
-const endpoint = new URL('/v1/speaker', services.power4.api).href;
+const { orientation = false } = Astro.props;
+const enabled = orientation ? orientationLive : speakerLive;
+const action = orientation ? 'orientation' : 'speaker';
+const endpoint = new URL('/v1/' + action, services.power4.api).href;
 ---
 <section id="solicitud" aria-labelledby="evento-title">
-  <div>
+  {orientation ? <div>
+    <p class="presence-kicker">COACHING POWER 4</p>
+    <h2 id="evento-title">¿Prefieres que te contacte?</h2>
+    <p>Déjame tus datos para conversar sobre una orientación. Tus respuestas y tu mapa se quedan en tu navegador.</p>
+    <a href="mailto:hola@juancapower.com">hola@juancapower.com</a>
+  </div> : <div>
     <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
     <h2 id="evento-title">Preparemos<br/>tu evento.</h2>
     <p>¿Quién estará en la sala y qué te gustaría que ese grupo pudiera hacer después del encuentro?</p>
     <a href={speakerContact}>Consultar por WhatsApp</a>
-  </div>
-  {(enabled || !leanRelease) && <form method="dialog" data-api={enabled ? endpoint : undefined}
+  </div>}
+  {(enabled || !leanRelease) && <form method="dialog" data-action={action} data-api={enabled ? endpoint : undefined}
     data-key={enabled ? services.power4.sitekey : undefined} autocomplete="off">
     {!enabled && <p class="demo">Vista previa local. Usa datos de ejemplo. La validación se realiza en tu navegador.</p>}
     <label>Nombre y apellido<input name="name" required maxlength="120" autocomplete="name" /></label>
-    <label>Organización<input name="organization" required maxlength="140" autocomplete="organization" /></label>
+    {!orientation && <label>Organización<input name="organization" required maxlength="140" autocomplete="organization" /></label>}
     <label>Correo de contacto<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+    {orientation ? <label class="wide">Teléfono o WhatsApp (opcional)<input name="phone" type="tel" maxlength="25" autocomplete="tel" /></label> : <>
     <label>Tipo de actividad<select name="activity" required>
       <option value="">Selecciona una opción</option><option>Conferencia</option><option>Taller</option><option>Otro</option>
     </select></label>
@@ -33,7 +41,7 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
         <label>Asistentes estimados<input name="audience" type="number" min="1" max="9999999" /></label>
         <label>Presupuesto estimado<input name="budget" maxlength="60" placeholder="Importe y moneda" /></label>
       </div>
-    </details>
+    </details></>}
     <label class="wide consent"><input type="checkbox" required name="permission" />
       <span>Autorizo el uso de mis datos para responder a esta solicitud según la <a href={path('privacidad')} target="_blank" rel="noopener">política de privacidad</a>.</span>
     </label>
@@ -48,6 +56,8 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
     const submit = form.querySelector('button')!;
     const status = form.querySelector<HTMLElement>('[role=status]')!;
     const endpoint = form.dataset.api;
+    const action = form.dataset.action;
+    const fallback = action === 'orientation' ? 'Escribe a hola@juancapower.com.' : 'Puedes consultar por WhatsApp.';
     let token = '';
     let resetChallenge: (() => void) | undefined;
     function message(text: string) {
@@ -58,15 +68,15 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
     else {
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.onerror = () => message('La verificación no está disponible. Puedes consultar por WhatsApp.');
+      script.onerror = () => message('La verificación no está disponible. ' + fallback);
       script.onload = () => {
         const widget = window.turnstile;
-        if (!widget) return message('No se pudo cargar la verificación. Puedes consultar por WhatsApp.');
+        if (!widget) return message('No se pudo cargar la verificación. ' + fallback);
         const render = () => widget.render(form.querySelector<HTMLElement>('#speaker-verification')!, {
-          sitekey:form.dataset.key, action:'speaker', size:'flexible',
+          sitekey:form.dataset.key, action, size:'flexible',
           callback: (value:string) => { token = value; submit.disabled = false; },
           'expired-callback': () => { token = ''; submit.disabled = true; },
-          'error-callback': () => message('Verifica tu conexión o consulta por WhatsApp.'),
+          'error-callback': () => { token = ''; submit.disabled = true; message('Verifica tu conexión. ' + fallback); },
         });
         let id = render();
         resetChallenge = () => {
@@ -81,8 +91,9 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
       event.preventDefault();
       if (submit.disabled) return;
       const fields = Object.fromEntries(new FormData(form));
-      if (['name','organization','goal'].some(key => !String(fields[key]).trim())) {
-        message('Completa tu nombre, organización y objetivo del encuentro.');
+      const required = action === 'orientation' ? ['name'] : ['name','organization','goal'];
+      if (required.some(key => !String(fields[key] ?? '').trim())) {
+        message('Completa los campos obligatorios sin dejar espacios en blanco.');
         return;
       }
       if (!endpoint) {
@@ -99,9 +110,9 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
         });
         if (!response.ok || (await response.json()).state !== 'accepted') throw new Error();
         form.reset();
-        message('Solicitud enviada al correo de JuanCa Power. La fecha queda pendiente de coordinación.');
+        message('Solicitud enviada a JuanCa Power. La fecha queda pendiente de coordinación.');
       } catch {
-        message('No pudimos confirmar el envío. Conservamos tus respuestas en esta página. Puedes consultar por WhatsApp.');
+        message('No pudimos confirmar el envío. Conservamos tus respuestas en esta página. ' + fallback);
       } finally {
         token = '';
         resetChallenge?.();
@@ -125,7 +136,7 @@ const endpoint = new URL('/v1/speaker', services.power4.api).href;
   form :focus-visible { outline:3px solid #304bcf; outline-offset:3px; }
   button.presence-button { justify-content:center; font-weight:700; background:#344fd4; }
   button:disabled { opacity:.65; }
-  #solicitud [role=status]:empty, #speaker-verification:empty { display:none; }
+  #solicitud [role=status]:empty, form:not([data-api]) #speaker-verification:empty { display:none; }
   @media(max-width:960px) { #solicitud { grid-template-columns:minmax(0,1fr); } }
   @media(max-width:620px) { form,.extra { grid-template-columns:minmax(0,1fr); } form { padding-right:42px; } }
 </style>

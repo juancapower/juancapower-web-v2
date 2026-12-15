@@ -1,5 +1,6 @@
 ---
 import Architecture from '../components/presence/Architecture.astro';
+import { leanRelease, orientationLive } from '../data/release';
 import Power4Capture from '../components/Power4Capture.astro';import {captureConfig} from '../data/capture';
 import Platform from '../layouts/Platform.astro';import legacyQuestions from '../data/power4.json';import localQuestions from '../data/power4-local.json';import {booking,path} from '../data/site';
 const questions=(captureConfig.preview ? legacyQuestions : localQuestions) as [string,string[]][];
@@ -108,6 +109,7 @@ const examples: Record<number, string> = {
           <a class="presence-button" href={booking}>Agenda tu sesión POWER 4</a>
           <button id="repeat" class="presence-button" type="button">{captureConfig.preview ? 'Repetir el test' : 'Repetir mi mapa'}</button>
         </div>
+        {!captureConfig.preview && (orientationLive || !leanRelease) && <p><a href={path('contacto')+'#solicitud'}>Solicitar contacto sin compartir mi mapa</a></p>}
         <p id="map-note">* Resultados orientativos basados en tus respuestas. Este mapa de autopercepción no está validado científicamente ni constituye un diagnóstico.</p>
       </section><p>{captureConfig.enabled ? 'Las respuestas individuales se calculan aquí y no se envían. Los datos de contacto y los cuatro puntajes solo se comparten al confirmar tu solicitud y la autorización correspondiente. Puedes reservar sin enviar nada.' : 'Las respuestas se procesan solo en esta página y se eliminan al recargar. No se envían ni guardan. La reserva siempre es opcional y directa.'}</p></div></section></Platform>
 <script>

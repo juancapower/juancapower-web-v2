@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';import AxeBuilder from '@axe-core/playwright';
-for(const width of [360,390,768,1024,1440])for(const route of ['speaker','test-power4','comunidad','recursos','sobre-mi','contacto','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'])test(`${route} ${width}`,async({page},info)=>{await page.setViewportSize({width,height:900});expect((await page.goto(`/juancapower-web-v2/${route}/`))?.status()).toBe(200);await page.evaluate(()=>document.fonts.ready);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);for(const image of await page.locator('img').all()){await image.scrollIntoViewIfNeeded();await image.evaluate((i:HTMLImageElement)=>i.decode());}await page.evaluate(()=>scrollTo(0,0));await expect(page.locator('footer')).toHaveCount(1);if(width===390||width===1440)await page.screenshot({path:info.outputPath(`${route}-${width}.png`),fullPage:true});});
+for(const width of [360,390,768,1024,1440])for(const route of ['speaker','test-power4','comunidad','recursos','sobre-mi','contacto','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'])test(`${route} ${width}`,async({page},info)=>{await page.setViewportSize({width,height:900});expect((await page.goto(`/juancapower-web-v2/${route}/`))?.status()).toBe(200);await page.evaluate(()=>document.fonts.ready);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);for(const image of await page.locator('img').all()){await image.scrollIntoViewIfNeeded();await expect.poll(()=>image.evaluate((i:HTMLImageElement)=>i.complete && i.naturalWidth>0)).toBe(true);await image.evaluate((i:HTMLImageElement)=>i.decode());}await page.evaluate(()=>scrollTo(0,0));await expect(page.locator('footer')).toHaveCount(1);if(width===390||width===1440)await page.screenshot({path:info.outputPath(`${route}-${width}.png`),fullPage:true});});
 async function answerMap(page: import('@playwright/test').Page, answers: number[]) {
  for (const [index, value] of answers.entries()) {
   await expect(page.locator('.power-step:visible fieldset')).toHaveCount(1);
@@ -48,7 +48,9 @@ test('mixed answers, single activation, back, keyboard and reset', async ({page}
  await expect(page.locator('#score-summary')).toContainText('Tu mayor puntuación está en Emoción. Para empezar, explora Espíritu.');
  await expect(page.locator('#power-result')).toBeFocused();
  await expect(page.locator('#result-title')).toHaveAccessibleDescription(/no está validado científicamente/);
- await expect(page.locator('#power-result a')).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\//);
+ const resultLinks = page.locator('#power-result');
+ await expect(resultLinks.getByRole('link',{name:'Agenda tu sesión POWER 4'})).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\//);
+ await expect(resultLinks.getByRole('link',{name:'Solicitar contacto sin compartir mi mapa'})).toHaveAttribute('href','/juancapower-web-v2/contacto/#solicitud');
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  expect(submissions).toEqual([]);
  await page.screenshot({path:info.outputPath('map-result-390.png'),fullPage:true});
