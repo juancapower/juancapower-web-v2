@@ -6,6 +6,7 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
  const failures:string[]=[],external:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(`${r.status()} ${r.url()}`)});page.on('request',r=>{if(new URL(r.url()).origin!==new URL(baseURL!).origin)external.push(r.url())});
  expect((await page.goto(root))?.status()).toBe(200);await page.evaluate(()=>document.fonts.ready);await expect(page.locator('.stage-hero')).toBeVisible();await expect(page.locator('.review-strip')).toHaveCount(0);
  await expect(page.locator('[data-reel-slide]')).toHaveCount(10);await expect(page.locator('[data-reel-thumb]')).toHaveCount(10);
+ await expect(page.locator('#experience-reel').getByRole('figure')).toHaveCount(10);
  let imageBytes=0;
  for(const slide of await page.locator('[data-reel-slide]').all()){
   const image=slide.locator('img');await image.scrollIntoViewIfNeeded();await image.evaluate((i:HTMLImageElement)=>i.decode());const src=await image.evaluate((i:HTMLImageElement)=>i.currentSrc);imageBytes+=(await(await request.get(src)).body()).byteLength;
