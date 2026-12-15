@@ -14,8 +14,9 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
  expect(imageBytes).toBeLessThan(width<500?250000:900000);await info.attach('gallery-image-budget',{body:JSON.stringify({width,imageBytes,photoCount:10}),contentType:'application/json'});
  await page.locator('#experience-reel').focus();await page.keyboard.press('Home');await expect(page.locator('[data-reel-index]')).toHaveText('01');await expect(page.locator('[data-reel-prev]')).toBeDisabled();
  const stage=page.locator('.shared-stage');
- await expect(stage.getByRole('heading',{level:2})).toHaveText('He compartido escenario con...');
- await expect(stage.locator('.shared-stage-names li')).toHaveText(['Ana Pierr','Regina Carrot','Rita Denegri','Gisela Rosales']);
+ await expect(stage.getByRole('heading',{level:2})).toHaveText('Encuentros dentro y fuera del escenario.');
+ await expect(stage.locator('.stage-mentions,.shared-stage-names')).toHaveCount(0);
+ await expect(stage).not.toContainText(/Ana Pierr|Regina Carrot|Rita Denegri|Gisela Rosales/);
  await expect(stage).toContainText('no implica aval');
  await expect(stage.locator('figcaption')).toHaveText(['Orlando Denegri','Stefanny Berdejo','Wilfredo Guevara (WIGO Éxito)','Daniela Sarfati','Dr. Bayter','Héctor Raúl González','Jorge Loza']);
  const authority=stage.getByRole('region',{name:'Galería de encuentros'});
@@ -56,73 +57,65 @@ test('No JavaScript retains native scrolling, photos and conversion',async({brow
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const page=await context.newPage();await page.goto(root);await expect(page.locator('[data-reel-slide]')).toHaveCount(10);await expect(page.locator('[data-reel-next]')).toBeHidden();await expect(page.locator('.reel-next a')).toHaveAttribute('href',root+'speaker/');await page.locator('#experience-reel').focus();await page.keyboard.press('ArrowRight');await expect.poll(()=>page.locator('#experience-reel').evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await context.close();
 });
 
-test('Desktop stage panels expand with pointer and keyboard', async ({page}, info) => {
+test('Mosaic previews, full-size images, keyboard and focus return', async ({page},info) => {
  await page.setViewportSize({width:1440,height:900});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(root);
+ const preview=page.locator('.reel-related button').first();
+ await preview.click();
+ await expect(page.locator('[data-reel-index]')).toHaveText('02');
+ const enlarge=page.getByRole('button',{name:'Ampliar fotografía'});
+ await enlarge.click();
+ const viewer=page.getByRole('dialog',{name:'Fotografía ampliada'});
+ await expect(viewer).toBeVisible();
+ await expect(viewer).toContainText('2 / 10');
+ await page.keyboard.press('ArrowRight');
+ await expect(viewer).toContainText('3 / 10');
+ await page.keyboard.press('Escape');
+ await expect(enlarge).toBeFocused();
+ await expect(page.locator('[data-reel-index]')).toHaveText('03');
  const gallery=page.getByRole('region',{name:'Galería de encuentros'});
  const controls=gallery.getByRole('button');
- const frames=gallery.locator('.stage-frame');
  await expect(controls).toHaveCount(7);
- await expect(controls.first()).toHaveAttribute('aria-pressed','true');
- const collapsed=(await frames.nth(1).boundingBox())!.width;
- expect(collapsed).toBeGreaterThanOrEqual(44);
- await controls.nth(1).click();
- await expect(controls.nth(1)).toHaveAttribute('aria-pressed','true');
- await expect(controls.first()).toHaveAttribute('aria-pressed','false');
- expect((await frames.nth(1).boundingBox())!.width).toBeGreaterThan(collapsed*3);
- await page.keyboard.press('ArrowRight');
- await expect(controls.nth(2)).toBeFocused();
- await expect(controls.nth(2)).toHaveAttribute('aria-pressed','true');
- await page.keyboard.press('End');
- await expect(controls.last()).toBeFocused();
- await expect(controls.last()).toHaveAttribute('aria-pressed','true');
- await page.keyboard.press('Home');
- await expect(controls.first()).toBeFocused();
- await page.keyboard.press('Tab');
- await expect(controls.nth(1)).toBeFocused();
- await page.keyboard.press('Space');
- await expect(controls.nth(1)).toHaveAttribute('aria-pressed','true');
- expect(await frames.first().evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
- for (let index=0;index<7;index++) {
-  await controls.nth(index).click();
-  const frame=frames.nth(index);
-  await frame.locator('img').evaluate((image:HTMLImageElement)=>image.decode());
-  await expect(frame.locator('figcaption')).toBeVisible();
-  await frame.screenshot({path:info.outputPath(`authority-frame-${index+1}.png`)});
+ await controls.first().press('Enter');
+ for(const [index,frame] of (await gallery.locator('.stage-frame').all()).entries()){
+  await expect(viewer).toContainText(await frame.locator('figcaption').innerText());
+  await viewer.locator('img').evaluate((image:HTMLImageElement)=>image.decode());
+  await expect(viewer.locator('img')).toHaveAttribute('alt',(await frame.locator('img').getAttribute('alt'))!);
+  await expect(viewer.locator('img')).toHaveCSS('object-fit','contain');
+  if(!index)await viewer.screenshot({path:info.outputPath('portrait-viewer.png')});
+  await page.keyboard.press('ArrowRight');
  }
+ await expect(viewer).toContainText('1 / 7');
+ await page.keyboard.press('End');
+ await expect(viewer).toContainText('7 / 7');
+ await page.keyboard.press('Home');
+ await expect(viewer).toContainText('1 / 7');
+ await viewer.getByRole('button',{name:'Cerrar fotografía'}).click();
+ await expect(controls.first()).toBeFocused();
 });
 
-test('Authority uses native touch and offers a desktop fallback without scripts', async ({page,context,browser}) => {
+test('Swipe between portraits and access all names without scripts',async ({page,context,browser})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(root);
- const gallery=page.getByRole('region',{name:'Galería de encuentros'});
- await gallery.scrollIntoViewIfNeeded();
- const box=(await gallery.boundingBox())!;
+ await page.locator('.stage-select').first().click();
+ const viewer=page.getByRole('dialog',{name:'Fotografía ampliada'});
  const client=await context.newCDPSession(page);
  await client.send('Emulation.setTouchEmulationEnabled',{enabled:true});
- const y=box.y+box.height/2;
- await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width-25,y}]});
- for(let step=1;step<=10;step++) {
-  await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width-25-step*24,y}]});
- }
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:340,y:360}]});
+ for(let i=1;i<=8;i++)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:340-i*35,y:360}]});
  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- await expect.poll(()=>gallery.evaluate(el=>el.scrollLeft)).toBeGreaterThan(180);
+ await expect(viewer).toContainText('2 / 7');
  await client.detach();
-
  const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});
  try {
   const staticPage=await fallback.newPage();
   await staticPage.goto(root);
-  const strip=staticPage.getByRole('region',{name:'Galería de encuentros'});
-  await expect(strip.locator('figcaption')).toHaveCount(7);
-  await expect(strip.getByRole('button')).toHaveCount(0);
-  await strip.focus();
-  await staticPage.keyboard.press('ArrowRight');
-  await expect.poll(()=>strip.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
- } finally {
-  await fallback.close();
- }
+  const grid=staticPage.getByRole('region',{name:'Galería de encuentros'});
+  await expect(grid.locator('figcaption:visible')).toHaveCount(7);
+  await expect(grid.getByRole('button')).toHaveCount(0);
+  await expect(grid.getByRole('link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);
+ } finally { await fallback.close(); }
 });
 
 test('Testimonial captions are available without downloading video on load', async ({page, request}) => {
