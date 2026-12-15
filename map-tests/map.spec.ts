@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for(const width of [390,1440])test('Entrega privada con código a '+width+' px',async({page},info)=>{
+for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',async({page},info)=>{
   const calls:Record<string,unknown>[]=[];
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -30,20 +30,11 @@ for(const width of [390,1440])test('Entrega privada con código a '+width+' px',
   expect(calls).toHaveLength(0);
   await panel.getByRole('checkbox').check();
   await send.click();
-  const code=panel.locator('[name=code]');
-  await expect(code).toBeVisible();
-  const otp=(await panel.locator('#demo-code').innerText()).slice(-6);
-  expect(otp).toMatch(/^\d{6}$/);
-  await code.fill(otp==='111111'?'222222':'111111');
-  await send.click();
-  await expect(panel.getByRole('status')).toContainText('Código incorrecto');
-  await code.fill(otp);
-  await send.click();
+  await expect(panel.locator('[name=code]')).toHaveCount(0);
   await expect(panel.locator('h2')).toContainText('Simulación completada');
-  expect(calls).toHaveLength(3);
-  expect(calls[0]).not.toHaveProperty('totals');
-  expect(calls[2].totals).toEqual([6,9,12,15]);
-  expect(Object.keys(calls[2]).sort()).toEqual(['code','email','id','name','permission','totals','version']);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].totals).toEqual([6,9,12,15]);
+  expect(Object.keys(calls[0]).sort()).toEqual(['email','id','name','permission','token','totals','version']);
   expect(errors).toEqual([]);
   await expect(panel.locator('.agenda')).toHaveAttribute('href',/calendar.google.com/);
 });

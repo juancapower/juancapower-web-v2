@@ -15,21 +15,19 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
     <p class="eyebrow">12 DE 12 · INFORME EN PDF</p>
     <h2 id="delivery-title">¿Dónde te envío tu mapa?</h2>
     <p id="delivery-intro">Recibe una lectura de tus cuatro pilares y una práctica para los próximos siete días.</p>
-    {mapPreview && <p class="demo">Prueba local sin envíos. Usa un correo @example.invalid. <span id="demo-code"></span></p>}
+    {mapPreview && <p class="demo">Prueba local sin envíos. Usa un correo @example.invalid.</p>}
     <form method="dialog">
       <div id="recipient">
         <label>Nombre<input name="name" required minlength="2" maxlength="70" autocomplete="given-name" placeholder="Tu nombre" /></label>
-        <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@ejemplo.com" /></label>
+        <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@ejemplo.com" aria-describedby="check-address" /></label>
+        <small id="check-address">Revisa tu dirección. Enviaremos el PDF directamente a ese correo.</small>
         <label class="permission"><input type="checkbox" name="permission" required />
           <span>{notice.consent} <a href={path('privacidad')} target="_blank" rel="noopener">Privacidad</a></span>
         </label>
         <div id="map-check"></div>
       </div>
-      <div id="verify-email" hidden>
-        <label>Código de seis dígitos<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6" disabled /></label>
-      </div>
-      <button class="presence-button" type="submit" disabled>Recibir código por correo</button>
-      <button class="link-button" id="change-email" type="button" hidden>Cambiar correo o pedir otro código</button>
+      <button class="presence-button" type="submit" disabled>Recibir mi mapa en PDF</button>
+      <button class="link-button" id="retry-check" type="button" hidden>Volver a conectar</button>
     </form>
     <p role="status" tabindex="-1"></p>
     <a class="agenda" href={booking}>Agendar una orientación sin enviar mi mapa</a>
@@ -44,15 +42,11 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
     const submit=form.querySelector('button')!;
     const title=panel.querySelector('h2')!;
     const intro=panel.querySelector<HTMLElement>('#delivery-intro')!;
-    const original=[title.textContent!,intro.textContent!];
-    const recipient=form.querySelector<HTMLElement>('#recipient')!;
-    const verify=form.querySelector<HTMLElement>('#verify-email')!;
-    const change=form.querySelector<HTMLButtonElement>('#change-email')!;
-    const code=form.querySelector<HTMLInputElement>('[name=code]')!;
+    const change=form.querySelector<HTMLButtonElement>('#retry-check')!;
     const status=panel.querySelector<HTMLElement>('[role=status]')!;
     const widget=form.querySelector<HTMLElement>('#map-check')!;
     const challengeError=()=>{submit.disabled=true;status.textContent='No pudimos verificar la conexión. Vuelve a intentarlo.';change.hidden=false;};
-    let token='', id='', busy=false, widgetId:string|undefined;
+    let token='', id=crypto.randomUUID(), identity='', busy=false, widgetId:string|undefined;
     let totals:number[]=[];
     function challenge(){
       token='';
@@ -82,10 +76,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
       challenge();
     },{once:true});
     change.addEventListener('click',()=>{
-      id='';code.disabled=true;code.value='';verify.hidden=true;recipient.hidden=false;
-      change.hidden=true;status.textContent='';submit.textContent='Recibir código por correo';
-      [title.textContent,intro.textContent]=original;
-      form.querySelector('input')!.focus();
+      change.hidden=true;status.textContent='';
       challenge();
     });
     form.addEventListener('submit',async event=>{
@@ -93,13 +84,14 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
       if(busy||submit.disabled||!totals.length||!form.reportValidity())return;
       const data=new FormData(form);
       const name=String(data.get('name')).trim(), email=String(data.get('email')).trim();
-      const confirming=!!id;
-      const body={name,email,permission:data.get('permission')==='on',version:notice.version,
-        ...(confirming?{id,code:code.value,totals}:{token})};
+      const next=JSON.stringify([name,email.toLowerCase()]);
+      if(identity!==next){id=crypto.randomUUID();identity=next;}
+      const body={name,email,permission:data.get('permission')==='on',version:notice.version,id,token,totals};
       busy=true;submit.disabled=true;change.disabled=true;
-      status.textContent=confirming?'Preparando tu PDF…':'Solicitando tu código…';
+      form.querySelectorAll('input').forEach(input=>{input.disabled=true;});
+      status.textContent='Preparando tu PDF…';
       try {
-        const res=await fetch(panel.dataset.endpoint+(confirming?'/report':'/code'),{
+        const res=await fetch(panel.dataset.endpoint+'/report',{
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
           referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(32000)
         });
@@ -110,25 +102,13 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
             form.hidden=true;return;
           }
           const messages:Record<string,string>={
-            CODE:'Código incorrecto o caducado. Revísalo o solicita uno nuevo.',
             INVALID:'Revisa tu nombre y correo electrónico.',
             RATE:'Alcanzaste el límite de solicitudes. Inténtalo más tarde.',
-            ATTEMPTS:'Se agotaron los intentos. Solicita un código nuevo.',
             PROCESSING:'Ya estamos preparando el informe. Espera un momento antes de volver a consultar.'
           };
           throw new Error(messages[result.error]||'No pudimos completar el envío. Vuelve a intentarlo.');
         }
-        if(!confirming && result.id){
-          id=result.id;
-          if(preview)panel.querySelector('#demo-code')!.textContent='Código de prueba '+result.demoCode;
-          if(widgetId)window.turnstile?.remove(widgetId);
-          widgetId=undefined;
-          recipient.hidden=true;verify.hidden=false;code.disabled=false;
-          title.textContent='Confirma tu correo.';
-          intro.textContent='Ingresa el código para '+email+'. Es válido durante 10 minutos. Revisa también tu carpeta de spam.';
-          submit.textContent='Confirmar y recibir mi PDF';change.hidden=false;
-          status.textContent='';code.focus();
-        }else if(confirming && result.status==='ACCEPTED'){
+        if(result.status==='ACCEPTED'){
           title.textContent=preview?'Simulación completada.':'Revisa tu correo.';
           intro.textContent=preview?'Se generó tu PDF de prueba. No enviamos correos ni registramos contactos.':
             'Tu informe está en camino a '+email+'. Si no aparece en unos minutos, revisa tu carpeta de spam.';
@@ -140,9 +120,10 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
         status.textContent=error instanceof Error && error.constructor===Error ? error.message :
           'No pudimos conectar. Tus respuestas siguen aquí. Inténtalo de nuevo.';
         status.focus();
-        if(!confirming)challenge();
       }finally{
-        busy=false;change.disabled=false;submit.disabled=!id&&!token;
+        busy=false;change.disabled=false;
+        form.querySelectorAll('input').forEach(input=>{input.disabled=false;});
+        if(!form.hidden)challenge();
       }
     });
   }
@@ -162,6 +143,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
   .panel .eyebrow{color:#334dcb;font-size:.72rem}.panel .demo{background:#f1f3fc;padding:10px;font-size:.85rem}
   label{display:block;font-weight:700;font-size:.94rem;margin:14px 0}
   input{display:block;font:inherit;font-size:1rem;font-weight:500;width:100%;border:1px solid #80889b;border-radius:6px;padding:12px;margin-top:6px;color:#0b0d17;background:#fff;box-sizing:border-box}
+  #check-address{display:block;color:#454c60;margin:-5px 0 12px;line-height:1.5}
   .permission{display:flex;align-items:start;gap:10px;font-weight:500;line-height:1.5;font-size:.86rem}
   .permission input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:#4361ee}
   .panel a,.link-button{color:#3048bd;text-decoration:underline;text-underline-offset:3px}

@@ -29,7 +29,7 @@ const examples: Record<number, string> = {
     <div class="presence-wrap secondary-stage-copy">
       <p class="presence-kicker">{mapDelivery?'AUTOPERCEPCIÓN · PDF POR CORREO':'AUTOPERCEPCIÓN · SIN REGISTRO'}</p>
       <h1>Tu momento.<br /><span>Tu mapa POWER&nbsp;4.</span></h1>
-      <p>{mapDelivery?'Piensa en las últimas dos semanas y responde 12 afirmaciones. Al final, confirma tu nombre y correo para recibir tu PDF. JuanCa Power recibirá una copia con tu autorización.':'Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.'}</p>
+      <p>{mapDelivery?'Piensa en las últimas dos semanas y responde 12 afirmaciones. Al final, escribe tu nombre y correo para recibir tu PDF. JuanCa Power recibirá una copia con tu autorización.':'Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.'}</p>
       {!captureConfig.preview && <button id="start-map" type="button" class="presence-button" disabled>Iniciar test <span aria-hidden="true">→</span></button>}
       <a class:list={[captureConfig.preview ? 'presence-button' : 'skip-map']} href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
     </div>
