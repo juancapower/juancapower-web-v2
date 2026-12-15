@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-for (const width of [360,390,768,1024,1440,1920]) test(`coaching ${width}`, async ({page},info) => {
+for (const width of [320,360,390,768,1024,1440,1920]) test(`coaching ${width}`, async ({page},info) => {
   await page.setViewportSize({width,height:900});
   await page.goto('/juancapower-web-v2/coaching/');
   await page.evaluate(() => document.fonts.ready);
@@ -8,7 +8,9 @@ for (const width of [360,390,768,1024,1440,1920]) test(`coaching ${width}`, asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href','/juancapower-web-v2/agenda/');
-  await expect(page.locator('body')).not.toContainText('690');
+  await expect(page.locator('.coach-hero .presence-button')).toBeInViewport();
+  await page.locator('.coach-hero img').evaluate((image: HTMLImageElement) => image.decode());
+  await expect(page.locator('body')).not.toContainText(/690|1,?190|S\//);
   const photo = page.locator('.process img');
   await photo.scrollIntoViewIfNeeded();
   await photo.evaluate((image: HTMLImageElement) => image.decode());
@@ -20,6 +22,7 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   await page.goto('/juancapower-web-v2/coaching/');
   const booking = await page.locator('.coach-hero .presence-button').getAttribute('href');
   expect(booking).toBe('/juancapower-web-v2/agenda/');
+  await expect(page.locator('.method-copy a')).toHaveAttribute('href','/juancapower-web-v2/test-power4/');
   await page.getByText('Comparar programas', {exact:false}).click();
   await expect(page).toHaveURL(/#programas$/);
   for (const [name, hours] of [['ACTIVA','5 horas'], ['EXPANDE','10 horas']]) {
