@@ -10,6 +10,12 @@ const steps = questions.flatMap(([pillar, items], group) => {
     : entries.map(entry => ({ pillar, entries: [entry] }));
 });
 const labels = ['Muy poco', 'Poco', 'Moderadamente', 'Bastante', 'Mucho'];
+const chapters = [
+  ['Espiritualidad', 'Lo que da sentido a tu vida'],
+  ['Mentalidad', 'Cómo miras tus posibilidades'],
+  ['Cuerpo', 'Cómo cuidas tu energía'],
+  ['Emoción', 'Cómo te relacionas contigo y con los demás'],
+];
 const examples: Record<number, string> = {
   5: 'Por ejemplo, si rechazan una propuesta tuya, piensas que puedes ajustarla y volver a presentarla.',
   8: 'Piensa en actividades como caminar, bailar, nadar, ir al gimnasio o practicar un deporte.',
@@ -19,41 +25,72 @@ const examples: Record<number, string> = {
 <Platform title="Mapa POWER 4 · Evaluación de Alineación Personal" description="Doce afirmaciones de autopercepción con resultados locales y sin registro.">  <section class="platform-hero secondary-stage power-hero">
     <div class="presence-wrap secondary-stage-copy">
       <p class="presence-kicker">AUTOPERCEPCIÓN · SIN REGISTRO</p>
-      <h1>Tu momento.<br /><span>Tu mapa POWER 4.</span></h1>
-      <p>Piensa en las últimas dos semanas. Responde 12 afirmaciones y descubre qué áreas de tu vida podrías explorar.</p>
-      <a class="presence-button" href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
+      <h1>Tu momento.<br /><span>Tu mapa POWER&nbsp;4.</span></h1>
+      <p>Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.</p>
+      {!captureConfig.preview && <button id="start-map" type="button" class="presence-button" disabled>Iniciar test <span aria-hidden="true">→</span></button>}
+      <a class:list={[captureConfig.preview ? 'presence-button' : 'skip-map']} href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
     </div>
     <figure class="secondary-stage-photo">
       <img src={path() + 'images/presence/power4-1440.webp'}
         srcset={path() + 'images/presence/power4-640.webp 640w, ' + path() + 'images/presence/power4-1440.webp 1440w'}
         sizes="100vw" width="1440" height="960" alt="JuanCa Power de pie ante un auditorio, con asistentes frente a él." fetchpriority="high" />
     </figure>
-  </section><section class="platform-section platform-light"><div class="presence-wrap test-questions"><Power4Capture/><noscript><p>El cálculo necesita JavaScript local. No se envían respuestas; puedes reservar orientación directamente desde el enlace de arriba.</p></noscript>      <form id="power-form" class:list={[{ 'power-editorial': !captureConfig.preview }]} data-synthetic={String(captureConfig.preview)} hidden={captureConfig.enabled} method="dialog" autocomplete="off" novalidate>
+  </section><section class="platform-section platform-light map-stage"><div class="presence-wrap test-questions"><Power4Capture/><noscript><p>El cálculo necesita JavaScript local. No se envían respuestas; puedes reservar orientación directamente desde el enlace de arriba.</p></noscript>
+      <form id="power-form" class:list={[{ 'power-editorial': !captureConfig.preview }]} data-synthetic={String(captureConfig.preview)} hidden={!captureConfig.preview || captureConfig.enabled} method="dialog" autocomplete="off" novalidate>
+        {!captureConfig.preview && <div class="chapter">
+          <div class="chapter-copy">
+            <p id="chapter-count"></p>
+            <h2 id="chapter-title"></h2>
+            <p id="chapter-caption"></p>
+          </div>
+          <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+            <g class="symbol">
+              {Array.from({length:12}, (_, i) => <ellipse cx="100" cy="65" rx="21" ry="48" transform={`rotate(${30*i} 100 100)`} />)}
+            </g>
+            <g class="symbol">
+              {Array.from({length:10}, (_, i) => <rect x="42" y="42" width="116" height="116" rx="8" transform={`rotate(${9*i} 100 100)`} />)}
+            </g>
+            <g class="symbol">
+              {Array.from({length:9}, (_, i) => <circle cx={66+i*8.5} cy="100" r={50+14*Math.sin(i*Math.PI/8)} />)}
+            </g>
+            <g class="symbol">
+              {Array.from({length:11}, (_, i) => <path transform={`translate(0 ${i*7})`} d="M12 65 Q56 -12 100 65 T188 65" />)}
+            </g>
+          </svg>
+        </div>}
         <div id="step-progress">
           <p id="step-label" tabindex="-1">{captureConfig.preview ? "Paso" : "Pregunta"} 1 de {steps.length} · {steps[0].pillar}</p>
           <progress id="step-meter" max={steps.length} value="1" aria-label="Progreso de la evaluación"></progress>
         </div>
         {steps.map(({ pillar, entries }, index) => (
-          <section class="power-step" aria-label={pillar} hidden={index !== 0}>
+          <section class="power-step" aria-label={pillar} hidden={index !== 0}
+            data-chapter={chapters[Math.floor(index / 3)][0]} data-caption={chapters[Math.floor(index / 3)][1]}>
             {entries.map(({ question, id }) => {
               const example = !captureConfig.preview && examples[id + 1];
               return <fieldset aria-describedby={example ? 'example-' + id : undefined}>
                 <legend>{question}</legend>
                 {example && <p class="question-example" id={'example-' + id}>{example}</p>}
-                {labels.map((label, index) => (
+                {captureConfig.preview ? labels.map((label, index) => (
                   <label class="test-answer">
                     <input type="radio" name={'q' + id} value={index + 1} aria-label={(index + 1) + ' · ' + label} required />
                     <span>{index + 1}</span>
-                    {!captureConfig.preview && <small>{label}</small>}
                   </label>
-                ))}
+                )) : <>
+                  <input type="hidden" name={'q' + id} />
+                  {labels.map((label, index) => (
+                    <button type="button" class="choice" value={index + 1} aria-pressed="false">
+                      <span>{index + 1}</span><small>{label}</small>
+                    </button>
+                  ))}
+                </>}
               </fieldset>;
             })}
           </section>
         ))}
         <p id="step-error" role="alert"></p>
         <div class="step-actions">
-          <button id="previous-step" class="presence-button" type="button" hidden>Anterior</button>
+          <button id="previous-step" class="presence-button" type="button" hidden><span aria-hidden="true">←</span> Anterior</button>
+          {!captureConfig.preview && <span class="choice-hint">Elige una opción para avanzar</span>}
           <button id="next-step" class="presence-button" type="button" hidden>Siguiente</button>
           <button id="show-map" class="presence-button" type="submit" disabled>Ver mi mapa POWER 4</button>
         </div>
@@ -86,18 +123,29 @@ const error = form.querySelector<HTMLElement>('#step-error')!;
 const scores = result.querySelector<HTMLElement>('#scores')!;
 const summary = result.querySelector<HTMLElement>('#score-summary')!;
 const synthetic = form.dataset.synthetic === 'true';
+const start = document.querySelector<HTMLButtonElement>('#start-map');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 
-function showStep(focus = true) {
+function showStep(focus = true, introduce = false) {
   steps.forEach((step, index) => { step.hidden = index !== current; });
   const last = current === steps.length - 1;
   previous.hidden = current === 0;
-  next.hidden = last;
-  submit.hidden = !last;
-  const pillar = steps[current].getAttribute('aria-label');
+  next.hidden = !synthetic || last;
+  submit.hidden = !synthetic || !last;
+  const step = steps[current];
+  const pillar = synthetic ? step.getAttribute('aria-label') : step.dataset.chapter;
   label.textContent = (synthetic ? 'Paso ' : 'Pregunta ') + (current + 1) + ' de ' + steps.length + ' · ' + pillar;
   meter.value = current + 1;
   error.textContent = '';
+  if (!synthetic) {
+    const chapter = Math.floor(current / 3);
+    form.querySelector('#chapter-count')!.textContent = 'Sección 0' + (chapter + 1) + ' / 04';
+    form.querySelector('#chapter-title')!.textContent = pillar!;
+    form.querySelector('#chapter-caption')!.textContent = step.dataset.caption!;
+    form.querySelectorAll('.symbol').forEach((symbol, index) => symbol.classList.toggle('active', index === chapter));
+    form.classList.toggle('introducing', introduce && !reducedMotion.matches);
+  }
   if (focus) {
     label.focus({ preventScroll: true });
     form.scrollIntoView({ block: 'start' });
@@ -136,18 +184,48 @@ const suggestions = [
 ];
 
 form.reset();
-submit.disabled = false;
-showStep(false);
+if (start) {
+  start.disabled = false;
+  start.addEventListener('click', () => {
+    document.querySelector('.power-hero')!.classList.add('started');
+    form.hidden = false;
+    showStep(true, true);
+  });
+
+  form.addEventListener('click', event => {
+    const choice = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.choice') : null;
+    const step = steps[current];
+    if (!choice || !step.contains(choice) || step.inert) return;
+    step.querySelector('input')!.value = choice.value;
+    step.querySelectorAll('.choice').forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+    step.inert = true;
+    previous.disabled = true;
+    window.setTimeout(() => {
+      step.inert = false;
+      previous.disabled = false;
+      if (current === steps.length - 1) {
+        form.requestSubmit();
+      } else {
+        current++;
+        showStep(true, current % 3 === 0);
+      }
+    }, reducedMotion.matches ? 0 : 180);
+  });
+} else {
+  submit.disabled = false;
+  showStep(false);
+}
 previous.addEventListener('click', () => { if (current > 0) { current--; showStep(); } });
 next.addEventListener('click', () => { if (current < steps.length - 1 && validate()) { current++; showStep(); } });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   const last = current === steps.length - 1;
-  if (!last || !validate()) return;
+  if (!last || (synthetic && !validate())) return;
   const data = new FormData(form);
   const size = synthetic ? 4 : 3;
   if ([...data.keys()].length !== 4 * size) return;
+  if (!synthetic && [...data.values()].some(value => !/^[1-5]$/.test(String(value)))) return;
 
   const names = [...new Set(steps.map(step => step.getAttribute('aria-label')!))];
   const values: number[] = [];
@@ -209,18 +287,44 @@ form.addEventListener('submit', event => {
 
 result.querySelector('#repeat')!.addEventListener('click', () => {
   form.reset();
+  form.querySelectorAll('.choice').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  form.querySelectorAll<HTMLInputElement>('input[type="hidden"]').forEach(input => { input.value = ''; });
   result.hidden = true;
   scores.replaceChildren();
   summary.textContent = '';
   form.hidden = false;
   current = 0;
-  showStep();
+  showStep(true, true);
   if (synthetic) document.dispatchEvent(new Event('power4:reset'));
 });
 </script>
 <style>
   .power-hero { --stage-focus: 50% 49%; --stage-mobile-focus: 44% 52%; }
   .power-hero .presence-button { max-width: 100%; }
+  #power-form[hidden], #power-form button[hidden] { display: none; }
+  .platform-hero.power-hero.started {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+  }
+  .started .secondary-stage-copy > :not(h1), .started figure { display: none; }
+  .power-hero #start-map {
+    margin-top: 24px;
+    padding: 14px 26px;
+    min-width: 190px;
+    font-size: 1.05rem;
+    font-weight: 750;
+    border-radius: 6px;
+  }
+  #start-map span { font-size: 1.4rem; }
+  .skip-map { display: flex; align-items: center; gap: 6px; font-size: .9rem; margin-top: 10px; min-height: 44px; width: fit-content; }
+  .map-stage { padding-block: clamp(24px, 5vw, 64px); }
+  .map-stage:has(.power-editorial:not([hidden])) { min-height: 100svh; }
+  .map-stage:has(.power-editorial[hidden]):has(#power-result[hidden]) { padding-block: 18px; }
+  .test-questions > p { color: #454c60; font-size: .875rem; }
   .power-hero .secondary-stage-photo img { transform: scale(1.38); transform-origin: left center; }
   .power-hero h1 { max-width: 13ch; text-wrap: balance; }
   .power-hero .secondary-stage-copy { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
@@ -233,6 +337,37 @@ result.querySelector('#repeat')!.addEventListener('click', () => {
     border-radius: 8px;
     border: 1px solid #a4a8b3;
   }
+  .power-editorial {
+    --inset: clamp(20px, 4vw, 48px);
+    padding: 0 var(--inset) 24px;
+    overflow: clip;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 14px 44px #0b0d1712;
+    scroll-margin-top: 12px;
+  }
+  .chapter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(145px, 20vw, 200px);
+    margin-inline: calc(-1 * var(--inset));
+    padding: 24px var(--inset);
+    color: white;
+    background: radial-gradient(ellipse at 95% 110%, #344bba 0%, #14204f 35%, #0b0d17 75%);
+    overflow: hidden;
+  }
+  .chapter-copy { position: relative; z-index: 1; width: 75%; }
+  .chapter #chapter-count { margin: 0 0 8px; color: #f1e5ac; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; }
+  .chapter #chapter-title { font-size: clamp(1.6rem, 6vw, 3.6rem); line-height: 1.15; }
+  .chapter #chapter-caption { color: #d5dcf6; margin: 8px 0 0; font-size: clamp(.875rem, 2vw, 1.05rem); line-height: 1.4; }
+  .chapter svg { position: absolute; width: 26%; right: 3%; color: #f1e5ac; }
+  .symbol:not(.active) { display: none; }
+  .power-editorial #step-progress { position: static; padding: 22px 0 0; background: none; }
+  .power-editorial #step-label { font-size: .875rem; color: #454c60; }
+  .power-editorial #step-meter { display: block; height: 5px; margin-top: 10px; appearance: none; border: none; background: #e1e5f1; }
+  #step-meter::-webkit-progress-bar { background: #e1e5f1; }
+  #step-meter::-webkit-progress-value { background: #4361ee; }
   #step-label { font-weight: 800; scroll-margin-top: 24px; }
   #step-error { color: #9f2437; font-weight: 700; }
   #step-error:empty { display: none; }
@@ -245,8 +380,41 @@ result.querySelector('#repeat')!.addEventListener('click', () => {
     letter-spacing: -.035em;
     text-wrap: pretty;
   }
-  .power-editorial .test-answer { min-height: 68px; flex-direction: column; touch-action: manipulation; }
-  .power-editorial .test-answer small { font-size: .72rem; font-weight: 600; }
+  .choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 2px;
+    border: 1px solid #82899c;
+    border-radius: 10px;
+    background: #f8f9fc;
+    color: #0b0d17;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .choice span { font-size: 1.55rem; font-weight: 800; color: #344fd4; }
+  .choice small { font-size: .8rem; font-weight: 650; }
+  @media (hover:hover) { .choice:hover { border-color: #4361ee; background: #edf0ff; } }
+  .choice[aria-pressed="true"] { background: #0b0d17; color: white; }
+  .choice[aria-pressed="true"] span { color: #f1e5ac; }
+  .choice:focus-visible { outline: 3px solid #4361ee; outline-offset: 2px; }
+  .power-editorial .step-actions { align-items: center; justify-content: space-between; margin: 0; }
+  .power-editorial #previous-step { color: #243679 !important; background: none; padding: 8px 0; min-height: 44px; gap: 6px; font-size: .9rem; font-weight: 700; }
+  .choice-hint { font-size: .8125rem; color: #535b6c; }
+  @media (prefers-reduced-motion: no-preference) {
+    .power-hero:has(#start-map) .secondary-stage-copy { animation: rise .55s ease-out; }
+    .introducing .chapter-copy { animation: rise .55s ease-out; }
+    .introducing .symbol.active { animation: draw 1s ease-out; }
+    .power-editorial.introducing .power-step:not([hidden]),
+    .introducing #step-progress, .introducing .step-actions { animation: rise .34s .65s backwards; }
+    .choice { transition: background .15s ease, transform .15s ease; }
+    .choice:active { transform: scale(.97); }
+    @keyframes rise { from { opacity: 0; transform: translateY(15px); } }
+    @keyframes draw { from { stroke-dasharray: 0 620; opacity: .25; } to { stroke-dasharray: 620 620; opacity: 1; } }
+  }
   .power-editorial .step-actions, .power-editorial-result .step-actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .power-editorial .question-example {
     grid-column: 1 / -1;
@@ -303,10 +471,21 @@ result.querySelector('#repeat')!.addEventListener('click', () => {
   .power-editorial-result #map-note { margin-top: 18px; color: #bcc2d1; font-size: .875rem; }
   @media (max-width: 700px) {
     /* Leave a clear strip for the floating 46px WhatsApp link as the page scrolls. */
-    .power-editorial, .power-editorial-result {
+    .power-editorial-result {
       margin-inline: -14px;
       padding-inline: 18px calc(44px + max(10px, env(safe-area-inset-right)));
     }
+    .power-editorial { --inset: 18px; margin-inline: -14px; }
+    .power-editorial .power-step fieldset { margin-block: 22px 12px; padding-right: calc(26px + max(10px, env(safe-area-inset-right))); }
+    .power-editorial .step-actions { padding-right: 38px; gap: 4px; }
+    .choice-hint { max-width: 16ch; }
+    #previous-step[hidden] + .choice-hint { max-width: none; }
+    .chapter svg { width: 29%; right: 1%; }
+    .power-hero .secondary-stage-copy { padding-right: 36px; }
+    .power-hero .secondary-stage-copy h1 { font-size: clamp(1.9rem, 8.75vw, 2.7rem); }
+    .power-hero .secondary-stage-copy p { margin-block: 16px; }
+    .power-hero #start-map { margin-top: 8px; }
+    .chapter #chapter-title { font-size: clamp(1.35rem, 6.5vw, 2.4rem); }
     .power-editorial-result .step-actions > * { flex: 1 1 auto; }
   }
   @media (max-width: 600px) {
@@ -321,7 +500,8 @@ result.querySelector('#repeat')!.addEventListener('click', () => {
     .power-hero .secondary-stage-photo img { transform: scale(1.18); transform-origin: center bottom; }
     .power-hero h1 { max-width: none; }
     .power-editorial .power-step fieldset { grid-template-columns: 1fr; }
-    .power-editorial .test-answer { min-height: 48px; flex-direction: row; justify-content: start; gap: 12px; padding-inline: 14px; }
-    .power-editorial .test-answer small { font-size: .9rem; }
+    .choice { min-height: 50px; flex-direction: row; justify-content: start; gap: 16px; padding: 6px 14px; }
+    .choice small { font-size: .95rem; }
+    .choice span { font-size: 1.1rem; min-width: 24px; }
   }
 </style>
