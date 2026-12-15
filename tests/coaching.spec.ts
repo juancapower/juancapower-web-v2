@@ -1,3 +1,35 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-for(const width of [360,390,768,1024,1440])test(`coaching ${width}`,async({page},info)=>{await page.setViewportSize({width,height:900});await page.goto('/juancapower-web-v2/coaching/');await page.evaluate(()=>document.fonts.ready);expect(await page.locator('h1').count()).toBe(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href',/calendar.google.com/);await expect(page.locator('body')).not.toContainText('690');await page.screenshot({path:info.outputPath(`coaching-full-${width}.png`),fullPage:true});});
+for (const width of [360,390,768,1024,1440,1920]) test(`coaching ${width}`, async ({page},info) => {
+  await page.setViewportSize({width,height:900});
+  await page.goto('/juancapower-web-v2/coaching/');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('h1')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+  await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href',/calendar.google.com/);
+  await expect(page.locator('body')).not.toContainText('690');
+  const photo = page.locator('.process img');
+  await photo.scrollIntoViewIfNeeded();
+  await photo.evaluate((image: HTMLImageElement) => image.decode());
+  await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+  await page.screenshot({path:info.outputPath(`coaching-full-${width}.png`),fullPage:true,animations:'disabled'});
+});
+
+test('Programas, FAQ y orientación opcional', async ({page}) => {
+  await page.goto('/juancapower-web-v2/coaching/');
+  const booking = await page.locator('.coach-hero .presence-button').getAttribute('href');
+  expect(booking).toMatch(/^https:\/\/calendar\.google\.com\//);
+  await page.getByText('Comparar programas', {exact:false}).click();
+  await expect(page).toHaveURL(/#programas$/);
+  for (const [name, hours] of [['ACTIVA','5 horas'], ['EXPANDE','10 horas']]) {
+    const program = page.locator('#programas article').filter({hasText:name});
+    await expect(program.locator('strong')).toHaveText(hours);
+    await expect(program.getByRole('link')).toHaveAttribute('href', booking!);
+    await expect(program).not.toContainText('S/');
+  }
+  await page.locator('.coach-faq summary').first().press('Enter');
+  await expect(page.locator('.coach-faq details').first()).toContainText('Es opcional');
+  await expect(page.locator('.coach-faq details p').first()).toBeVisible();
+  await expect(page.locator('.presence-close a')).toHaveAttribute('href',booking!);
+});

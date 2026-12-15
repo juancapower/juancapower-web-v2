@@ -2,15 +2,110 @@
 import Concept from '../layouts/Concept.astro';
 import Header from '../components/presence/Header.astro';
 import Architecture from '../components/presence/Architecture.astro';
-import {booking,path} from '../data/site';
-import {programs,pricesApproved} from '../data/coaching';
+import { booking, path } from '../data/site';
+import { programs, pricesApproved } from '../data/coaching';
 import '../styles/coaching.css';
+
+const steps = [
+  ['Escuchar', 'Partimos de una situación reciente. ¿Qué pasó y qué te gustaría hacer diferente la próxima vez?'],
+  ['Elegir', 'Definimos una prioridad y una acción que puedas probar entre sesiones. Tú decides qué cabe en tu semana.'],
+  ['Poner en práctica', 'Volvemos a lo que ocurrió al intentarlo. Revisamos qué te ayudó, qué se interpuso y cómo ajustar el plan.'],
+];
+const questions = [
+  ['¿Necesito hacer el Mapa POWER 4?', 'Es opcional. Puedes reservar directamente o usar tus resultados como punto de partida para la conversación.'],
+  ['¿Cómo se organizan las sesiones?', 'Acordamos la frecuencia y la distribución de las horas según tu objetivo. La atención puede ser virtual o presencial en Trujillo, previa coordinación.'],
+  ['¿Qué incluye cada programa?', 'Ambos incluyen sesiones personalizadas para definir un objetivo y revisar acciones. Los materiales y el seguimiento entre sesiones se acuerdan expresamente antes de contratar.'],
+  ['¿Puedo pagar en cuotas?', 'Existe esa posibilidad. Antes de contratar recibirás una propuesta con el precio total, la forma de pago y las condiciones de cancelación y reprogramación.'],
+  ['¿El coaching es tratamiento psicológico?', 'El coaching se centra en decisiones, hábitos y objetivos personales. No ofrece diagnóstico ni tratamiento y no sustituye la atención psicológica o médica.'],
+  ['¿Cómo sabré si estoy avanzando?', 'Acordamos qué cambio te gustaría observar y revisamos ejemplos concretos en las sesiones. Los resultados dependen de tu contexto y participación y no están garantizados.'],
+];
 ---
-<Concept title="Coaching personalizado POWER 4" product showReview={false}><Header live/><main id="contenido" tabindex="-1">
-<section class="platform-hero secondary-stage secondary-stage--coaching coach-hero"><div class="presence-wrap secondary-stage-copy"><p class="presence-kicker">COACHING PERSONALIZADO · POWER 4</p><h1>Tu propósito.<br/>Tus decisiones.<br/><span>Tu siguiente paso.</span></h1><p>¿Quieres aclarar una decisión, recuperar constancia en tus hábitos o convertir una intención en un plan? Trabajemos desde tu situación y tus prioridades, conectando propósito, mente, cuerpo y emoción.</p><a class="presence-button" href={booking}>Agenda tu sesión de orientación ↗</a><p class="presence-disclosure">La agenda se abre en Google Calendar.</p></div><figure class="secondary-stage-photo"><img src={path() + "images/presence/coaching-auditorio-1280.webp"} alt="Vista panorámica del auditorio con JuanCa Power en el escenario" fetchpriority="high" /></figure></section>
-<section class="coach-light"><div class="presence-wrap coach-split"><div><p class="presence-kicker">UN PUNTO DE PARTIDA PERSONAL</p><h2>De lo que importa<br/>a lo que haces.</h2></div><div><p>Para personas que quieren aclarar una dirección, revisar hábitos o tomar decisiones con mayor conciencia. El proceso parte de tu situación y de lo que quieres trabajar, sin imponer una meta ajena.</p><p>En la orientación conversamos sobre tu objetivo, tus expectativas y si este acompañamiento encaja contigo.</p></div></div></section>
-<section class="presence-method"><div class="presence-wrap method-layout"><div class="method-copy"><p class="presence-kicker">LA ARQUITECTURA · POWER 4</p><h2>Construye desde<br/><span>lo que te sostiene.</span></h2><p>Las bases son Espíritu y Mente: propósito y perspectiva. Las columnas, Cuerpo y Emoción: cómo te cuidas y cómo vives lo que ocurre. El techo, Plenitud y Abundancia, expresa el horizonte personal que quieres construir.</p></div><Architecture/></div></section>
-<section class="coach-light"><div class="presence-wrap"><p class="presence-kicker">EL ACOMPAÑAMIENTO</p><h2>Escuchar. Elegir.<br/>Poner en práctica.</h2><ol class="coach-steps"><li><h3>Tu punto de partida</h3><p>Conversamos sobre tu contexto y acordamos un objetivo de trabajo.</p></li><li><h3>Un proceso a tu medida</h3><p>Sesiones personalizadas para explorar perspectivas y definir acciones acordes con tus prioridades.</p></li><li><h3>Revisar y ajustar</h3><p>Revisamos lo trabajado en las sesiones y ajustamos los siguientes pasos. Tu participación guía el proceso.</p></li></ol></div></section>
-<section class="presence-wrap coach-programs"><p class="presence-kicker">DOS FORMAS DE EMPEZAR</p><h2>Elige el espacio.<br/><span>Construyamos el proceso.</span></h2>{programs.map(p=><article><h3>{p.name}</h3><strong>{p.hours} horas</strong><p>{p.name==='ACTIVA'?'Enfocar una prioridad: aclarar tu punto de partida y convertirlo en próximos pasos concretos.':'Profundizar y ajustar: trabajar una prioridad con más espacio para practicar, revisar y adaptar tus siguientes pasos.'}</p>{pricesApproved && <p>S/{p.proposedPrice}</p>}<div class="program-proposal"><p><strong>Propuesta de trabajo a confirmar contigo</strong></p>{p.name==='ACTIVA' ? <p>Evaluación autoperceptiva inicial, mapa POWER 4 de tu situación y hoja de ruta con ejercicios vinculados a tu objetivo.</p> : <p>Evaluación autoperceptiva inicial, mapa POWER 4 y hoja de ruta, con más espacio para ejercicios, seguimiento y revisión de progreso durante las sesiones.</p>}<p>El alcance y los materiales se acuerdan en la orientación. No constituyen entregables confirmados; el seguimiento entre sesiones requiere coordinación expresa.</p></div></article>)}<p>Atención virtual o presencial en Trujillo previa coordinación. Posibilidad de cuotas; disponibilidad y condiciones se confirman en la orientación. La distribución de horas se acuerda contigo. La evaluación autoperceptiva es una reflexión inicial conversada, no un diagnóstico ni una evaluación clínica.</p><a class="presence-button" href={booking}>Agenda tu sesión de orientación ↗</a></section>
-<section class="coach-light"><div class="presence-wrap coach-faq"><p class="presence-kicker">ANTES DE EMPEZAR</p><h2>Con claridad,<br/>desde el inicio.</h2><details><summary>¿Necesito hacer el test POWER 4?</summary><p>No. El Mapa POWER 4 es opcional. Puedes explorar tu autopercepción o reservar directamente tu orientación.</p></details><details><summary>¿El coaching es tratamiento psicológico?</summary><p>No. Este acompañamiento se centra en objetivos, decisiones y acciones personales. No ofrece diagnóstico ni tratamiento psicológico o médico, ni sustituye la atención de profesionales de salud.</p></details><details><summary>¿Qué resultados puedo esperar?</summary><p>Definiremos un objetivo contigo y revisaremos lo trabajado. No se garantizan resultados: el proceso depende de tu contexto, participación y decisiones.</p></details><details><summary>¿Cómo se personaliza y qué incluye?</summary><p>Incluye las horas del programa acordado en sesiones personalizadas, definición del objetivo y revisión de acciones durante las sesiones. Frecuencia, modalidad y distribución se coordinan según tus necesidades y disponibilidad.</p></details></div></section>
-<section class="presence-close"><div class="presence-wrap"><p class="presence-kicker">EMPIEZA POR UNA CONVERSACIÓN</p><h2>No necesitas tener<br/>todas las respuestas.</h2><a class="presence-button" href={booking}>Agenda tu sesión de orientación ↗</a></div></section></main></Concept>
+<Concept title="Coaching personalizado POWER 4" product showReview={false}>
+  <Header live />
+  <main id="contenido" class="coaching" tabindex="-1">
+    <section class="platform-hero secondary-stage secondary-stage--coaching coach-hero">
+      <div class="presence-wrap secondary-stage-copy">
+        <p class="presence-kicker">COACHING PERSONALIZADO · POWER 4</p>
+        <h1>Tu propósito.<br/>Tus decisiones.<br/><span>Tu siguiente paso.</span></h1>
+        <p>Trabajemos juntos en esa decisión que postergas, el hábito que quieres recuperar o la meta que aún no sabes cómo empezar.</p>
+        <a class="presence-button" href={booking}>Agenda tu sesión de orientación <span aria-hidden="true">↗</span></a>
+        <a class="compare" href="#programas">Comparar programas ↓</a>
+      </div>
+      <figure class="secondary-stage-photo">
+        <img src={path() + 'images/presence/coaching-auditorio-1280.webp'} alt="Vista panorámica del auditorio con JuanCa Power en el escenario" fetchpriority="high" />
+      </figure>
+    </section>
+    <section class="coach-light">
+      <div class="presence-wrap coach-split">
+        <div>
+          <p class="presence-kicker">TU PUNTO DE PARTIDA</p>
+          <h2>De lo que importa<br/>a lo que haces.</h2>
+        </div>
+        <div class="coach-intro">
+          <p>Quizá tienes dos caminos profesionales y te cuesta elegir. O cada lunes te propones volver a entrenar y el trabajo acaba ocupando ese espacio.</p>
+          <p>En la orientación hablamos de tu situación y decidimos si el coaching encaja con lo que necesitas.</p>
+        </div>
+      </div>
+    </section>
+    <section class="presence-method">
+      <div class="presence-wrap method-layout">
+        <div class="method-copy">
+          <p class="presence-kicker">EL MÉTODO POWER 4</p>
+          <h2>Construye desde<br/><span>lo que te sostiene.</span></h2>
+          <dl>
+            <dt>Bases</dt><dd>Espíritu y Mente. Qué valoras y cómo interpretas lo que te ocurre.</dd>
+            <dt>Columnas</dt><dd>Cuerpo y Emoción. Cómo cuidas tu energía y expresas lo que sientes.</dd>
+            <dt>Techo</dt><dd>Plenitud y Abundancia. El horizonte que tú eliges para tu vida.</dd>
+          </dl>
+          <a class="presence-link" href={path('test-power4')}>Explora tu Mapa POWER 4 →</a>
+        </div>
+        <Architecture />
+      </div>
+    </section>
+    <section class="coach-light">
+      <div class="presence-wrap coach-split process">
+        <img loading="lazy" src={path()+'images/experience/juanca-presencia-720.webp'} width="720" height="1080" alt="JuanCa Power conversa con el público desde el escenario" />
+        <div>
+          <p class="presence-kicker">EL ACOMPAÑAMIENTO</p>
+          <h2>Así trabajamos.</h2>
+          <ol class="coach-steps">
+            {steps.map(([name,text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section id="programas" class="presence-wrap coach-programs">
+      <p class="presence-kicker">PROGRAMAS INDIVIDUALES</p>
+      <h2>¿Dónde quieres <span>empezar?</span></h2>
+      <div class="program-grid">
+        {programs.map(program => (
+          <article>
+            <header><h3>{program.name}</h3><strong>{program.hours} horas</strong></header>
+            <p>{program.name === 'ACTIVA' ? 'Quiero aclarar una prioridad y dar el primer paso.' : 'Quiero probar cambios y ajustarlos con acompañamiento.'}</p>
+            <p>{program.name === 'ACTIVA' ? 'Podemos usar el Mapa POWER 4 para identificar qué te frena y trazar una hoja de ruta con ejercicios concretos.' : 'Además del mapa y la hoja de ruta, tienes más tiempo en sesión para revisar tus avances, practicar y ajustar los ejercicios.'}</p>
+            {pricesApproved && <p>S/{program.proposedPrice}</p>}
+            <a href={booking} class="presence-button">Consultar por {program.name} <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+      <p class="terms">Los dos programas empiezan con una conversación de orientación. Acordamos juntos los materiales, la distribución de horas y el alcance del seguimiento. Atención virtual o presencial en Trujillo previa coordinación.</p>
+    </section>
+    <section class="coach-light">
+      <div class="presence-wrap coach-split coach-faq">
+        <div><p class="presence-kicker">ANTES DE EMPEZAR</p><h2>Preguntas<br/>frecuentes.</h2></div>
+        <div>
+          {questions.map(([question,answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+          <a class="conditions" href={path('terminos')}>Consultar las condiciones comerciales →</a>
+        </div>
+      </div>
+    </section>
+    <section class="presence-close">
+      <div class="presence-wrap">
+        <p class="presence-kicker">ORIENTACIÓN PERSONALIZADA</p>
+        <h2>¿Qué te gustaría<br/><span>cambiar primero?</span></h2>
+        <a class="presence-button" href={booking}>Agenda tu sesión de orientación <span aria-hidden="true">↗</span></a>
+        <p>Elige un horario en Google Calendar.</p>
+      </div>
+    </section>
+  </main>
+</Concept>
