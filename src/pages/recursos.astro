@@ -1,51 +1,118 @@
 ---
-import Platform from '../layouts/Platform.astro';import {path} from '../data/site';import Architecture from '../components/presence/Architecture.astro';import {resources} from '../data/resources';
+import Platform from '../layouts/Platform.astro';
+import Collection from '../components/presence/Collection.astro';
+import Architecture from '../components/presence/Architecture.astro';
+import Arrow from '../components/presence/Arrow.astro';
+import { resources } from '../data/resources';
+import { path } from '../data/site';
 ---
-<Platform title="Recursos gratuitos · JuanCa Power" description="Explora el Mapa POWER 4, el Kit de Marca Personal y la guía gratuita de Power Digital."><section class="platform-hero secondary-stage secondary-stage--recursos"><div class="presence-wrap secondary-stage-copy"><p class="presence-kicker">EXPLORA · REFLEXIONA · APLICA</p><h1>Una idea útil.<br/><span>Un paso posible.</span></h1><p>Herramientas para explorar tu autopercepción y trabajar tu marca personal. Elige por dónde empezar.</p></div><figure class="secondary-stage-photo"><img src={path() + "images/juanca-taller.webp"} alt="JuanCa Power durante una actividad con Caja Arequipa en Piura" fetchpriority="high" /></figure></section>
-  <section class="platform-section platform-light">
-    <div class="presence-wrap resource-list">
-      {resources.map((resource, index) => (
-        <article class:list={['resource-feature', { 'resource-guide': resource.download }]}>
-          <div class="resource-image">
-            {resource.route ? <div class="resource-diagram"><Architecture /></div> :
+<Platform title="Recursos gratuitos · JuanCa Power" description="Explora el Mapa POWER 4, el Kit de Marca Personal y la guía gratuita de Power Digital.">
+  <Collection label="Recursos gratuitos" title="Una idea útil." accent="Un paso posible."
+    intro="Explora tu momento actual, define qué aporta tu marca personal o convierte una idea en contenido para tus redes."
+    photo="images/juanca-taller.webp" width={1000} height={750} alt="JuanCa Power durante una actividad con Caja Arequipa en Piura"
+    section="biblioteca" action="Ver los recursos" more="Ver la guía de contenido" moreUrl="#guia">
+    <div class="library">
+      {resources.map(resource => (
+        <article id={resource.download ? 'guia' : undefined}>
+          {resource.route ? (
+            <div class="visual map"><Architecture /></div>
+          ) : (
+            <div class:list={['visual', 'book', { guide: resource.download }]}>
               <img src={path() + resource.image} alt={resource.imageAlt ?? 'Portada del Kit de Marca Personal de JuanCa Power'}
-                width={resource.width} height={resource.height} loading="lazy" decoding="async" />}
-          </div>
-          <div>
-            <p class="presence-kicker">{resource.download ? resource.kind : '0' + (index + 1) + ' · ' + resource.kind}</p>
+                width={resource.width} height={resource.height} decoding="async" loading="lazy" />
+            </div>
+          )}
+          <div class="copy">
+            <p class="presence-kicker">{resource.kind}</p>
             <h2>{resource.title}</h2>
-            <p>{resource.description}</p>
+            <p class="description">{resource.description}</p>
             {resource.download ? (
               <>
-                <p class="resource-format">PDF gratuito</p>
-                <div class="resource-actions">
-                  <a class="presence-button" href={path() + resource.download.file} download>{resource.download.label}</a>
-                  <a href={path() + resource.download.file} target="_blank" rel="noopener"
-                    aria-label={resource.download.previewLabel + ' del PDF (nueva pestaña)'}>{resource.download.previewLabel}</a>
+                <a class="presence-button" href={path() + resource.download.file} download>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5"/>
+                  </svg>
+                  {resource.download.label}
+                </a>
+                <div class="meta">
+                  <p>PDF gratuito · <a href={path() + resource.download.file} target="_blank" rel="noopener"
+                    aria-label={resource.download.previewLabel + ' del PDF (nueva pestaña)'}>{resource.download.previewLabel} <Arrow /></a></p>
+                  <p>Un recurso de <a href={resource.download.authorUrl}>{resource.download.author}</a>.</p>
                 </div>
-                <p class="resource-note">Un recurso de <a href={resource.download.authorUrl}>{resource.download.author}</a>.</p>
               </>
             ) : (
               <>
-                <a class="presence-button" href={resource.url || path(resource.route)}>Explorar {resource.title} ↗</a>
-                {resource.url && <p class="resource-note">Abre la biblioteca original, que tiene sus propias condiciones.</p>}
+                <a class="presence-button" href={resource.url || path(resource.route)}>{resource.url ? 'Abrir el kit' : 'Explorar ' + resource.title} <Arrow /></a>
+                <p class="meta">{resource.url ? 'La biblioteca original te pedirá nombre y correo para enviarte el kit.' : 'Es una guía de autopercepción, no un diagnóstico.'}</p>
               </>
             )}
           </div>
         </article>
       ))}
     </div>
-  </section>
+  </Collection>
 </Platform>
+
 <style>
-  .resource-guide .resource-image {
+  .library { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 1.8vw, 30px); }
+  .library article { display: flex; flex-direction: column; scroll-margin-top: 24px; }
+  .visual {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
-    background: #e4e2dc;
-    padding: clamp(16px, 3vw, 32px);
+    border-radius: 18px 18px 0 0;
+    height: clamp(300px, 25vw, 366px);
+    overflow: hidden;
   }
-  .resource-guide .resource-image img { width: min(100%, 300px); height: auto; }
-  .resource-format { font-weight: 700; color: #454b58; }
-  .resource-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
-  .resource-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+  .map { background: radial-gradient(ellipse at 50% 10%, #243560, #101627 80%); color: var(--presence-white); }
+  .map :global(.power-drawing) { width: min(93%, 380px); }
+  .map :global(.drawing-label strong) { font-size: clamp(15px, 1.26vw, 19px); }
+  .map :global(.drawing-label small) { font-size: 8px; margin-bottom: 5px; }
+  .map :global(.drawing-label.roof) { top: 24%; }
+  .map :global(figcaption) { font-size: 10px; margin-top: 14px; }
+  .book { background: linear-gradient(140deg, #e2e8f6, #a9b5d5); }
+  .book.guide { background: linear-gradient(140deg, #f4ecda, #d1bfa2); }
+  .book img {
+    width: auto;
+    height: 78%;
+    max-width: 85%;
+    object-fit: contain;
+    border-radius: 2px 5px 5px 2px;
+    transform: perspective(900px) rotateY(-12deg) rotateZ(-5deg);
+    box-shadow: 1px 1px #c3c6d0, 3px 3px #fafafa, 5px 5px #ababaf, 7px 7px #eee, 12px 19px 25px #0b0d1740;
+  }
+  .copy { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2vw, 32px); }
+  .copy .presence-kicker { color: var(--action); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .copy h2 { margin-block: 13px; font-size: clamp(1.75rem, 2.22vw, 2.2rem); }
+  .description { color: var(--copy); margin-bottom: 26px; }
+  .copy .presence-button { margin-top: auto; text-align: center; }
+  .copy .meta { margin-top: 14px; font-size: 14px; color: var(--copy); }
+  .meta a { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; }
+  .meta a[target] { color: var(--action); font-weight: 700; }
+  .meta :global(svg) { width: 15px; }
+  .meta a:hover { text-decoration-thickness: 2px; }
+  @media (min-width: 1100px) {
+    .copy .meta { min-height: 60px; }
+  }
+  @media (min-width: 701px) and (max-width: 1099px) {
+    .library { grid-template-columns: 1fr; }
+    .library article { display: grid; grid-template-columns: 41% minmax(0,1fr); }
+    .visual { min-height: 320px; height: auto; border-radius: 18px 0 0 18px; }
+    .map :global(.power-drawing) { max-width: 330px; }
+    .book img { height: 240px; }
+    .copy { padding: 30px; justify-content: center; align-items: start; }
+    .copy .presence-button { margin-top: 0; }
+  }
+  @media (max-width: 700px) {
+    .library { grid-template-columns: 1fr; gap: 26px; }
+    .visual { height: clamp(278px, 82vw, 360px); }
+    .map :global(.drawing-label.roof strong) { font-size: 17px; }
+  }
+  @media (max-width: 359px) {
+    .copy { padding-inline: 16px; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .book img { transition: transform .35s ease-out; }
+    article:hover .book img { transform: perspective(900px) rotateY(-6deg) rotateZ(-2deg) translateY(-4px); }
+  }
 </style>

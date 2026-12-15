@@ -1,0 +1,144 @@
+---
+import Arrow from './Arrow.astro';
+import { path } from '../../data/site';
+
+interface Props {
+  label: string;
+  title: string;
+  accent: string;
+  intro: string;
+  photo: string;
+  mobilePhoto?: string;
+  alt: string;
+  width: number;
+  height: number;
+  section: string;
+  action: string;
+  more: string;
+  moreUrl: string;
+}
+const { label, title, accent, intro, photo, mobilePhoto, alt, width, height, section, action, more, moreUrl } = Astro.props;
+---
+<div class="collection">
+  <section class="opening" aria-labelledby="collection-title">
+    <picture>
+      {mobilePhoto && <source media="(max-width: 700px)" srcset={path() + mobilePhoto} />}
+      <img src={path() + photo} alt={alt} width={width} height={height} fetchpriority="high" />
+    </picture>
+    <div class="presence-wrap">
+      <p class="presence-kicker">{label}</p>
+      <h1 id="collection-title">{title}<br/><span>{accent}</span></h1>
+      <p class="intro">{intro}</p>
+      <div class="actions">
+        <a href={'#' + section} class="presence-button">{action}
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
+        </a>
+        <a class="secondary" href={moreUrl}>{more} <Arrow /></a>
+      </div>
+    </div>
+  </section>
+  <section class="shelf" aria-label={label}>
+    <div class="presence-wrap" id={section} tabindex="-1">
+      <slot />
+    </div>
+  </section>
+</div>
+
+<style>
+  .collection {
+    --action: #2845c7;
+    --copy: #424b60;
+    --overlap: clamp(32px, 4vw, 60px);
+  }
+  .opening { position: relative; isolation: isolate; overflow: hidden; }
+  .opening picture { display: block; }
+  .opening img {
+    position: absolute;
+    z-index: -2;
+    width: min(64%, 1060px);
+    right: max(0px, 50% - 865px);
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    mask-image: linear-gradient(90deg, transparent, black 26%, black 92%, transparent);
+  }
+  .opening::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(0deg, var(--presence-bg), transparent 41%),
+      linear-gradient(90deg, var(--presence-bg) 36%, #0b0d17de 46%, transparent 66%),
+      linear-gradient(180deg, #0b0d17a6, transparent 34%);
+  }
+  .opening .presence-wrap { padding-block: clamp(56px, 6vw, 102px) calc(clamp(60px, 6vw, 96px) + var(--overlap)); }
+  .opening .presence-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .opening .presence-kicker::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+  .opening h1 { font-size: clamp(2.35rem, 5.15vw, 5.2rem); line-height: 1.07; font-weight: 650; letter-spacing: -.06em; margin: 20px 0; }
+  h1 span { color: var(--presence-gold); }
+  .opening .intro { max-width: min(46%, 485px); text-wrap: pretty; font-size: clamp(1rem, 1.26vw, 1.125rem); line-height: 1.6; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; margin-top: 28px; }
+  .actions a, .shelf :global(.presence-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .actions .presence-button, .shelf :global(.presence-button) { border-radius: 8px; padding: 14px 21px; min-height: 54px; }
+  .secondary :global(svg) { color: var(--presence-gold); width: 17px; }
+  .actions .secondary:hover { color: var(--presence-gold); }
+  .shelf {
+    position: relative;
+    margin-top: calc(-1 * var(--overlap));
+    background: linear-gradient(transparent var(--overlap), var(--presence-paper) var(--overlap));
+    color: var(--presence-ink);
+    color-scheme: light;
+    padding-bottom: clamp(52px, 6vw, 92px);
+  }
+  .shelf .presence-wrap { scroll-margin-top: 28px; }
+  .shelf :global(article) {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 14px 54px #0b0d170d, 0 0 0 1px #0b0d170b;
+    min-width: 0;
+  }
+  .shelf :global(a:focus-visible), .shelf .presence-wrap:focus-visible { outline: 3px solid var(--presence-blue); outline-offset: 4px; }
+  .shelf :global(.presence-button) { background: #344fd4; }
+  .shelf :global(.presence-button:hover) { background: var(--action); }
+  .shelf :global(h2) { line-height: 1.13; letter-spacing: -.05em; text-wrap: balance; }
+  .shelf :global(p) { line-height: 1.6; text-wrap: pretty; }
+  @media (max-width: 960px) {
+    .actions { flex-direction: column; align-items: start; }
+    .opening img { width: 70%; }
+    .opening::after { background: linear-gradient(0deg, var(--presence-bg), transparent 42%),
+      linear-gradient(90deg, var(--presence-bg) 27%, #0b0d17e0 45%, transparent 72%); }
+  }
+  @media (max-width: 700px) {
+    .opening img { top: 0; width: 100%; height: 63vw; mask-image: none; }
+    .opening::after { background: linear-gradient(180deg, #0b0d1744, transparent 20vw, transparent 30vw, #0b0d17e6 53vw, var(--presence-bg) 63vw); }
+    .opening .presence-wrap { padding-block: 51vw 62px; }
+    .opening h1 { font-size: clamp(1.85rem, 9.25vw, 3.6rem); margin: 15px 0; }
+    .opening .intro { max-width: 52ch; font-size: 15px; }
+    .actions { align-items: stretch; margin-top: 21px; gap: 4px; }
+    .shelf .presence-wrap { width: calc(100% - 32px); }
+  }
+  @media (max-width: 359px) {
+    :global(.presence-header .presence-brand span) { display: none; }
+    .shelf :global(.presence-button) { padding-inline: 12px; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .secondary :global(svg) { transition: transform .2s ease; }
+    .secondary:hover :global(svg) { transform: translate(2px, -2px); }
+  }
+</style>
