@@ -7,7 +7,7 @@ for (const width of [360,390,768,1024,1440,1920]) test(`coaching ${width}`, asyn
   await expect(page.locator('h1')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
-  await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href',/calendar.google.com/);
+  await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href','/juancapower-web-v2/agenda/');
   await expect(page.locator('body')).not.toContainText('690');
   const photo = page.locator('.process img');
   await photo.scrollIntoViewIfNeeded();
@@ -19,7 +19,7 @@ for (const width of [360,390,768,1024,1440,1920]) test(`coaching ${width}`, asyn
 test('Programas, FAQ y orientación opcional', async ({page}) => {
   await page.goto('/juancapower-web-v2/coaching/');
   const booking = await page.locator('.coach-hero .presence-button').getAttribute('href');
-  expect(booking).toMatch(/^https:\/\/calendar\.google\.com\//);
+  expect(booking).toBe('/juancapower-web-v2/agenda/');
   await page.getByText('Comparar programas', {exact:false}).click();
   await expect(page).toHaveURL(/#programas$/);
   for (const [name, hours] of [['ACTIVA','5 horas'], ['EXPANDE','10 horas']]) {

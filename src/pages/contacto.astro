@@ -20,7 +20,7 @@ import { booking, speakerContact, path } from '../data/site';
         <div>
           <h2>Citas Power.</h2>
           <p>Consulta la disponibilidad y elige un horario para conversar conmigo.</p>
-          <a class="presence-button" href={path('agenda')}>Ver disponibilidad</a>
+          <a class="presence-button" href={booking}>Ver disponibilidad</a>
         </div>
       </article>
       <article class="editorial-row">
@@ -33,7 +33,7 @@ import { booking, speakerContact, path } from '../data/site';
             <a href={path('coaching')}>Conoce Coaching POWER 4</a>
             {(orientationLive || !leanRelease) && <a href="#solicitud">Solicitar contacto</a>}
           </div>
-          <p>La reserva se abre en Google Calendar.</p>
+          <p>Elige un horario disponible en la agenda.</p>
         </div>
       </article>
       <article class="editorial-row">

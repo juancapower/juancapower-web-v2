@@ -13,6 +13,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('.appointment img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const jump = page.getByRole('link', {name: 'Ver horarios'});
+    await expect(page.locator('header .presence-header-cta')).toHaveAttribute('href', '#horarios');
     await expect(jump).toBeInViewport();
     await jump.focus();
     await page.keyboard.press('Enter');

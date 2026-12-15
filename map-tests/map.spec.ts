@@ -36,5 +36,5 @@ for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',
   expect(calls[0].totals).toEqual([6,9,12,15]);
   expect(Object.keys(calls[0]).sort()).toEqual(['email','id','name','permission','token','totals','version']);
   expect(errors).toEqual([]);
-  await expect(panel.locator('.agenda')).toHaveAttribute('href',/calendar.google.com/);
+  await expect(panel.locator('.agenda')).toHaveAttribute('href','/agenda/');
 });

@@ -7,7 +7,7 @@ const links = [{name:'Coaching POWER 4',url:live ? path('coaching') : path('conc
 <header class:list={['presence-header', { editorial }]}>
   <a class="presence-brand" href={path(live ? '' : 'conceptos')} aria-label={live ? 'JuanCa Power, inicio' : 'JuanCa Power, propuestas de diseño'}><img src={`${path()}images/isotipo.png`} alt="" width="34" height="34" /><span>JUANCA <strong>POWER</strong></span></a>
   <nav class="presence-nav" aria-label="Navegación principal">{links.map(link => <a href={link.url}>{link.name}</a>)}</nav>
-  <a class="presence-header-cta" href={booking}>Agenda tu sesión <Arrow /></a>
+  <a class="presence-header-cta" href={Astro.url.pathname === booking ? '#horarios' : booking}>Agenda tu sesión <Arrow /></a>
   <details class="presence-menu">
     <summary>Menú <i aria-hidden="true"></i></summary>
     <nav aria-label="Navegación móvil">
