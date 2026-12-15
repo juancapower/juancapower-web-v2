@@ -48,7 +48,9 @@ test('mixed answers, single activation, back, keyboard and reset', async ({page}
  await expect(page.locator('#score-summary')).toContainText('Tu mayor puntuación está en Emoción. Para empezar, explora Espíritu.');
  await expect(page.locator('#power-result')).toBeFocused();
  await expect(page.locator('#result-title')).toHaveAccessibleDescription(/no está validado científicamente/);
- await expect(page.locator('#power-result a')).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\//);
+ const resultLinks = page.locator('#power-result');
+ await expect(resultLinks.getByRole('link',{name:'Agenda tu sesión POWER 4'})).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\//);
+ await expect(resultLinks.getByRole('link',{name:'Solicitar contacto sin compartir mi mapa'})).toHaveAttribute('href','/juancapower-web-v2/contacto/#solicitud');
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  expect(submissions).toEqual([]);
  await page.screenshot({path:info.outputPath('map-result-390.png'),fullPage:true});
