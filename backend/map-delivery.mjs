@@ -1,5 +1,6 @@
 import { BrevoAdapter } from './brevo.mjs';
 import { mapPdf } from './map-pdf.mjs';
+import { readerEmail, ownerEmail } from './map-email.mjs';
 import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
 import notice from '../src/data/map-delivery.json' with {type:'json'};
 
@@ -19,13 +20,6 @@ function valid(data) {
   return typeof data.token==='string' && data.token.length>0 && data.token.length<=2048 &&
     typeof data.id==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.id) &&
     Array.isArray(data.totals) && data.totals.length===4 && data.totals.every(n=>Number.isInteger(n)&&n>=3&&n<=15);
-}
-
-function letter(title, body) {
-  return `<div lang="es" style="background:#0B0D17;color:white;padding:36px 26px;font:16px/1.6 Arial,sans-serif;max-width:540px">
-  <strong style="color:#F1E5AC;letter-spacing:2px">JUANCA POWER</strong>
-  <h1 style="font-size:30px;line-height:1.2">${title}</h1><p>${body}</p>
-  <p style="color:#C6CDE0;font-size:13px">Mapa POWER 4 · Informe personal de autopercepción</p></div>`;
 }
 
 export async function mapRequest(request, env, fetcher, reply, hmac) {
@@ -53,8 +47,8 @@ export async function mapRequest(request, env, fetcher, reply, hmac) {
   if (!recipientAllowed(gate,email)) return reply(403,{error:'CONTROLLED_ONLY'});
   const now=Date.now(), db=env.DB, provider=new BrevoAdapter(env,fetcher);
   const hash=value=>hmac('map:'+JSON.stringify(value),env.HMAC_SECRET);
-  const send=async (to,subject,htmlContent,attachment)=>{
-    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],subject,htmlContent,attachment});
+  const send=async (to,subject,{htmlContent,textContent},attachment)=>{
+    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],subject,htmlContent,textContent,attachment});
     if (!receipt?.messageId) throw Error('Unconfirmed');
   };
   async function limited(key,window,max) {
@@ -88,10 +82,8 @@ export async function mapRequest(request, env, fetcher, reply, hmac) {
     const pdf=[{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
     const tasks=[
       ['lead','reader',()=>provider.post('contacts',{email,attributes:{POWER4_NAME:name},listIds:[15],updateEnabled:true,forceMerge:false})],
-      ['reader','owner',()=>send(email,'Tu Mapa POWER 4 en PDF',letter('Tu mapa está listo.',
-        'Abre el PDF adjunto para explorar tus cuatro pilares. En la última página tienes una práctica para los próximos siete días.'),pdf)],
-      ['owner','done',()=>send(owner,'Copia privada · Mapa POWER 4',letter('Nuevo mapa solicitado.',
-        name+' · '+email+'<br>Esta dirección se introdujo sin verificación. La solicitud incluye autorización para esta copia. Esta solicitud no incluye una suscripción comercial.'),pdf)]
+      ['reader','owner',()=>send(email,'Tu Mapa POWER 4 en PDF',readerEmail(name),pdf)],
+      ['owner','done',()=>send(owner,'Copia privada · Mapa POWER 4',ownerEmail(name,email),pdf)]
     ];
     let state=existing?.state??'lead';
     for (const [step,next,run] of tasks) {

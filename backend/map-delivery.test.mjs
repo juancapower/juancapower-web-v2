@@ -69,6 +69,23 @@ test('Sin código, acepta 3–15, minimiza CRM y entrega dos adjuntos idénticos
   assert.deepEqual(calls[0],{path:'/v3/contacts',body:{email:contact.email,attributes:{POWER4_NAME:contact.name},listIds:[15],updateEnabled:true,forceMerge:false}});
   assert.deepEqual(calls.slice(1).map(c=>c.body.to),[[{email:contact.email}],[{email:owner}]]);
   assert.deepEqual(calls[1].body.attachment,calls[2].body.attachment);
+  const [reader,privateCopy]=calls.slice(1).map(c=>c.body);
+  for (const mail of [reader,privateCopy]) {
+    assert.match(mail.htmlContent,/https:\/\/res\.cloudinary\.com\/ddn6qh7ve\/image\/upload\/[^"]+\.png/);
+    assert.match(mail.htmlContent,/alt="JuanCa Power"/);
+    assert.ok(mail.htmlContent.includes(mail.attachment[0].name));
+    assert.ok(mail.textContent.includes(mail.attachment[0].name));
+  }
+  for (const content of [reader.htmlContent,reader.textContent]) {
+    assert.ok(content.includes('Hola, Lucía.'));
+    assert.ok(content.includes('https://www.juancapower.com/agenda/'));
+    assert.ok(!content.includes(contact.email));
+  }
+  for (const content of [privateCopy.htmlContent,privateCopy.textContent]) {
+    assert.ok(content.includes(contact.email));
+    assert.match(content,/sin verificación/);
+    assert.doesNotMatch(content,/\/agenda\//);
+  }
   const pdf=Buffer.from(calls[1].body.attachment[0].content,'base64').toString('latin1');
   assert.ok(pdf.startsWith('%PDF-1.4')&&pdf.endsWith('%%EOF\n'));
   for(const s of ['0 %','100 %','42 %','75 %','Para Lucía'])assert.ok(pdf.includes('<'+Buffer.from(s,'latin1').toString('hex')+'>'));
