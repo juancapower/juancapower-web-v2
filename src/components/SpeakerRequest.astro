@@ -1,0 +1,131 @@
+---
+import { path, speakerContact } from '../data/site';
+import { leanRelease } from '../data/release';
+import services from '../data/services.json';
+
+const enabled = import.meta.env.SPEAKER_REQUESTS_ENABLED === '1';
+const endpoint = new URL('/v1/speaker', services.power4.api).href;
+---
+<section id="solicitud" aria-labelledby="evento-title">
+  <div>
+    <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
+    <h2 id="evento-title">Preparemos<br/>tu evento.</h2>
+    <p>¿Quién estará en la sala y qué te gustaría que ese grupo pudiera hacer después del encuentro?</p>
+    <a href={speakerContact}>Consultar por WhatsApp</a>
+  </div>
+  {(enabled || !leanRelease) && <form method="dialog" data-api={enabled ? endpoint : undefined}
+    data-key={enabled ? services.power4.sitekey : undefined} autocomplete="off">
+    {!enabled && <p class="demo">Vista previa local. Usa datos de ejemplo. La validación se realiza en tu navegador.</p>}
+    <label>Nombre y apellido<input name="name" required maxlength="120" autocomplete="name" /></label>
+    <label>Organización<input name="organization" required maxlength="140" autocomplete="organization" /></label>
+    <label>Correo de contacto<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+    <label>Tipo de actividad<select name="activity" required>
+      <option value="">Selecciona una opción</option><option>Conferencia</option><option>Taller</option><option>Otro</option>
+    </select></label>
+    <label class="wide">Tema y objetivo del encuentro<textarea name="goal" required maxlength="1500" rows="4"></textarea></label>
+    <details class="wide">
+      <summary>Más detalles del evento (opcional)</summary>
+      <div class="extra">
+        <label>Teléfono o WhatsApp<input name="phone" type="tel" maxlength="25" autocomplete="tel" /></label>
+        <label>Fecha estimada<input name="date" type="date" /></label>
+        <label>Modalidad<select name="mode"><option value="">Por definir</option><option>Presencial</option><option>Virtual</option></select></label>
+        <label>Ciudad<input name="city" maxlength="100" /></label>
+        <label>Asistentes estimados<input name="audience" type="number" min="1" max="9999999" /></label>
+        <label>Presupuesto estimado<input name="budget" maxlength="60" placeholder="Importe y moneda" /></label>
+      </div>
+    </details>
+    <label class="wide consent"><input type="checkbox" required name="permission" />
+      <span>Autorizo el uso de mis datos para responder a esta solicitud según la <a href={path('privacidad')} target="_blank" rel="noopener">política de privacidad</a>.</span>
+    </label>
+    <div id="speaker-verification" class="wide"></div>
+    <button class="presence-button wide" type="submit" disabled>{enabled ? 'Enviar solicitud' : 'Validar solicitud de prueba'} →</button>
+    <p class="wide" role="status" tabindex="-1"></p>
+  </form>}
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#solicitud form');
+  if (form) {
+    const submit = form.querySelector('button')!;
+    const status = form.querySelector<HTMLElement>('[role=status]')!;
+    const endpoint = form.dataset.api;
+    let token = '';
+    let resetChallenge: (() => void) | undefined;
+    function message(text: string) {
+      status.textContent = text;
+      status.focus();
+    }
+    if (!endpoint) submit.disabled = false;
+    else {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onerror = () => message('La verificación no está disponible. Puedes consultar por WhatsApp.');
+      script.onload = () => {
+        const widget = window.turnstile;
+        if (!widget) return message('No se pudo cargar la verificación. Puedes consultar por WhatsApp.');
+        const render = () => widget.render(form.querySelector<HTMLElement>('#speaker-verification')!, {
+          sitekey:form.dataset.key, action:'speaker', size:'flexible',
+          callback: (value:string) => { token = value; submit.disabled = false; },
+          'expired-callback': () => { token = ''; submit.disabled = true; },
+          'error-callback': () => message('Verifica tu conexión o consulta por WhatsApp.'),
+        });
+        let id = render();
+        resetChallenge = () => {
+          widget.remove(id);
+          id = render();
+        };
+      };
+      document.head.append(script);
+    }
+    form.addEventListener('input', () => { status.textContent = ''; });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const fields = Object.fromEntries(new FormData(form));
+      if (['name','organization','goal'].some(key => !String(fields[key]).trim())) {
+        message('Completa tu nombre, organización y objetivo del encuentro.');
+        return;
+      }
+      if (!endpoint) {
+        message('Datos de ejemplo validados. Esta prueba no envió la solicitud.');
+        return;
+      }
+      submit.disabled = true;
+      status.textContent = 'Enviando solicitud…';
+      try {
+        delete fields['cf-turnstile-response'];
+        const response = await fetch(endpoint, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({...fields, token}), signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).state !== 'accepted') throw new Error();
+        form.reset();
+        message('Solicitud enviada al correo de JuanCa Power. La fecha queda pendiente de coordinación.');
+      } catch {
+        message('No pudimos confirmar el envío. Conservamos tus respuestas en esta página. Puedes consultar por WhatsApp.');
+      } finally {
+        token = '';
+        resetChallenge?.();
+      }
+    });
+  }
+</script>
+<style>
+  #solicitud { display:grid; grid-template-columns: 2fr 3fr; gap:clamp(28px,6vw,96px); margin-block:64px; padding-top:40px; border-top:1px solid #9096a6; scroll-margin-top:20px; }
+  #solicitud h2 { font-size:clamp(2rem,4.5vw,4.5rem); }
+  #solicitud p { line-height:1.55; margin-block:12px 20px; }
+  #solicitud a { color:#263fae; font-weight:700; }
+  form,.extra { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; min-width:0; }
+  form { background:white; padding:clamp(16px,3vw,40px); border-radius:12px; align-content:start; }
+  .wide,.demo { grid-column:1/-1; }
+  #solicitud .demo { margin:0; padding-inline-start:14px; border-left:3px solid #4361ee; }
+  label,summary { font-weight:700; font-size:.94rem; }
+  input,select,textarea { display:block; width:100%; min-width:0; margin-top:8px; min-height:48px; font:inherit; font-weight:400; font-size:1rem; border:1px solid #777e8e; border-radius:5px; padding:10px; background:#fff; color:#0b0d17; }
+  .consent { display:flex; align-items:start; gap:10px; font-weight:500; line-height:1.55; }
+  input[type=checkbox] { margin:2px 0; flex:0 0 20px; min-height:20px; }
+  form :focus-visible { outline:3px solid #304bcf; outline-offset:3px; }
+  button.presence-button { justify-content:center; font-weight:700; background:#344fd4; }
+  button:disabled { opacity:.65; }
+  #solicitud [role=status]:empty, #speaker-verification:empty { display:none; }
+  @media(max-width:960px) { #solicitud { grid-template-columns:minmax(0,1fr); } }
+  @media(max-width:620px) { form,.extra { grid-template-columns:minmax(0,1fr); } form { padding-right:42px; } }
+</style>

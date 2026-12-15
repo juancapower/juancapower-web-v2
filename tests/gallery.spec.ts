@@ -43,7 +43,7 @@ test('Photo controls, keyboard, thumbnails, reduced motion and commercial destin
  await page.locator('#experience-reel').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('[data-reel-index]')).toHaveText('03');await page.keyboard.press('End');await expect(page.locator('[data-reel-index]')).toHaveText('10');await expect(page.locator('[data-reel-next]')).toBeDisabled();await page.keyboard.press('Home');await expect(page.locator('[data-reel-index]')).toHaveText('01');
  await page.locator('[data-reel-thumb="3"]').click();await expect(page.locator('[data-reel-index]')).toHaveText('04');await page.locator('[data-reel-prev]').click();await expect(page.locator('[data-reel-index]')).toHaveText('03');
  await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-reel-next]').click();await expect(page.locator('[data-reel-index]')).toHaveText('04');await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-reel-prev]').click();await expect(page.locator('[data-reel-index]')).toHaveText('03');
- await expect(page.locator('.reel-next a')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);await expect(page.locator('.shared-stage .presence-link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);await expect(page.locator('.stage-hero').getByRole('link',{name:'¿Qué te está impidiendo avanzar?',exact:true})).toHaveAttribute('href',root+'test-power4/');
+ await expect(page.locator('.reel-next a')).toHaveAttribute('href',root+'speaker/');await expect(page.locator('.shared-stage .presence-link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);await expect(page.locator('.stage-hero').getByRole('link',{name:'¿Qué te está impidiendo avanzar?',exact:true})).toHaveAttribute('href',root+'test-power4/');
  await page.locator('summary').focus();await page.keyboard.press('Enter');await page.getByRole('navigation',{name:'Navegación móvil'}).getByRole('link',{name:'Experiencia',exact:true}).click();await expect(page).toHaveURL(/#experiencia$/);
 });
 
@@ -53,7 +53,7 @@ test('Mobile touch swipes the real native strip',async({page,context})=>{
 });
 
 test('No JavaScript retains native scrolling, photos and conversion',async({browser})=>{
- const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const page=await context.newPage();await page.goto(root);await expect(page.locator('[data-reel-slide]')).toHaveCount(10);await expect(page.locator('[data-reel-next]')).toBeHidden();await expect(page.locator('.reel-next a')).toHaveAttribute('href',/^https:\/\/wa.me/);await page.locator('#experience-reel').focus();await page.keyboard.press('ArrowRight');await expect.poll(()=>page.locator('#experience-reel').evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await context.close();
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const page=await context.newPage();await page.goto(root);await expect(page.locator('[data-reel-slide]')).toHaveCount(10);await expect(page.locator('[data-reel-next]')).toBeHidden();await expect(page.locator('.reel-next a')).toHaveAttribute('href',root+'speaker/');await page.locator('#experience-reel').focus();await page.keyboard.press('ArrowRight');await expect.poll(()=>page.locator('#experience-reel').evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await context.close();
 });
 
 test('Desktop stage panels expand with pointer and keyboard', async ({page}, info) => {
