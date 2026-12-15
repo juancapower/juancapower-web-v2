@@ -5,7 +5,7 @@ import { testDatabase, testEnv, mockProvider } from './testing.mjs';
 
 test('Speaker requires consent, release, origin-bound anti-spam and provider acceptance', async () => {
   const {db,sql} = testDatabase();
-  const env = {...testEnv(db), CONTROLLED_TEST_ONLY:'false', TURNSTILE_SECRET:'unit-test'};
+  const env = {...testEnv(db), PRIVACY_VERSION:'contact-v1', CONTROLLED_TEST_ONLY:'false', TURNSTILE_SECRET:'unit-test'};
   const provider = mockProvider();
   let action = 'power4';
   const handle = createHandler({fetcher: async (url,options) => {
@@ -36,5 +36,37 @@ test('Speaker requires consent, release, origin-bound anti-spam and provider acc
   await send();
   await send();
   assert.equal((await send()).status,429);
+  sql.close();
+});
+
+test('Orientation accepts only consented contact data, never answers, scores or marketing', async () => {
+  const {db,sql} = testDatabase();
+  const env = {...testEnv(db), CAPTURE_ENABLED:'false', ORIENTATION_ENABLED:'true',
+    TURNSTILE_SECRET:'fixture', LIVE_SENDS_ENABLED:'true', CONTROLLED_TEST_ONLY:'false'};
+  const provider = mockProvider();
+  let action='speaker';
+  const handle = createHandler({fetcher: async (url, options) =>
+    url.includes('siteverify') ? Response.json({hostname:'127.0.0.1',action,success:true}) : provider.fetcher(url,options)});
+  const request = (extra) => {
+    const body = extra && JSON.stringify({name:'Prueba',email:'test@example.invalid',permission:'on',token:'test',...extra});
+    return handle(new Request('https://example.invalid/v1/orientation', {
+      method:body?'POST':'GET',body, headers:{Origin:env.ALLOWED_ORIGINS,'Content-Type':'application/json',
+        'Content-Length':String(Buffer.byteLength(body||''))}}),env);
+  };
+  assert.equal((await request()).status,503);
+  env.PRIVACY_VERSION='contact-v1';
+  assert.deepEqual(await (await request()).json(),{status:'READY',action:'orientation'});
+  for (const extra of [{scores:{}},{answers:[]},{marketing:true},{permission:''},{to:'invalid@example.invalid'}]) {
+    assert.equal((await request(extra)).status,400);
+  }
+  assert.equal((await request({})).status,403);
+  action='orientation';
+  assert.equal((await request({})).status,200);
+  assert.equal(provider.calls.length,1);
+  const [mail] = provider.calls;
+  assert.equal(mail.path,'/v3/smtp/email');
+  assert.deepEqual(mail.body.to,[{email:'hola@juancapower.com'}]);
+  assert.equal(mail.body.replyTo.email,'test@example.invalid');
+  assert.doesNotMatch(mail.body.textContent,/token|scores|answers|marketing/i);
   sql.close();
 });

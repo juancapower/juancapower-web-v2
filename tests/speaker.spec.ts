@@ -27,3 +27,18 @@ for (const width of [390, 1440]) {
     await page.locator('#solicitud').screenshot({path:info.outputPath('speaker-'+width+'.png')});
   });
 }
+test('Orientation form validates contact independently of anonymous results', async ({page}) => {
+  const sent: string[] = [];
+  page.on('request', req => { if (req.method() === 'POST') sent.push(req.url()); });
+  await page.goto('/juancapower-web-v2/contacto/#solicitud');
+  const form = page.locator('#solicitud form');
+  await expect(form.locator('[name="scores"],[name="answers"],[name="marketing"]')).toHaveCount(0);
+  await form.getByLabel('Nombre y apellido').fill('Ejemplo');
+  await form.getByLabel('Correo de contacto').fill('prueba@example.invalid');
+  await form.getByRole('button').click();
+  await expect(form.getByRole('checkbox')).toBeFocused();
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button').click();
+  await expect(form.getByRole('status')).toContainText('no envió');
+  expect(sent).toEqual([]);
+});

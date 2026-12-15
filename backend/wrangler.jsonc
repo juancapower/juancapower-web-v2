@@ -5,9 +5,11 @@
   "workers_dev": true,
   "vars": {
     "CAPTURE_ENABLED": "false",
+    "SPEAKER_ENABLED": "false",
+    "ORIENTATION_ENABLED": "false",
     "PRIVACY_APPROVED": "false",
     "LIVE_SENDS_ENABLED": "false",
-    "ALLOWED_ORIGINS": "https://juancapower.github.io",
+    "ALLOWED_ORIGINS": "https://www.juancapower.com",
     "PRIVACY_VERSION": "PENDING_APPROVAL",
     "RATE_MAX": "30",
     "CONTROLLED_TEST_ONLY": "true",
