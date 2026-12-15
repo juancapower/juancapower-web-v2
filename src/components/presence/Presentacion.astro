@@ -1,0 +1,139 @@
+---
+import { path } from '../../data/site';
+interface Props { bio?: boolean }
+const { bio = false } = Astro.props;
+const movie = 'https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797375793/juancapower/presentacion-v4-3ebfcce2.mp4';
+const media = path() + 'media/juancapower/presentacion-v4';
+---
+<jc-film class:list={{ 'bio-film': bio }}>
+  <a class="play" href={movie} target="_blank" rel="noopener noreferrer">
+    <span class="disc">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 4.9a1.1 1.1 0 0 1 1.68-.94l11.2 7.1a1.11 1.11 0 0 1 0 1.88l-11.2 7.1A1.1 1.1 0 0 1 7 19.1Z"/>
+      </svg>
+    </span>
+    <span class="label"><span>{bio ? 'Mi historia' : 'Conoce a JuanCa'}</span><small>Ver video <span>·</span> <time datetime="PT1M8S">01:08</time></small></span>
+  </a>
+  <dialog aria-label="Presentación de JuanCa Power">
+    <div class="bar">
+      <span><i style={{ backgroundImage: `url(${path()}images/isotipo.png)` }} aria-hidden="true"></i> JuanCa Power</span>
+      <form method="dialog">
+        <button type="submit" aria-label="Cerrar video y continuar">
+          Continuar
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 4 12 12M4 16 16 4"/></svg>
+        </button>
+      </form>
+    </div>
+    <div class="screen"></div>
+    <p role="alert" hidden>No se pudo cargar el video. <a href={movie} target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a></p>
+    <template>
+      <video controls playsinline preload="none" poster={media + '.webp'} aria-label="Despierta tu Power" width="1280" height="720">
+        <track kind="captions" srclang="es" label="Español" src={media + '.es.vtt'} />
+      </video>
+    </template>
+  </dialog>
+</jc-film>
+
+<script>
+  class JcFilm extends HTMLElement {
+    connectedCallback() {
+      const trigger = this.querySelector('a')!;
+      const dialog = this.querySelector('dialog')!;
+      if (!dialog.showModal) return;
+      const screen = dialog.querySelector('.screen')!;
+      const error = dialog.querySelector('p')!;
+      const template = dialog.querySelector('template')!;
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.onclick = (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        document.querySelectorAll('video').forEach(other => other.pause());
+        const video = template.content.querySelector('video')!.cloneNode(true) as HTMLVideoElement;
+        error.hidden = true;
+        video.onerror = () => { error.hidden = false; };
+        video.src = trigger.href;
+        screen.replaceChildren(video);
+        dialog.showModal();
+        // Start within the tap gesture. If playback is restricted, native controls remain available.
+        video.play().catch(() => { if (video.error) error.hidden = false; });
+      };
+      dialog.onclick = (event) => { if (event.target === dialog) dialog.close(); };
+      dialog.onclose = () => {
+        const video = screen.querySelector('video');
+        if (video) {
+          video.onerror = null;
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          video.remove();
+        }
+        trigger.focus({ preventScroll: true });
+      };
+    }
+  }
+  customElements.define('jc-film', JcFilm);
+</script>
+
+<style>
+  jc-film { position: absolute; right: max(12%, 50% - 520px); bottom: 11%; }
+  .play, .bar, .bar span, button { display: flex; align-items: center; }
+  .play {
+    gap: 14px; padding: 8px 22px 8px 8px; border-radius: 60px; text-decoration: none;
+    border: 1px solid #f1e5ac66; background: #0b0d17e8; box-shadow: 0 8px 30px #0004;
+  }
+  .disc {
+    display: grid; place-items: center; width: 54px; height: 54px;
+    background: var(--presence-gold); color: #0b0d17; border-radius: 50%;
+  }
+  .label { color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.26; }
+  small { display: block; margin-top: 5px; color: var(--presence-gold); font-size: .68rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 600; }
+  .play:is(:hover,:focus-visible) { border-color: var(--presence-gold); background: #0b0d17; }
+  .play:is(:hover,:focus-visible) .disc { transform: scale(1.065); }
+  @media (prefers-reduced-motion:no-preference) {
+    .disc, .play { transition: transform .22s ease, border-color .22s ease, background .22s ease; }
+    dialog[open] { animation: enter .2s ease-out; }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  }
+  @media(max-width:1100px) {
+    jc-film { right: 9%; bottom: 12%; }
+    jc-film.bio-film { bottom: 7%; }
+    .disc { width: 46px; height: 46px; }
+    .label { font-size: .875rem; }
+  }
+  @media(max-width:740px) {
+    jc-film.bio-film { top: min(55vw, 328px); left: 6%; bottom: auto; right: auto; }
+  }
+  @media(max-width:700px) {
+    jc-film { top: 167px; left: 6%; bottom: auto; right: auto; }
+    .play { padding: 5px 13px 5px 5px; gap: 8px; }
+    .disc { width: 38px; height: 38px; }
+    .disc svg { width: 19px; }
+    .label > span, small span { display: none; }
+    small { font-size: .8rem; margin: 0; color: white; letter-spacing: 0; text-transform: none; }
+    time { display: block; color: var(--presence-gold); font-size: .67rem; margin-top: 2px; letter-spacing: .08em; }
+  }
+  :global(html:has(jc-film dialog[open])) { overflow: hidden; }
+  dialog {
+    width: min(1120px, 96vw, calc((100dvh - 100px) * 16 / 9)); max-width: 96vw;
+    margin: auto; padding: 0; background: #0b0d17; border: 1px solid #404454;
+    color: #fff; border-radius: 12px; overflow: auto; box-shadow: 0 28px 90px #0008;
+  }
+  dialog::backdrop { background: #04060eee; }
+  .bar { justify-content: space-between; gap: 4px; padding: 6px 12px 6px 16px; }
+  .bar i { width: 25px; height: 25px; background: center / contain no-repeat; }
+  .bar span { gap: 8px; font-weight: 700; font-size: .9rem; }
+  button {
+    font: inherit; font-size: .85rem; border: 0; background: transparent;
+    gap: 9px; padding: 0 9px; min-height: 44px; cursor: pointer; color: var(--presence-gold);
+  }
+  button:hover { color: white; }
+  button:focus-visible { outline: 2px solid var(--presence-gold); outline-offset: -2px; border-radius: 6px; }
+  .screen { background: black; aspect-ratio: 16/9; }
+  .screen :global(video) { display: block; width: 100%; height: 100%; }
+  dialog p { padding: 12px 16px; font-size: .9rem; }
+  @media(max-width:359px) {
+    jc-film, jc-film.bio-film { left: 4%; }
+    .bar { padding-inline: 6px; }
+    .bar span { font-size: .75rem; }
+  }
+</style>
