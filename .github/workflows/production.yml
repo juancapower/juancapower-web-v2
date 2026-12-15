@@ -24,6 +24,8 @@ jobs:
       GO_LIVE_LEAN: '1'
       SPEAKER_REQUESTS_ENABLED: ${{ vars.SPEAKER_REQUESTS_ENABLED }}
       ORIENTATION_REQUESTS_ENABLED: ${{ vars.ORIENTATION_REQUESTS_ENABLED }}
+      MAP_PDF_ENABLED: ${{ vars.MAP_PDF_ENABLED }}
+      MAP_RETENTION_NOTICE: ${{ vars.MAP_RETENTION_NOTICE }}
       PUBLIC_COMPLAINTS_API: ${{ vars.PUBLIC_COMPLAINTS_API }}
       PUBLIC_TURNSTILE_COMPLAINTS_KEY: ${{ vars.PUBLIC_TURNSTILE_COMPLAINTS_KEY }}
       LEAN_PRIVACY_DISCLOSURE: ${{ vars.LEAN_PRIVACY_DISCLOSURE }}
@@ -50,6 +52,12 @@ jobs:
                 jq -e --arg action "$action" '.status == "READY" and .action == $action'
             fi
           done
+          if [[ "$MAP_PDF_ENABLED" == 1 ]]; then
+            api=$(node -p "new URL('/v1/map/report',require('./src/data/services.json').power4.api).href")
+            version=$(node -p "require('./src/data/map-delivery.json').version")
+            curl --fail --silent --show-error --max-time 15 -H "Origin: $SITE_URL" "$api" |
+              jq -e --arg v "$version" '.status == "READY" and .version == $v'
+          fi
       - run: npm run build && npm run check:static
       - name: Require the approved production Libro to be ready
         run: |
