@@ -1,5 +1,277 @@
 ---
-import Platform from '../layouts/Platform.astro';import SpeakerRequest from '../components/SpeakerRequest.astro';
-import {path} from '../data/site';
+import Platform from '../layouts/Platform.astro';
+import SpeakerRequest from '../components/SpeakerRequest.astro';
+import Arrow from '../components/presence/Arrow.astro';
+import { path, speakerContact } from '../data/site';
+
+const formats = [
+  {
+    title: 'Conferencia',
+    text: 'Para abrir un congreso o una jornada con una pregunta que conecte a toda la audiencia.',
+    icon: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M9 22h6',
+  },
+  {
+    title: 'Taller personalizado',
+    text: 'Para practicar en equipo con ejercicios que parten de una situación real de su trabajo.',
+    icon: 'M3 3h18v13H3z M12 16v5 M8 22l4-3 4 3 M7 12l4-4 3 3 3-4',
+  },
+  {
+    title: 'Experiencia corporativa',
+    text: 'Para reunir a distintas áreas y acordar cómo abordar un reto que comparten.',
+    icon: 'M8 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M1 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2 M16 4a3.5 3.5 0 0 1 0 7 M18 14a6 6 0 0 1 5 6v1',
+  },
+];
+const topics = [
+  ['POWER 4', '¿Qué sostiene las decisiones que tomamos?', 'Exploramos cómo el propósito, la mentalidad, el cuerpo y las emociones influyen en una decisión pendiente.'],
+  ['Incidentes críticos, decisiones inteligentes', '¿Cómo actuar cuando un sistema falla?', 'Conectamos la observabilidad, la gestión de riesgos y el manejo de las emociones para tomar decisiones bajo presión en equipos de TI.'],
+  ['Mentalidad y acción', '¿Qué nos impide dar el primer paso?', 'Identificamos las creencias que frenan una iniciativa y traducimos una intención en una acción concreta.'],
+  ['Tecnología, IA y transformación', '¿Qué conviene automatizar y qué requiere criterio humano?', 'Revisamos cómo elegir una tarea para probar la inteligencia artificial y qué decisiones debe conservar el equipo.'],
+];
+const photo = (id: string) => path() + 'images/experience/' + id;
+const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.webp ${w}w`).join(', ');
 ---
-<Platform title="Conferencias y talleres para organizaciones" description="Conferencias y talleres de JuanCa Power sobre propósito, decisiones, tecnología y transformación."><section class="platform-hero secondary-stage secondary-stage--speaker"><div class="presence-wrap secondary-stage-copy"><p class="presence-kicker">PARA EMPRESAS · UNIVERSIDADES · ORGANIZADORES</p><h1>Ideas que despiertan.<br/><span>Decisiones que movilizan.</span></h1><p>Conferencias y talleres para abrir conversaciones sobre propósito, mentalidad, tecnología y acción. El punto de partida es lo que tu audiencia necesita.</p><a class="presence-button" href="#solicitud">Solicita una conferencia o taller ↓</a></div><figure class="secondary-stage-photo"><img src={path() + "images/presence/speaker-hero-1440.webp"} alt="JuanCa Power interactuando con el público desde el escenario" fetchpriority="high" /></figure></section><section class="platform-section platform-light"><div class="presence-wrap"><p class="presence-kicker">TEMÁTICAS PROPUESTAS</p><h2>Una conversación<br/>con dirección.</h2>{[['POWER 4','Propósito, mentalidad, cuerpo y emociones como punto de partida para decisiones conscientes.'],['Incidentes críticos, decisiones inteligentes','Observabilidad, gestión de riesgos y gestión emocional en TI.'],['Mentalidad y acción','De las decisiones a los pasos concretos.'],['Tecnología, IA y transformación','Una perspectiva humana y estratégica para pensar el cambio.']].map(([title,text])=><article class="editorial-row"><h3>{title}</h3><p>{text}</p></article>)}<p>Son temáticas disponibles o propuestas, no un registro de eventos ya impartidos. Contenido y alcance se acuerdan con la organización.</p></div></section><section class="platform-section presence-wrap"><h2>Escuchar a la audiencia.<br/>Diseñar el encuentro.</h2><article class="editorial-row"><h3>Conferencia</h3><p>Una intervención enfocada en el tema y objetivo del evento. Duración y formato se coordinan.</p></article><article class="editorial-row"><h3>Taller personalizado</h3><p>Un espacio de participación y ejercicios para equipos. Se acuerdan dinámica, alcance, modalidad y condiciones.</p></article><article class="editorial-row"><h3>Experiencia corporativa</h3><p>Un encuentro diseñado alrededor de un objetivo de tu organización, combinando conversación y participación. Agenda, alcance y logística se coordinan contigo.</p></article><img src={`${path()}images/gallery/en-equipo-1280.webp`} width="1280" height="960" alt="Participantes durante un taller en una sala" loading="lazy"/></section><section class="platform-section platform-light"><div class="presence-wrap"><h2>Del escenario<br/>al trabajo con equipos.</h2><p>Mi recorrido conecta ingeniería de sistemas, liderazgo y desarrollo personal. Aquí la prioridad es el encuentro entre las ideas y el contexto real de cada organización.</p><SpeakerRequest/><details><summary>¿Se adapta el contenido a mi equipo?</summary><p>Conversamos primero sobre audiencia y objetivo; propuesta, disponibilidad y condiciones se confirman personalmente.</p></details><details><summary>¿Qué modalidades están disponibles?</summary><p>Presencial o virtual previa coordinación. Sede, duración y necesidades técnicas se acuerdan para cada encuentro.</p></details></div></section></Platform>
+<Platform title="Conferencias y talleres para organizaciones" description="Elige una conferencia o un taller con JuanCa Power para tu empresa o universidad. Explora temas de liderazgo, decisiones, tecnología e IA y propón tu evento.">
+  <section class="stage" aria-labelledby="speaker-title">
+    <img src={path() + 'images/presence/speaker-hero-1440.webp'} width="1440" height="810"
+      alt="JuanCa Power frente al público, bajo las luces del auditorio" fetchpriority="high" />
+    <div class="presence-wrap">
+      <p class="presence-kicker">SPEAKER Y TALLERES</p>
+      <h1 id="speaker-title">Ideas que despiertan.<br/><span>Decisiones que<br/> movilizan.</span></h1>
+      <p class="lead">¿Qué quieres que tu audiencia haga distinto al salir de la sala? Diseñemos una conferencia o un taller para tu empresa, universidad o evento.</p>
+      <div class="actions">
+        <a href="#solicitud" class="presence-button">Solicita una conferencia o taller
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
+        </a>
+        <a class="chat" href={speakerContact}>Consultar por WhatsApp <Arrow /></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="paper offering">
+    <div class="presence-wrap">
+      <section class="formats" aria-label="Formatos para tu evento">
+        {formats.map(format => (
+          <article>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" width="28" height="28"><path d={format.icon}/></svg>
+            <h2>{format.title}</h2>
+            <p>{format.text}</p>
+          </article>
+        ))}
+      </section>
+
+      <section class="topics" aria-labelledby="topics-title">
+        <div>
+          <p class="presence-kicker">TEMAS PROPUESTOS</p>
+          <h2 id="topics-title">¿Qué conversación<br/> necesita tu equipo?</h2>
+          <img src={photo('participacion-en-vivo') + '-960.webp'} srcset={sources('participacion-en-vivo')}
+            sizes="(max-width: 800px) 100vw, (max-width: 1440px) 40vw, 540px" width="1440" height="960"
+            loading="lazy" alt="JuanCa Power invita a participar al público desde el escenario" />
+        </div>
+        <div class="themes">
+          {topics.map(([title, question, description], i) => (
+            <details open={i === 0}>
+              <summary><span aria-hidden="true">0{i+1}</span>{title}</summary>
+              <div><strong>{question}</strong><p>{description}</p></div>
+            </details>
+          ))}
+          <p class="note">Son propuestas para tu evento. Acordamos el contenido y el alcance con tu organización.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="encounter presence-wrap" aria-labelledby="experience-title">
+    <div>
+      <p class="presence-kicker">LA EXPERIENCIA</p>
+      <h2 id="experience-title">Del escenario<br/><span>al trabajo en equipo.</span></h2>
+      <p class="bio">Mi recorrido conecta la ingeniería de sistemas, el liderazgo y el desarrollo personal. Para preparar cada encuentro, empiezo por escuchar qué está viviendo tu equipo.</p>
+      <details>
+        <summary>¿Se adapta el contenido a mi equipo?</summary>
+        <p>Sí. Conversamos sobre quiénes participarán y qué buscas conseguir. A partir de ahí definimos ejemplos, dinámicas y duración.</p>
+      </details>
+      <details>
+        <summary>¿Qué modalidades están disponibles?</summary>
+        <p>Presencial o virtual, previa coordinación. Acordamos la sede, las necesidades técnicas y las condiciones de cada encuentro.</p>
+      </details>
+    </div>
+    <img src={photo('trabajo-con-equipos') + '-960.webp'} srcset={sources('trabajo-con-equipos')}
+      sizes="(max-width: 800px) 100vw, (max-width: 1440px) 46vw, 660px" width="1440" height="1080"
+      loading="lazy" alt="JuanCa Power facilita un taller con un equipo reunido en una sala" />
+  </section>
+
+  <div class="paper request">
+    <div class="presence-wrap"><SpeakerRequest /></div>
+  </div>
+</Platform>
+<style>
+  .stage, .paper, .encounter {
+    --space: clamp(54px, 6vw, 96px);
+    --overlap: clamp(32px, 4vw, 60px);
+    --rule: #d7dae3;
+    --action: #2845c7;
+  }
+  .stage { position: relative; isolation: isolate; overflow: hidden; }
+  .stage img {
+    position: absolute;
+    z-index: -2;
+    right: max(0px, 50% - 920px);
+    width: min(78%, 1460px);
+    height: 100%;
+    object-fit: cover;
+    object-position: 64% 38%;
+    mask-image: linear-gradient(90deg, transparent, black 25%, black 90%, transparent);
+  }
+  .stage::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(0deg, var(--presence-bg), transparent 33%),
+      linear-gradient(90deg, var(--presence-bg) 26%, #0b0d17da 40%, transparent 68%);
+  }
+  .stage .presence-wrap { padding-block: clamp(48px, 4.6vw, 84px) calc(var(--space) * .8 + var(--overlap)); }
+  .presence-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: .16em;
+  }
+  .presence-kicker::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+  .stage h1, .topics h2, .encounter h2 {
+    font-weight: 650;
+    letter-spacing: -.06em;
+    line-height: 1.06;
+    margin: 20px 0;
+  }
+  .stage h1 { font-size: clamp(2.38rem, 5.05vw, 5.1rem); }
+  h1 span, h2 span { color: var(--presence-gold); }
+  .stage .lead, .encounter .bio { line-height: 1.6; text-wrap: pretty; font-size: clamp(1rem, 1.25vw, 1.125rem); }
+  .stage .lead { max-width: min(49%, 505px); }
+  .actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .actions .presence-button { border-radius: 8px; padding: 14px 20px; }
+  .actions .chat { min-height: 48px; }
+  .chat :global(svg) { color: var(--presence-gold); width: 17px; }
+  .actions .chat:hover { color: var(--presence-gold); }
+  .paper { background: var(--presence-paper); color: var(--presence-ink); color-scheme: light; }
+  .paper .presence-kicker { color: var(--action); }
+  .paper :global(:is(a,summary):focus-visible) { outline: 3px solid var(--presence-blue); outline-offset: 3px; }
+  .offering {
+    position: relative;
+    margin-top: calc(-1 * var(--overlap));
+    background: linear-gradient(transparent var(--overlap), var(--presence-paper) var(--overlap));
+  }
+  .formats, .request :global(#solicitud form) {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 14px 54px #0b0d170d, 0 0 0 1px #0b0d170b;
+  }
+  .formats { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: clamp(24px, 2.9vw, 44px); }
+  .formats article { padding-inline: clamp(20px, 2.85vw, 46px); }
+  .formats article + article { border-left: 1px solid var(--rule); }
+  .formats svg { color: var(--action); }
+  .formats h2 { font-size: clamp(1.2rem, 1.74vw, 1.65rem); letter-spacing: -.04em; margin: 14px 0 9px; }
+  .paper p:not(.presence-kicker) { line-height: 1.6; color: #424b60; text-wrap: pretty; }
+  .topics, .encounter {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    align-items: center;
+    gap: var(--space);
+    padding-block: var(--space);
+  }
+  .topics img, .encounter img { width: 100%; border-radius: 16px; }
+  .topics { align-items: start; }
+  .topics img { margin-top: 32px; }
+  .topics h2, .encounter h2 { font-size: clamp(2rem, 4vw, 3.65rem); }
+  .themes { --indent: clamp(36px, 4vw, 66px); }
+  .themes details { border-bottom: 1px solid var(--rule); }
+  .themes details:first-child { border-top: 1px solid var(--rule); }
+  summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+    padding-block: 21px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.55rem; font-weight: 500; margin-left: 12px; }
+  details[open] summary::after { content: '−'; }
+  .themes summary { grid-template-columns: var(--indent) 1fr auto; font-size: clamp(1.2rem, 1.8vw, 1.7rem); }
+  .themes summary span { font-size: 14px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+  .themes summary span, .themes summary::after, .themes summary:hover { color: var(--action); }
+  .themes details div { padding: 0 24px 24px var(--indent); line-height: 1.5; }
+  .themes details p { margin-top: 8px; }
+  .themes .note { margin-top: 24px; font-size: 14px; }
+  .encounter { grid-template-columns: 1fr 1.08fr; }
+  .encounter .bio { margin-bottom: 28px; }
+  .encounter details { border-top: 1px solid var(--presence-line); }
+  .encounter summary { padding-block: 13px; }
+  .encounter summary:hover, .encounter summary::after { color: var(--presence-gold); }
+  .encounter details p { line-height: 1.6; margin-bottom: 22px; color: var(--presence-muted); }
+  .request { padding-block: var(--space); }
+  .request :global(#solicitud) { margin: 0; border: 0; padding: 0; scroll-margin-top: 36px; }
+  .request :global(#solicitud .presence-kicker) { margin-top: 0; color: var(--action); }
+  .request :global(#solicitud h2) { letter-spacing: -.055em; line-height: 1.06; }
+  .request :global(#solicitud > div a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .request :global(#solicitud form) { padding: clamp(20px,3vw,40px); accent-color: var(--action); }
+  .request :global(#solicitud :is(input:not([type=checkbox]),select,textarea,button)) { border-radius: 8px; }
+  .request :global(#solicitud summary) { cursor: pointer; padding-block: 10px; color: var(--action); }
+  @media (min-width: 701px) and (max-width: 900px) {
+    .formats h2 { min-height: 2.5em; line-height: 1.25; text-wrap: balance; }
+  }
+  @media (max-width: 960px) {
+    .actions { flex-direction: column; align-items: start; }
+    .request :global(#solicitud) { gap: 20px; }
+    .topics, .encounter { gap: 32px; }
+  }
+  @media (max-width: 800px) {
+    .topics, .encounter { grid-template-columns: 1fr; }
+    .topics img { margin-top: 22px; aspect-ratio: 2; object-fit: cover; object-position: 50% 18%; }
+    .formats p { font-size: 15px; }
+  }
+  @media (max-width: 700px) {
+    .stage img { width: 112%; max-width: none; right: 0; height: 68vw; mask-image: none; }
+    .stage::after { background: linear-gradient(180deg, transparent 18vw, #0b0d17a6 44vw, var(--presence-bg) 67vw),
+      linear-gradient(90deg, #0b0d17a8, transparent 68%); }
+    .stage .presence-wrap { padding-block: 44vw 62px; }
+    .stage h1 { font-size: clamp(1.75rem, 8.45vw, 3.4rem); margin: 15px 0; }
+    .stage .lead { max-width: 54ch; font-size: 15px; }
+    .actions { align-items: stretch; margin-top: 22px; gap: 4px; }
+    .actions .presence-button { padding-inline: 10px; }
+    .offering .presence-wrap, .request .presence-wrap { width: calc(100% - 32px); }
+    .formats { grid-template-columns: 1fr; padding: 0 20px; }
+    .formats article { display: grid; grid-template-columns: 26px 1fr; gap: 7px 13px; padding: 22px 0; }
+    .formats article + article { border: 0; border-top: 1px solid var(--rule); }
+    .formats svg { width: 23px; height: 23px; }
+    .formats h2 { margin: 0; }
+    .formats p { grid-column: 2; }
+    .topics, .request :global(#solicitud > div) { padding-inline: 8px; }
+    .themes details div { padding-right: 0; }
+    .themes summary { padding-block: 16px; }
+    .request :global(#speaker-verification) { margin-inline: -10px; }
+  }
+  @media (max-width: 359px) {
+    .actions a { font-size: 14px; gap: 6px; }
+    .request .presence-wrap { width: calc(100% - 20px); }
+    .request :global(#solicitud form) { padding-inline: 10px; }
+    :global(.presence-header .presence-brand span) { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary, .actions a { transition: color .2s ease, background-color .2s ease; }
+    .chat :global(svg) { transition: transform .2s ease; }
+    .chat:hover :global(svg) { transform: translate(2px,-2px); }
+  }
+</style>
