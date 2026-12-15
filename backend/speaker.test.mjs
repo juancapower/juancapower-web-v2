@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHandler } from './worker.mjs';
+import { BrevoAdapter } from './brevo.mjs';
 import { testDatabase, testEnv, mockProvider } from './testing.mjs';
+
+test('Worker fetch must not receive BrevoAdapter as its receiver', async () => {
+  const adapter = new BrevoAdapter({}, async function (url, options) {
+    assert.equal(this, undefined);
+    assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(options.method, 'POST');
+    return Response.json({messageId:'fixture'});
+  });
+  assert.deepEqual(await adapter.post('smtp/email', {}), {messageId:'fixture'});
+});
 
 test('Speaker requires consent, release, origin-bound anti-spam and provider acceptance', async () => {
   const {db,sql} = testDatabase();
