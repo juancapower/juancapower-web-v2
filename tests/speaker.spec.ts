@@ -1,5 +1,26 @@
 import { test, expect } from '@playwright/test';
 
+for (const width of [320, 390, 768, 1440]) {
+  test(`Contacto dirige a Agenda, orientación y eventos a ${width}px`, async ({page}) => {
+    const base = '/juancapower-web-v2/';
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(base + 'contacto/');
+    await page.evaluate(() => document.fonts.ready);
+    const main = page.getByRole('main');
+    const book = main.getByRole('link', {name:'Agendar una cita'});
+    await expect(book).toBeInViewport();
+    await expect(book).toHaveAttribute('href', base + 'agenda/');
+    await expect(main.getByRole('link', {name:'Agendar orientación'})).toHaveAttribute('href', base + 'agenda/');
+    await expect(main.getByRole('link', {name:'WhatsApp', exact:true})).toHaveAttribute('href', /^https:\/\/wa\.me\/51963335717\?/);
+    await expect(main.getByRole('link', {name:'Proponer un evento'})).toHaveAttribute('href', base + 'speaker/#solicitud');
+    await expect(main.getByRole('link', {name:'Consultar por WhatsApp'})).toHaveAttribute('href', /conferencia/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await main.getByRole('link', {name:'Solicitar contacto'}).click();
+    await expect(page).toHaveURL(/contacto\/#solicitud$/);
+    await expect(main.locator('#solicitud form')).toBeInViewport();
+  });
+}
+
 for (const width of [390, 1440]) {
   test('Speaker request from the gallery at ' + width, async ({page}, info) => {
     await page.setViewportSize({width, height:900});

@@ -1,66 +1,208 @@
 ---
 import Platform from '../layouts/Platform.astro';
 import SpeakerRequest from '../components/SpeakerRequest.astro';
+import Arrow from '../components/presence/Arrow.astro';
 import { leanRelease, orientationLive, speakerLive } from '../data/release';
-import { booking, speakerContact, path } from '../data/site';
+import { booking, path, speakerContact, whatsapp } from '../data/site';
+import { socialIcons } from '../data/social-icons';
+
+const orientationAvailable = orientationLive || !leanRelease;
+const speakerAvailable = speakerLive || !leanRelease;
+const portrait = path() + 'images/presence/contacto';
 ---
-<Platform title="Contacto · Agenda, Coaching y Speaker" description="Reserva una cita, consulta sobre Coaching POWER 4 o conversemos sobre tu próximo evento.">
-  <section class="platform-hero secondary-stage secondary-stage--contacto">
-    <div class="presence-wrap secondary-stage-copy">
+<Platform title="Contacto · Agenda, Coaching y Speaker" description="Reserva una cita con JuanCa Power, solicita orientación sobre Coaching POWER 4 o consulta por una conferencia o taller para tu equipo.">
+  <section class="contact-hero" aria-labelledby="contact-title">
+    <img class="portrait" src={portrait + '-960.webp'}
+      srcset={portrait + '-480.webp 480w, ' + portrait + '-960.webp 960w'}
+      sizes="(max-width: 700px) 130vw, 67vw" width="960" height="1440"
+      alt="JuanCa Power sonriendo durante una presentación" fetchpriority="high" />
+    <div class="presence-wrap intro">
       <p class="presence-kicker">CONTACTO</p>
-      <h1>Hablemos de tu<br /><span>siguiente paso.</span></h1>
-      <p>Reserva una cita, explora el coaching individual o cuéntame qué quieres organizar.</p>
+      <h1 id="contact-title">Hablemos de tu<br /><span>siguiente paso.</span></h1>
+      <p class="lead">¿Tienes una meta personal o un proyecto para tu equipo? Reserva una cita conmigo o escríbeme por WhatsApp.</p>
+      <div class="actions">
+        <a class="presence-button" href={booking}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
+          Agendar una cita
+        </a>
+        <a class="chat" href={whatsapp}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialIcons.whatsapp}/></svg>
+          WhatsApp
+        </a>
+      </div>
     </div>
-    <figure class="secondary-stage-photo"><img src={path() + 'images/presence/contacto-960.webp'} srcset={path() + 'images/presence/contacto-480.webp 480w, ' + path() + 'images/presence/contacto-960.webp 960w'} sizes="(max-width: 767px) 90vw, 42vw" alt="JuanCa Power sonriendo durante una presentación" fetchpriority="high" /></figure>
   </section>
-  <section class="platform-section platform-light" aria-label="Canales de contacto">
+  <div class="contact-body">
     <div class="presence-wrap">
-      <article class="editorial-row">
-        <p class="presence-kicker">AGENDA GENERAL</p>
-        <div>
-          <h2>Citas Power.</h2>
-          <p>Consulta la disponibilidad y elige un horario para conversar conmigo.</p>
-          <a class="presence-button" href={booking}>Ver disponibilidad</a>
-        </div>
-      </article>
-      <article class="editorial-row">
-        <p class="presence-kicker">COACHING POWER 4</p>
-        <div>
-          <h2>Orientación individual.</h2>
-          <p>Conversemos sobre tu objetivo y exploremos si POWER 4 encaja contigo. Puedes reservar sin hacer el test.</p>
-          <div class="contact-actions">
-            <a class="presence-button" href={booking}>Agenda tu sesión de orientación <span aria-hidden="true">↗</span></a>
-            <a href={path('coaching')}>Conoce Coaching POWER 4</a>
-            {(orientationLive || !leanRelease) && <a href="#solicitud">Solicitar contacto</a>}
+      <section class="paths" aria-label="Canales de contacto">
+        <article>
+          <p class="presence-kicker">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
+            PARA TI
+          </p>
+          <h2><a href={path('coaching')}>Coaching POWER 4 <Arrow /></a></h2>
+          <p>Cuéntame qué quieres cambiar y veamos si el acompañamiento individual encaja contigo. El Mapa POWER 4 es opcional.</p>
+          <div class="options">
+            {orientationAvailable && <a href="#solicitud">Solicitar contacto <span aria-hidden="true">↓</span></a>}
+            <a href={booking}>Agendar orientación <Arrow /></a>
           </div>
-          <p>Elige un horario disponible en la agenda.</p>
-        </div>
-      </article>
-      <article class="editorial-row">
-        <p class="presence-kicker">PARA ORGANIZACIONES</p>
-        <div>
-          <h2>Conferencias, talleres y colaboraciones.</h2>
-          <p>Cuéntame qué estás preparando, a quién va dirigido y qué quieres lograr con el encuentro.</p>
-          <div class="contact-actions">
-            <a class="presence-button" href={speakerContact}>Conversemos por WhatsApp <span aria-hidden="true">↗</span></a>
-            <a href={path('speaker')}>Conoce mi trabajo como speaker</a>
-            {(speakerLive || !leanRelease) && <a href={path('speaker')+'#solicitud'}>Solicitar conferencia o taller</a>}
+        </article>
+        <article>
+          <p class="presence-kicker">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
+            PARA ORGANIZACIONES
+          </p>
+          <h2><a href={path('speaker')}>Conferencias y talleres <Arrow /></a></h2>
+          <p>¿Preparas un evento o buscas una colaboración? Cuéntame quiénes participarán y qué quieres que se lleven del encuentro.</p>
+          <div class="options">
+            {speakerAvailable && <a href={path('speaker') + '#solicitud'}>Proponer un evento <Arrow /></a>}
+            <a href={speakerContact}>Consultar por WhatsApp <Arrow /></a>
           </div>
-          <p>WhatsApp abre un borrador que puedes editar antes de enviarlo.</p>
+        </article>
+      </section>
+      {orientationAvailable && <SpeakerRequest orientation />}
+      <aside id="privacidad" aria-label="Privacidad y contacto">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+        <div>
+          {!orientationAvailable && <p>También puedes escribir a <a href="mailto:hola@juancapower.com">hola@juancapower.com</a>.</p>}
+          <p>Evita compartir datos sensibles. Puedes editar el mensaje de WhatsApp antes de enviarlo. Los canales externos tienen sus propias condiciones. <a href={path('privacidad')}>Política de privacidad</a>.</p>
         </div>
-      </article>
-      {(orientationLive || !leanRelease) && <SpeakerRequest orientation />}
+      </aside>
     </div>
-  </section>
-  <section class="platform-section presence-wrap" id="privacidad">
-    <h2>También puedes escribir.</h2>
-    <p><a href="mailto:hola@juancapower.com">hola@juancapower.com</a></p>
-    <p>Evita incluir información sensible. Los canales externos tienen sus propias condiciones de tratamiento.</p>
-    <a href={path('privacidad')}>Consultar política de privacidad</a>
-  </section>
+  </div>
 </Platform>
 <style>
-  .editorial-row > .presence-kicker { margin-block: 4px; }
-  .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-  .contact-actions a { min-height: 44px; display: inline-flex; align-items: center; }
+  .contact-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--presence-bg);
+  }
+  .contact-hero .portrait {
+    position: absolute;
+    z-index: -2;
+    right: max(-1%, 50% - 810px);
+    width: min(67%, 1100px);
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+    mask-image: linear-gradient(90deg, transparent, black 25%, black 85%, transparent);
+  }
+  .contact-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(0deg, var(--presence-bg), transparent 34%),
+      linear-gradient(90deg, var(--presence-bg) 35%, #0b0d17db 46%, transparent 70%, #0b0d1738);
+  }
+  .intro { padding-block: clamp(48px, 4.6vw, 84px) clamp(106px, 9vw, 145px); }
+  .intro .presence-kicker, .paths .presence-kicker { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .18em; }
+  .intro .presence-kicker::before { content: ""; width: 36px; height: 1px; background: currentColor; }
+  .intro h1 { margin: 20px 0; font-size: clamp(2.9rem, 5.5vw, 5.65rem); letter-spacing: -.06em; line-height: 1.06; font-weight: 650; }
+  .intro h1 span { color: var(--presence-gold); }
+  .intro .lead { max-width: min(48%, 495px); font-size: clamp(1rem, 1.26vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
+  .icon { width: 21px; height: 21px; flex: none; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .actions, .options { display: flex; flex-wrap: wrap; align-items: center; }
+  .actions { gap: 14px; margin-top: 30px; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 14px 23px;
+    min-height: 56px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .chat { border: 1px solid #ffffff80; background: #0b0d1755; }
+  .chat:hover { color: var(--presence-gold); border-color: currentColor; }
+  .contact-body {
+    --overlap: 58px;
+    --action: #2845c7;
+    --rule: #d7dae3;
+    position: relative;
+    background: linear-gradient(transparent var(--overlap), var(--presence-paper) var(--overlap));
+    color: var(--presence-ink);
+    color-scheme: light;
+    margin-top: calc(-1 * var(--overlap));
+    padding-bottom: 36px;
+  }
+  .contact-body :global(a:focus-visible) { outline: 3px solid var(--presence-blue); outline-offset: 3px; }
+  .paths, .contact-body :global(#solicitud form) {
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 14px 54px #0b0d170d, 0 0 0 1px #0b0d170b;
+  }
+  .paths { display: grid; grid-template-columns: 1fr 1fr; padding: clamp(24px, 3vw, 44px) 0; }
+  .paths article { display: flex; flex-direction: column; padding-inline: clamp(24px, 3.3vw, 52px); }
+  .paths article + article { border-left: 1px solid var(--rule); }
+  .paths .presence-kicker { color: var(--action); letter-spacing: .14em; }
+  .paths .icon { width: 24px; height: 24px; }
+  .paths h2 { margin-block: 14px 10px; font-size: clamp(1.55rem, 2.3vw, 2.15rem); letter-spacing: -.045em; font-weight: 700; }
+  .paths a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+  .paths h2 a { line-height: 1.2; }
+  .paths a :global(svg) { flex: none; }
+  .paths h2 a :global(svg) { color: #626b7d; }
+  .paths h2 a:hover { color: var(--action); }
+  .paths p:not(.presence-kicker) { max-width: 48ch; color: #424b60; line-height: 1.65; text-wrap: pretty; }
+  .options { margin-top: auto; padding-top: 16px; gap: 0 24px; }
+  .options a { color: var(--action); font-size: 14px; font-weight: 700; gap: 6px; }
+  .options a + a { color: #414b62; }
+  .options a:hover { text-decoration: underline; }
+  .options a :global(svg) { width: 15px; height: 15px; }
+  .options span { font-size: 18px; }
+  .contact-body :global(#solicitud) { align-items: start; border: 0; padding: 0; margin-block: clamp(40px, 6vw, 88px); }
+  .contact-body :global(#solicitud h2) { font-size: clamp(2rem, 3.6vw, 3.55rem); letter-spacing: -.05em; font-weight: 650; text-wrap: balance; }
+  .contact-body :global(#solicitud .presence-kicker) { color: var(--action); font-size: 11px; }
+  .contact-body :global(#solicitud > div > p:not(.presence-kicker)) { max-width: 42ch; color: #424b60; line-height: 1.65; }
+  .contact-body :global(#solicitud > div a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .contact-body :global(#solicitud form) { padding: clamp(20px, 3vw, 40px); }
+  .contact-body :global(#solicitud input:not([type=checkbox])) { border-radius: 8px; min-height: 50px; padding-inline: 14px; }
+  .contact-body :global(#solicitud input) { accent-color: var(--action); }
+  .contact-body :global(#solicitud button) { border-radius: 8px; font-size: 15px; }
+  #privacidad { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 38px; color: #50586b; font-size: 13px; line-height: 1.7; }
+  #privacidad p { max-width: 90ch; }
+  #privacidad a { text-underline-offset: 3px; }
+  @media (max-width: 960px) {
+    .intro .lead { max-width: 53%; }
+    .actions a { padding-inline: 16px; font-size: 14px; }
+    .contact-body :global(#solicitud) { gap: 18px; }
+    .contact-body :global(#solicitud > div > p:not(.presence-kicker)) { max-width: 60ch; margin-bottom: 4px; }
+  }
+  @media (max-width: 700px) {
+    .contact-hero .portrait { max-width: none; width: 130%; right: -13%; height: 94vw; object-position: 50% 42%; mask-image: none; }
+    .contact-hero::after { background: linear-gradient(180deg, transparent 33vw, #0b0d17a8 54vw, var(--presence-bg) 93vw), linear-gradient(90deg, #0b0d17d9, transparent 70%); }
+    .intro { padding-block: 43vw 74px; }
+    .intro h1 { font-size: clamp(2rem, 10.3vw, 3.65rem); margin: 12px 0 16px; }
+    .intro .lead { max-width: 100%; font-size: 15px; }
+    .actions { gap: 10px; margin-top: 22px; }
+    .actions a { flex: 1 0 auto; padding-inline: 12px; min-height: 52px; gap: 8px; }
+    .contact-body { --overlap: 36px; }
+    .contact-body .presence-wrap { width: calc(100% - 32px); }
+    .paths { display: block; padding: 0 22px; }
+    .paths article { padding: 26px 0 20px; }
+    .paths article + article { border-left: 0; border-top: 1px solid var(--rule); }
+    .paths h2 { margin-block: 9px 6px; }
+    .paths p:not(.presence-kicker) { font-size: 15px; }
+    .options { padding-top: 10px; flex-direction: column; align-items: start; }
+    .contact-body :global(#solicitud > div) { padding-inline: 6px; }
+    #privacidad { padding-inline: 6px 36px; }
+  }
+  @media (max-width: 375px) {
+    .contact-body :global(#speaker-verification) { margin-inline: -10px; }
+  }
+  @media (max-width: 359px) {
+    :global(.presence-header .presence-brand span) { display: none; }
+    .contact-body .presence-wrap { width: calc(100% - 20px); }
+    .contact-body :global(#solicitud form) { padding-inline: 10px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chat { transition: border-color .2s, color .2s; }
+    .paths a :global(svg) { transition: transform .2s ease-out; }
+    .paths a:hover :global(svg) { transform: translate(2px, -2px); }
+  }
 </style>
