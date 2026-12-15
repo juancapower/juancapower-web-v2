@@ -17,10 +17,11 @@ for (const value of [1,3,5]) test('12 answers score ' + value, async ({page}) =>
  await expect(page.locator('#capture-entry')).toHaveCount(0);
  await answerMap(page, Array(12).fill(value));
  await expect(page.locator('.result-row h3')).toHaveText(['Espíritu','Mentalidad','Cuerpo','Emoción'].map(p => p + ': ' + (value - 1) * 25 + '%'));
- await expect(page.locator('#score-summary')).toContainText('Los cuatro pilares empataron');
- await expect(page.locator('.map-band').first()).toHaveText({1:'Área que merece refuerzo',3:'Área en desarrollo',5:'Fortaleza percibida'}[value]!);
+ await expect(page.locator('#score-summary')).toContainText('Las cuatro áreas tienen el mismo porcentaje');
+ const stage = value === 1 ? 'por fortalecer' : value === 3 ? 'en construcción' : 'sólida';
+ await expect(page.locator('.map-band')).toHaveText(['Base', 'Base', 'Columna', 'Columna'].map(role => role + ' ' + stage));
  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
- await page.getByRole('button', {name:'Repetir test',exact:true}).click();
+ await page.getByRole('button', {name:'Repetir mi mapa',exact:true}).click();
  await expect(page.locator('input:checked')).toHaveCount(0);
  await expect(page.locator('#step-label')).toHaveText('Pregunta 1 de 12 · Espíritu');
 });
@@ -43,13 +44,54 @@ test('mixed answers, incomplete validation, back, keyboard and reset', async ({p
  await expect(first).toBeChecked();
  await answerMap(page, [1,2,3,2,2,3,3,3,4,3,4,4]);
  await expect(page.locator('.result-row h3')).toHaveText(['Espíritu: 25%','Mentalidad: 33%','Cuerpo: 58%','Emoción: 67%']);
- await expect(page.locator('#score-summary')).toContainText('Mayor índice percibido: Emoción. Oportunidad para explorar: Espíritu.');
+ await expect(page.locator('#score-summary')).toContainText('Tu mayor puntuación está en Emoción. Para empezar, explora Espíritu.');
+ await expect(page.locator('#power-result')).toBeFocused();
+ await expect(page.locator('#result-title')).toHaveAccessibleDescription(/no está validado científicamente/);
+ await expect(page.locator('#power-result a')).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\//);
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  expect(submissions).toEqual([]);
  await page.screenshot({path:info.outputPath('map-result-390.png'),fullPage:true});
  await page.reload();
  await expect(page.locator('input:checked')).toHaveCount(0);
 });
+
+for (const width of [360, 390, 768, 1440]) {
+  test(`Mapa POWER 4 · ejemplos y acciones a ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/juancapower-web-v2/test-power4/');
+    await page.evaluate(() => document.fonts.ready);
+    const question = page.locator('fieldset:visible');
+    const examples = new Map([[5, /propuesta/], [8, /caminar/], [12, /cómo te tratas/]]);
+    for (let step = 1; step <= 12; step++) {
+      const example = examples.get(step);
+      if (example) {
+        await expect(question).toHaveAccessibleDescription(example);
+        if (step === 5) await expect(question).toHaveAccessibleName(/intentarlo de otra manera/);
+        await page.locator('#power-form').screenshot({ path: info.outputPath(`pregunta-${step}-${width}.png`) });
+      }
+      if (step === 12) break;
+      await question.locator('input[value="3"]').check();
+      await page.locator('#next-step').click();
+    }
+    await page.reload();
+    await answerMap(page, [5, 4, 5, 4, 1, 5, 3, 1, 3, 4, 4, 2]);
+    await expect(page.locator('.map-band')).toHaveText([
+      'Base sólida', 'Base en construcción', 'Columna por fortalecer', 'Columna en construcción',
+    ]);
+    await expect(page.locator('.result-row').nth(1)).toContainText('qué podrías probar');
+    await expect(page.locator('.result-row').nth(2)).toContainText('moverte');
+    await expect(page.locator('.result-row').nth(3)).toContainText('escucharte');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator('#power-result').screenshot({ path: info.outputPath(`mapa-${width}.png`) });
+    for (const action of await page.locator('#power-result .step-actions > *').all()) {
+      await action.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 20));
+      const button = (await action.boundingBox())!;
+      const bubble = (await page.locator('.quick-whatsapp').boundingBox())!;
+      expect(button.x + button.width).toBeLessThanOrEqual(bubble.x);
+    }
+  });
+}
 
 test('commercial funnels, footer and intent specific community links',async({page})=>{
  await page.goto('/juancapower-web-v2/');await page.getByRole('navigation',{name:'Navegación principal',exact:true}).getByRole('link',{name:'Coaching POWER 4'}).click();await expect(page).toHaveURL(/coaching\/$/);await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href',/calendar.google.com/);

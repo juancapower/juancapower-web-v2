@@ -1,4 +1,5 @@
 ---
+import Architecture from '../components/presence/Architecture.astro';
 import Power4Capture from '../components/Power4Capture.astro';import {captureConfig} from '../data/capture';
 import Platform from '../layouts/Platform.astro';import legacyQuestions from '../data/power4.json';import localQuestions from '../data/power4-local.json';import {booking,path} from '../data/site';
 const questions=(captureConfig.preview ? legacyQuestions : localQuestions) as [string,string[]][];
@@ -9,6 +10,11 @@ const steps = questions.flatMap(([pillar, items], group) => {
     : entries.map(entry => ({ pillar, entries: [entry] }));
 });
 const labels = ['Muy poco', 'Poco', 'Moderadamente', 'Bastante', 'Mucho'];
+const examples: Record<number, string> = {
+  5: 'Por ejemplo, si rechazan una propuesta tuya, piensas que puedes ajustarla y volver a presentarla.',
+  8: 'Piensa en actividades como caminar, bailar, nadar, ir al gimnasio o practicar un deporte.',
+  12: 'Piensa en cómo te tratas y en tus vínculos con amistades, familiares, tu pareja o quienes tú elijas.',
+};
 ---
 <Platform title="Mapa POWER 4 · Evaluación de Alineación Personal" description="Doce afirmaciones de autopercepción con resultados locales y sin registro.">  <section class="platform-hero secondary-stage power-hero">
     <div class="presence-wrap secondary-stage-copy">
@@ -29,9 +35,11 @@ const labels = ['Muy poco', 'Poco', 'Moderadamente', 'Bastante', 'Mucho'];
         </div>
         {steps.map(({ pillar, entries }, index) => (
           <section class="power-step" aria-label={pillar} hidden={index !== 0}>
-            {entries.map(({ question, id }) => (
-              <fieldset>
+            {entries.map(({ question, id }) => {
+              const example = !captureConfig.preview && examples[id + 1];
+              return <fieldset aria-describedby={example ? 'example-' + id : undefined}>
                 <legend>{question}</legend>
+                {example && <p class="question-example" id={'example-' + id}>{example}</p>}
                 {labels.map((label, index) => (
                   <label class="test-answer">
                     <input type="radio" name={'q' + id} value={index + 1} aria-label={(index + 1) + ' · ' + label} required />
@@ -39,8 +47,8 @@ const labels = ['Muy poco', 'Poco', 'Moderadamente', 'Bastante', 'Mucho'];
                     {!captureConfig.preview && <small>{label}</small>}
                   </label>
                 ))}
-              </fieldset>
-            ))}
+              </fieldset>;
+            })}
           </section>
         ))}
         <p id="step-error" role="alert"></p>
@@ -50,17 +58,20 @@ const labels = ['Muy poco', 'Poco', 'Moderadamente', 'Bastante', 'Mucho'];
           <button id="show-map" class="presence-button" type="submit" disabled>Ver mi mapa POWER 4</button>
         </div>
       </form>      <section id="power-result" class:list={[{ 'power-editorial-result': !captureConfig.preview }]} hidden tabindex="-1" aria-labelledby="result-title">
-        <h2 id="result-title">Tu mapa de hoy.</h2>
-        {!captureConfig.preview && <p class="map-subtitle">Descubre cómo te percibes en cuatro áreas de tu vida y dónde podrías comenzar a crecer.</p>}
+        {captureConfig.preview ? <h2 id="result-title">Tu mapa de hoy.</h2> :
+          <div class="result-header">
+            <h2 id="result-title" aria-describedby="map-note">Así estás construyendo tu casa POWER 4<span aria-hidden="true">*</span></h2>
+            <div class="map-house" aria-hidden="true"><Architecture /></div>
+          </div>}
         <p id="score-summary"></p>
         <div id="scores"></div>
-        <h3 id="power4-conversion">Explora tu mapa con acompañamiento</h3>
-        <p>En una sesión POWER 4 podemos conversar sobre lo que observaste y elegir un primer paso que encaje con tu momento.</p>
+        <h3 id="power4-conversion">¿Qué parte de tu casa quieres fortalecer?</h3>
+        <p>En una sesión de orientación podemos elegir un hábito y definir cómo llevarlo a tu semana.</p>
         <div class="step-actions">
           <a class="presence-button" href={booking}>Agenda tu sesión POWER 4</a>
-          <button id="repeat" class="presence-button" type="button">{captureConfig.preview ? 'Repetir el test' : 'Repetir test'}</button>
+          <button id="repeat" class="presence-button" type="button">{captureConfig.preview ? 'Repetir el test' : 'Repetir mi mapa'}</button>
         </div>
-        <p>Estos índices de autopercepción y sus rangos son orientativos. Carecen de validación científica y de valor diagnóstico.</p>
+        <p id="map-note">* Resultados orientativos basados en tus respuestas. Este mapa de autopercepción no está validado científicamente ni constituye un diagnóstico.</p>
       </section><p>{captureConfig.enabled ? 'Las respuestas individuales se calculan aquí y no se envían. Los datos de contacto y los cuatro puntajes solo se comparten al confirmar tu solicitud y la autorización correspondiente. Puedes reservar sin enviar nada.' : 'Las respuestas se procesan solo en esta página y se eliminan al recargar. No se envían ni guardan. La reserva siempre es opcional y directa.'}</p></div></section></Platform>
 <script>
 const form = document.querySelector<HTMLFormElement>('#power-form')!;
@@ -87,7 +98,10 @@ function showStep(focus = true) {
   label.textContent = (synthetic ? 'Paso ' : 'Pregunta ') + (current + 1) + ' de ' + steps.length + ' · ' + pillar;
   meter.value = current + 1;
   error.textContent = '';
-  if (focus) label.focus();
+  if (focus) {
+    label.focus({ preventScroll: true });
+    form.scrollIntoView({ block: 'start' });
+  }
 }
 
 function validate() {
@@ -99,16 +113,26 @@ function validate() {
 }
 
 const suggestions = [
-  ['Reserva unos minutos de silencio o reflexión.', 'Elige un valor para orientar una decisión de esta semana.', 'Dedica tiempo a una actividad que le dé sentido a tu semana.'],
-  ['Escribe una meta concreta y ponle un plazo.', 'Anota un pensamiento que te frena y busca otra forma de mirar la situación.', 'Elige una habilidad y reserva un momento para practicarla.'],
-  ['Observa qué hábito de la noche te ayuda a descansar.', 'Elige una actividad física que puedas incorporar a tu semana.', 'Identifica un hábito de alimentación que te gustaría cuidar.'],
-  ['Ponle nombre a una emoción y practica cómo expresarla con claridad.', 'Recuerda qué te ayudó a recuperar la calma y tenlo a mano.', 'Elige un gesto concreto para cuidar una relación importante.'],
-];
-const maintain = [
-  'Identifica qué práctica te ayuda a conectar contigo y protégela en tu semana.',
-  'Reconoce qué hábito de aprendizaje o enfoque te está funcionando y dale continuidad.',
-  'Mantén la rutina de descanso, movimiento o alimentación que mejor te está funcionando.',
-  'Conserva una forma de expresar tus emociones o cuidar tus vínculos que te resulte útil.',
+  [
+    'Antes de mirar el teléfono mañana, dedica dos minutos a estar en silencio.',
+    'Elige una decisión pendiente y escribe qué valor quieres respetar al tomarla.',
+    'Reserva esta semana media hora para algo que le dé sentido a tu día.',
+  ],
+  [
+    'Ponle fecha al primer paso de una meta que te importe.',
+    'Piensa en algo que salió mal y anota qué podrías probar distinto mañana.',
+    'Elige algo que quieras aprender y reserva diez minutos para practicarlo hoy.',
+  ],
+  [
+    'Prueba a dejar las pantallas a un lado diez minutos antes de acostarte.',
+    'Elige una forma de moverte que disfrutes y ponle día y hora esta semana.',
+    'Planifica hoy una comida de mañana que te guste y te siente bien.',
+  ],
+  [
+    'Antes de una conversación pendiente, ensaya cómo decir «Me siento… y necesito…».',
+    'Recuerda qué te ayudó a recuperar la calma y anótalo para la próxima vez.',
+    'Dedica hoy un momento a escucharte o a hablar con alguien que te importa.',
+  ],
 ];
 
 form.reset();
@@ -127,7 +151,6 @@ form.addEventListener('submit', event => {
 
   const names = [...new Set(steps.map(step => step.getAttribute('aria-label')!))];
   const values: number[] = [];
-  const advice: string[] = [];
   scores.replaceChildren();
   names.forEach((name, group) => {
     const answers = Array.from({ length: size }, (_, index) => Number(data.get('q' + (group * size + index))));
@@ -138,7 +161,10 @@ form.addEventListener('submit', event => {
     const row = document.createElement('article');
     row.className = 'result-row';
     const heading = document.createElement('h3');
-    heading.textContent = name + ': ' + (synthetic ? sum + '/20' : percent + '%');
+    heading.textContent = name + ': ';
+    const score = document.createElement('span');
+    score.textContent = synthetic ? sum + '/20' : percent + '%';
+    heading.append(score);
     const bar = document.createElement('meter');
     bar.min = synthetic ? 4 : 0;
     bar.max = synthetic ? 20 : 100;
@@ -146,14 +172,17 @@ form.addEventListener('submit', event => {
     bar.setAttribute('aria-label', heading.textContent);
     const interpretation = document.createElement('p');
     interpretation.className = 'map-band';
-    interpretation.textContent = synthetic
-      ? (sum < 10 ? 'Área para explorar y fortalecer' : sum < 15 ? 'Área en desarrollo' : 'Fortaleza percibida')
-      : (percent < 40 ? 'Área que merece refuerzo' : percent < 70 ? 'Área en desarrollo' : 'Fortaleza percibida');
+    const support = group < 2 ? 'Base' : 'Columna';
+    if (synthetic) {
+      interpretation.textContent = sum < 10 ? 'Área para explorar y fortalecer' : sum < 15 ? 'Área en desarrollo' : 'Fortaleza percibida';
+    } else {
+      const stage = percent < 40 ? 'por fortalecer' : percent < 70 ? 'en construcción' : 'sólida';
+      interpretation.textContent = support + ' ' + stage;
+    }
     row.append(heading, bar, interpretation);
     if (!synthetic) {
       const tip = document.createElement('p');
-      tip.textContent = percent >= 70 ? maintain[group] : suggestions[group][answers.indexOf(Math.min(...answers))];
-      advice.push(tip.textContent);
+      tip.textContent = suggestions[group][answers.indexOf(Math.min(...answers))];
       row.append(tip);
     }
     scores.append(row);
@@ -164,14 +193,15 @@ form.addEventListener('submit', event => {
     const low = Math.min(...values);
     const leaders = names.filter((_, index) => values[index] === high);
     const growth = names.filter((_, index) => values[index] === low);
+    const list = new Intl.ListFormat('es');
     summary.textContent = high === low
-      ? 'Los cuatro pilares empataron. Elige el que más te interese y prueba una de las sugerencias.'
-      : 'Mayor índice percibido: ' + leaders.join(', ') + '. Oportunidad para explorar: ' + growth.join(', ') + '. '
-        + (growth.length === 1 ? 'Para comenzar, ' + advice[values.indexOf(low)].charAt(0).toLowerCase() + advice[values.indexOf(low)].slice(1) : 'Elige una sugerencia de cualquiera de los pilares con el índice más bajo.');
+      ? 'Las cuatro áreas tienen el mismo porcentaje. Elige una acción que te gustaría probar esta semana.'
+      : 'Tu mayor puntuación está en ' + list.format(leaders) + '. Para empezar, explora ' + list.format(growth) + '.';
   }
   form.hidden = true;
   result.hidden = false;
-  result.focus();
+  result.focus({ preventScroll: true });
+  result.scrollIntoView({ block: 'start' });
   if (synthetic) document.dispatchEvent(new CustomEvent('power4:result', {
     detail: { spirit: values[0], mind: values[1], body: values[2], emotion: values[3] },
   }));
@@ -218,17 +248,73 @@ result.querySelector('#repeat')!.addEventListener('click', () => {
   .power-editorial .test-answer { min-height: 68px; flex-direction: column; touch-action: manipulation; }
   .power-editorial .test-answer small { font-size: .72rem; font-weight: 600; }
   .power-editorial .step-actions, .power-editorial-result .step-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .power-editorial-result { background: #0b0d17; color: #f8f9fa; }
-  .power-editorial-result h2, .power-editorial-result :global(.result-row h3) { color: #f1e5ac; }
-  .power-editorial-result #score-summary { padding: 16px; border-inline-start: 3px solid #f1e5ac; background: #171c2a; }
-  .power-editorial-result :global(#scores) { gap: 0 28px; }
-  .power-editorial-result :global(#scores .result-row) { background: transparent; border: 0; border-top: 1px solid #596379; border-radius: 0; padding: 18px 0; }
-  .power-editorial-result :global(.result-row h3) { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-  .power-editorial-result :global(.map-band) { font-weight: 800; }
-  .power-editorial-result :global(.result-row meter::-webkit-meter-optimum-value) { background: #f1e5ac; }
-  .power-editorial-result :global(.result-row meter::-moz-meter-bar) { background: #f1e5ac; }
-  .power-editorial-result :global(.result-row meter) { height: 16px; }
-  .map-privacy { color: #454c60; }
+  .power-editorial .question-example {
+    grid-column: 1 / -1;
+    margin: -10px 0 12px;
+    color: #454c60;
+    line-height: 1.5;
+  }
+  .power-editorial-result { background: #0b0d17; color: #f8f9fa; scroll-margin-top: 12px; }
+  .result-header { display: flex; align-items: center; gap: 12px; }
+  .result-header h2 { font-size: clamp(1.6rem, 4vw, 2.7rem); text-wrap: balance; }
+  .result-header span { color: #f1e5ac; font-size: .65em; vertical-align: super; }
+  .map-house { flex: 0 0 20%; }
+  .map-house :global(.power-drawing) { width: 100%; margin: 0; }
+  .map-house :global(.drawing-label), .map-house :global(figcaption) { display: none; }
+  .map-house :global(path) { vector-effect: non-scaling-stroke; }
+  .power-editorial-result p { font-size: 1rem; line-height: 1.5; margin: 6px 0 0; color: #d0d5e1; }
+  .power-editorial-result #score-summary { color: #f1e5ac; }
+  .power-editorial-result #scores { gap: 0 32px; margin: 18px 0 0; }
+  .power-editorial-result :global(#scores .result-row) {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #3d4559;
+    border-radius: 0;
+    padding: 16px 0;
+  }
+  .power-editorial-result :global(.result-row h3) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .power-editorial-result :global(.result-row h3 span) { color: #f1e5ac; font-size: 1.375rem; }
+  .power-editorial-result :global(.result-row p) { margin: 4px 0 0; font-size: .9375rem; line-height: 1.45; color: #d0d5e1; }
+  .power-editorial-result :global(.result-row .map-band) { color: #afbeff; font-weight: 700; }
+  .power-editorial-result :global(.result-row meter) {
+    appearance: none;
+    display: block;
+    background: #505871;
+    border: 0;
+    border-radius: 4px;
+    height: 6px;
+    margin: 10px 0;
+  }
+  .power-editorial-result :global(meter::-webkit-meter-bar) { background: #505871; border: 0; height: 6px; }
+  .power-editorial-result :global(meter::-webkit-meter-optimum-value) { background: #f1e5ac; }
+  .power-editorial-result :global(meter::-moz-meter-bar) { background: #f1e5ac; }
+  .power-editorial-result #power4-conversion { padding-top: 18px; border-top: 1px solid #596379; font-size: 1.3rem; }
+  .power-editorial-result .step-actions { margin-top: 16px; }
+  .power-editorial-result .presence-button { font-size: .9375rem; font-weight: 700; padding: 12px 18px; min-height: 48px; justify-content: center; }
+  .power-editorial-result #repeat { background: transparent; border: 1px solid #9098b1; }
+  .power-editorial-result #repeat:hover { background: #252c43; }
+  .power-editorial-result .presence-button:focus-visible { outline: 3px solid #f1e5ac; outline-offset: 3px; }
+  .power-editorial-result #map-note { margin-top: 18px; color: #bcc2d1; font-size: .875rem; }
+  @media (max-width: 700px) {
+    /* Leave a clear strip for the floating 46px WhatsApp link as the page scrolls. */
+    .power-editorial, .power-editorial-result {
+      margin-inline: -14px;
+      padding-inline: 18px calc(44px + max(10px, env(safe-area-inset-right)));
+    }
+    .power-editorial-result .step-actions > * { flex: 1 1 auto; }
+  }
+  @media (max-width: 600px) {
+    .power-editorial-result #scores { grid-template-columns: 1fr; }
+    .power-editorial-result :global(#scores .result-row) { padding: 12px 0; }
+    .power-editorial-result .presence-button { padding-inline: 8px; }
+    .power-editorial .step-actions button { padding: 10px; min-height: 48px; font-size: .875rem; }
+  }
   @media (max-width: 767px) {
     .power-hero::after { background: linear-gradient(0deg,#0b0d17 7%,rgba(11,13,23,.97) 30%,rgba(11,13,23,.38) 61%,transparent 78%); }
     .platform-hero.power-hero { min-height: 580px; padding-bottom: 36px; }
