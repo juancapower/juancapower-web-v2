@@ -99,7 +99,7 @@ for (const width of [360, 390, 768, 1440]) {
 
 test('commercial funnels, footer and intent specific community links',async({page})=>{
  await page.goto('/juancapower-web-v2/');await page.getByRole('navigation',{name:'Navegación principal',exact:true}).getByRole('link',{name:'Coaching POWER 4'}).click();await expect(page).toHaveURL(/coaching\/$/);await expect(page.getByRole('link',{name:/Agenda tu sesión de orientación/}).first()).toHaveAttribute('href',/calendar.google.com/);
- await expect(page.locator('footer')).toHaveCount(1);await page.getByRole('navigation',{name:'Navegación principal',exact:true}).getByRole('link',{name:'Speaker y talleres'}).click();const speaker=await page.getByRole('link',{name:'Solicita una conferencia o taller'}).first().getAttribute('href');expect(decodeURIComponent(speaker!)).toContain('Audiencia');
+ await expect(page.locator('footer')).toHaveCount(1);await page.getByRole('navigation',{name:'Navegación principal',exact:true}).getByRole('link',{name:'Speaker y talleres'}).click();const speaker=await page.getByRole('link',{name:'Consultar por WhatsApp'}).first().getAttribute('href');expect(decodeURIComponent(speaker!)).toContain('Audiencia');
  await page.goto('/juancapower-web-v2/comunidad/');const community=await page.getByRole('link',{name:'Unirme a Comunidad JuanCa Power'}).getAttribute('href');const conversations=await page.getByRole('link',{name:'Unirme a Conversaciones que Despiertan'}).getAttribute('href');expect(community).toBe('https://chat.whatsapp.com/CU66rNoc1hEB8hOFiy21Pe');expect(conversations).toBe('https://chat.whatsapp.com/JXQS8bpk8oE3xkYKhLVgSP');expect(community).not.toBe(speaker);
 });
 
