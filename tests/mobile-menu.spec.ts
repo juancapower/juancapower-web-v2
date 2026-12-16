@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './returning';
 
 test('Mobile menu exposes routes, dismisses on Escape and restores WhatsApp', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });

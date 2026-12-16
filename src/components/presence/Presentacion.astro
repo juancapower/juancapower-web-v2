@@ -1,31 +1,39 @@
 ---
 import { path } from '../../data/site';
-interface Props { bio?: boolean }
-const { bio = false } = Astro.props;
+interface Props { bio?: boolean; welcomeOnly?: boolean }
+const { bio = false, welcomeOnly = false } = Astro.props;
 const movie = 'https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797375793/juancapower/presentacion-v4-3ebfcce2.mp4';
 const media = path() + 'media/juancapower/presentacion-v4';
 ---
-<jc-film class:list={{ 'bio-film': bio }}>
-  <a class="play" href={movie} target="_blank" rel="noopener noreferrer">
+<jc-film data-movie={movie} class:list={{ 'bio-film': bio }}>
+  {!welcomeOnly && <a class="play" href={movie} target="_blank" rel="noopener noreferrer">
     <span class="disc">
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
         <path d="M7 4.9a1.1 1.1 0 0 1 1.68-.94l11.2 7.1a1.11 1.11 0 0 1 0 1.88l-11.2 7.1A1.1 1.1 0 0 1 7 19.1Z"/>
       </svg>
     </span>
     <span class="label"><span>{bio ? 'Mi historia' : 'Conoce a JuanCa'}</span><small>Ver video <span>·</span> <time datetime="PT1M8S">01:08</time></small></span>
-  </a>
+  </a>}
   <dialog aria-label="Presentación de JuanCa Power">
+    <div class="cinema">
+      <div class="signature" aria-hidden="true">
+        <div class="emblem" style={{'--isotipo': `url("${path()}images/isotipo.png")`}}>
+          <span></span>
+        </div>
+        <div class="wordmark">JuanCa <strong>Power</strong></div>
+      </div>
+      <div class="screen"></div>
+      <p role="alert" hidden>No se pudo cargar el video. <a href={movie} target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a></p>
+    </div>
     <div class="bar">
-      <span><i style={{ backgroundImage: `url(${path()}images/isotipo.png)` }} aria-hidden="true"></i> JuanCa Power</span>
+      <button type="button" class="sound" hidden>Activar sonido</button>
       <form method="dialog">
-        <button type="submit" aria-label="Cerrar video y continuar">
+        <button type="submit" class="continue" aria-label="Cerrar video y continuar" autofocus>
           Continuar
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 4 12 12M4 16 16 4"/></svg>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </button>
       </form>
     </div>
-    <div class="screen"></div>
-    <p role="alert" hidden>No se pudo cargar el video. <a href={movie} target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a></p>
     <template>
       <video controls playsinline preload="none" poster={media + '.webp'} aria-label="Despierta tu Power" width="1280" height="720">
         <track kind="captions" srclang="es" label="Español" src={media + '.es.vtt'} />
@@ -35,40 +43,103 @@ const media = path() + 'media/juancapower/presentacion-v4';
 </jc-film>
 
 <script>
+  const seen = 'juancapower.welcome.v1';
+
+  function firstVisit() {
+    if (location.hash || window.top !== window || document.querySelector('dialog[open], #consent-root[data-preview="true"], #consent-root[data-enabled="true"]')) return false;
+    try {
+      if (sessionStorage.getItem(seen)) return false;
+      sessionStorage.setItem(seen, '1');
+      return true;
+    } catch {
+      // If the browser blocks tab storage, avoid repeating the welcome on every navigation.
+      return false;
+    }
+  }
+
   class JcFilm extends HTMLElement {
     connectedCallback() {
-      const trigger = this.querySelector('a')!;
+      const trigger = this.querySelector<HTMLAnchorElement>('.play');
       const dialog = this.querySelector('dialog')!;
       if (!dialog.showModal) return;
       const screen = dialog.querySelector('.screen')!;
       const error = dialog.querySelector('p')!;
+      const sound = dialog.querySelector<HTMLButtonElement>('.sound')!;
       const template = dialog.querySelector('template')!;
-      trigger.setAttribute('aria-haspopup', 'dialog');
-      trigger.onclick = (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-        event.preventDefault();
-        document.querySelectorAll('video').forEach(other => other.pause());
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let timer = 0;
+
+      const start = (welcome: boolean, withSound = false) => {
+        if (!dialog.open) return;
         const video = template.content.querySelector('video')!.cloneNode(true) as HTMLVideoElement;
-        error.hidden = true;
-        video.onerror = () => { error.hidden = false; };
-        video.src = trigger.href;
+        video.muted = welcome && !withSound;
+        video.onerror = () => {
+          error.hidden = false;
+          sound.hidden = true;
+        };
+        video.onvolumechange = () => {
+          sound.textContent = video.muted ? 'Activar sonido' : 'Silenciar';
+        };
+        sound.onclick = () => {
+          video.muted = !video.muted;
+          if (!video.muted && video.paused) video.play().catch(() => {});
+        };
         screen.replaceChildren(video);
-        dialog.showModal();
-        // Start within the tap gesture. If playback is restricted, native controls remain available.
-        video.play().catch(() => { if (video.error) error.hidden = false; });
+        dialog.classList.remove('opening');
+        if (welcome) {
+          if (video.textTracks[0]) video.textTracks[0].mode = 'showing';
+          sound.textContent = video.muted ? 'Activar sonido' : 'Silenciar';
+        }
+        video.src = this.dataset.movie!;
+        // Keep the poster and native controls when autoplay is blocked or motion is reduced.
+        if (!welcome || withSound || !reduced) video.play().catch(() => {});
       };
-      dialog.onclick = (event) => { if (event.target === dialog) dialog.close(); };
-      dialog.onclose = () => {
+
+      const open = (welcome: boolean) => {
+        if (dialog.open) return;
+        document.querySelectorAll('video').forEach(other => other.pause());
+        error.hidden = true;
+        sound.hidden = !welcome;
+        sound.textContent = 'Ver con sonido';
+        sound.onclick = () => {
+          clearTimeout(timer);
+          start(true, true);
+        };
+        dialog.classList.toggle('opening', welcome);
+        dialog.showModal();
+        if (welcome) timer = window.setTimeout(() => start(true), reduced ? 600 : 1650);
+        else start(false);
+      };
+
+      if (trigger) {
+        trigger.setAttribute('aria-haspopup', 'dialog');
+        trigger.onclick = event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          open(false);
+        };
+      }
+      dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+      const cleanup = () => {
+        clearTimeout(timer);
+        sound.onclick = null;
         const video = screen.querySelector('video');
         if (video) {
-          video.onerror = null;
+          video.onerror = video.onvolumechange = null;
           video.pause();
           video.removeAttribute('src');
           video.load();
           video.remove();
         }
-        trigger.focus({ preventScroll: true });
       };
+      dialog.onclose = cleanup;
+      window.addEventListener('pagehide', () => {
+        if (dialog.open) {
+          dialog.close();
+          cleanup();
+        }
+      });
+      if (firstVisit()) open(true);
     }
   }
   customElements.define('jc-film', JcFilm);
@@ -114,26 +185,67 @@ const media = path() + 'media/juancapower/presentacion-v4';
   }
   :global(html:has(jc-film dialog[open])) { overflow: hidden; }
   dialog {
-    width: min(1120px, 96vw, calc((100dvh - 100px) * 16 / 9)); max-width: 96vw;
-    margin: auto; padding: 0; background: #0b0d17; border: 1px solid #404454;
-    color: #fff; border-radius: 12px; overflow: auto; box-shadow: 0 28px 90px #0008;
+    width: min(1120px, 96vw, calc((100dvh - 96px) * 16 / 9)); max-width: 96vw;
+    max-height: 100dvh; padding: 0; margin: auto; color: #fff;
+    background: transparent; border: 0; overflow: auto;
   }
-  dialog::backdrop { background: #04060eee; }
-  .bar { justify-content: space-between; gap: 4px; padding: 6px 12px 6px 16px; }
-  .bar i { width: 25px; height: 25px; background: center / contain no-repeat; }
-  .bar span { gap: 8px; font-weight: 700; font-size: .9rem; }
-  button {
-    font: inherit; font-size: .85rem; border: 0; background: transparent;
-    gap: 9px; padding: 0 9px; min-height: 44px; cursor: pointer; color: var(--presence-gold);
+  dialog::backdrop {
+    background: radial-gradient(ellipse at 50% 43%, #141f40 0%, #0b0d17 54%, #040610 100%);
   }
-  button:hover { color: white; }
-  button:focus-visible { outline: 2px solid var(--presence-gold); outline-offset: -2px; border-radius: 6px; }
-  .screen { background: black; aspect-ratio: 16/9; }
-  .screen :global(video) { display: block; width: 100%; height: 100%; }
-  dialog p { padding: 12px 16px; font-size: .9rem; }
-  @media(max-width:359px) {
-    jc-film, jc-film.bio-film { left: 4%; }
-    .bar { padding-inline: 6px; }
-    .bar span { font-size: .75rem; }
+  .cinema { display: grid; }
+  .signature, .screen { grid-area: 1 / 1; }
+  .signature {
+    display: none; place-content: center; justify-items: center;
+    gap: clamp(14px, 3.6vh, 30px);
+  }
+  .opening .signature { display: grid; }
+  .emblem {
+    position: relative; display: grid; place-items: center;
+    width: clamp(84px, min(36vw, 20dvh), 164px); aspect-ratio: 1;
+  }
+  .opening .emblem span { width: 63%; aspect-ratio: 1; background: var(--isotipo) center / contain no-repeat; }
+  .emblem::before, .emblem::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid #f1e5ac35;
+  }
+  .emblem::after {
+    border-color: transparent; border-top-color: var(--presence-gold);
+    transform: rotate(45deg);
+  }
+  .wordmark { font-weight: 600; font-size: clamp(1.4rem, 2.8vw, 2.5rem); letter-spacing: -.045em; }
+  .wordmark strong { color: var(--presence-gold); }
+  .screen { aspect-ratio: 16/9; width: 100%; border-radius: 10px; overflow: hidden; }
+  .screen :global(video) { display: block; width: 100%; height: 100%; background: #050710; }
+  .bar { justify-content: center; gap: 12px; padding: 20px 4px 8px; flex-wrap: wrap; }
+  .bar button {
+    min-height: 48px; gap: 12px; font: inherit; font-weight: 700; font-size: .9rem;
+    padding: 0 22px; border-radius: 50px; cursor: pointer;
+  }
+  .continue { background: var(--presence-gold); border: 1px solid var(--presence-gold); color: #0b0d17; }
+  .continue:hover { background: #fff5cc; }
+  .sound { background: transparent; color: #fff; border: 1px solid #78829e; }
+  .sound { min-width: 10.5em; justify-content: center; }
+  .sound:hover { border-color: white; }
+  .bar button[hidden] { display: none; }
+  .bar button:focus-visible { outline: 2px solid var(--presence-gold); outline-offset: 4px; }
+  dialog p { padding: 12px; text-align: center; }
+  @media (max-width:480px) {
+    .bar { gap: 8px; }
+    .bar button { padding: 0 13px; font-size: .81rem; gap: 7px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .opening .emblem span { animation: ignite 1.6s ease-out both; }
+    .opening .emblem::after { animation: orbit 1.65s cubic-bezier(.3,.1,.23,1) both; }
+    .opening .wordmark { animation: signature .6s .28s ease-out both; }
+    .opening .signature { animation: dissolve .25s 1.4s ease-in both; }
+    .screen :global(video) { animation: enter .35s ease-out; }
+    @keyframes ignite {
+      from { opacity: 0; transform: scale(.8); }
+      42% { opacity: 1; filter: drop-shadow(0 0 18px #e9b14166); }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes orbit { from { transform: rotate(-220deg); } to { transform: rotate(135deg); } }
+    @keyframes signature { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes dissolve { to { opacity: 0; } }
   }
 </style>

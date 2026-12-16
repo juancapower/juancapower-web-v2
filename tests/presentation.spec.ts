@@ -9,6 +9,7 @@ for (const route of ['', 'sobre-mi/']) {
       await request.abort();
     });
     await page.goto('/juancapower-web-v2/' + route);
+    await page.locator('jc-film .continue').click();
     const open = page.locator('jc-film').getByRole('link', {name: /Ver video/i});
     const modal = page.getByRole('dialog', {name: 'Presentación de JuanCa Power'});
     await expect(open).toHaveAttribute('aria-haspopup', 'dialog');
@@ -16,6 +17,7 @@ for (const route of ['', 'sobre-mi/']) {
     await expect(page.locator('jc-film video')).toHaveCount(0);
     expect(requests).toEqual([]);
 
+    await open.focus();
     await open.press('Enter');
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('alert')).toBeVisible();

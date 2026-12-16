@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './returning';
 
 for (const width of [320, 390, 768, 1440]) {
   test(`Sobre mí · recorrido y enlaces a ${width}px`, async ({ page }) => {

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './returning';
 import AxeBuilder from '@axe-core/playwright';
 const root='/juancapower-web-v2/';
 for(const width of [360,390,768,1024,1440])test(`Editorial experience and authority ${width}`,async({page,request,baseURL},info)=>{
