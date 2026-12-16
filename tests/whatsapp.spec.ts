@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './returning';
 
 for (const width of [320, 360, 390, 414, 768, 1440]) {
   test(`WhatsApp leaves both Home actions clickable at ${width}px`, async ({ page }, info) => {

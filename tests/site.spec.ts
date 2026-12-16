@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './returning';
 import AxeBuilder from '@axe-core/playwright';
 const base = '/juancapower-web-v2/';
 const routes = ['', 'speaker/', 'contacto/'];
@@ -20,7 +20,7 @@ for (const width of [360,375,768,1024,1440]) {
       expect(results.violations).toEqual([]);
       expect(errors).toEqual([]);expect(failed).toEqual([]);expect(external).toEqual([]);
       expect(await page.context().cookies()).toEqual([]);
-      expect(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length}))).toEqual({local:0,session:0});
+      expect(await page.evaluate(()=>({local:localStorage.length,session:{...sessionStorage}}))).toEqual({local:0,session:{'juancapower.welcome.v1':'1'}});
       if(width===360||width===1440) await page.screenshot({path:testInfo.outputPath(`${route.replace('/','')||'home'}-${width}.png`),fullPage:true});
       if(!route) await expect(page.locator('h1')).toHaveText(/No esperes\s*motivación\.\s*Crea el\s*resultado\./);
       if(!route && width===360){const box=await page.getByRole('link',{name:'¿Qué te está impidiendo avanzar?',exact:true}).first().boundingBox();expect(box!.y+box!.height).toBeLessThan(800);}

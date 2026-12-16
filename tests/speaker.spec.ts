@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './returning';
 
 for (const width of [320, 390, 768, 1440]) {
   test(`Contacto dirige a Agenda, orientación y eventos a ${width}px`, async ({page}) => {
