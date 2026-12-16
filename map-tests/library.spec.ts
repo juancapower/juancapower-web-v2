@@ -1,0 +1,27 @@
+import {test,expect} from '../tests/returning';
+import AxeBuilder from '@axe-core/playwright';
+
+for (const width of [390,1440]) test('Entrega privada de recursos '+width,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/recursos/#biblioteca');
+  for (const key of ['kit','guia']) {
+    const trigger=page.locator('#'+key+' button');
+    await trigger.click();
+    const modal=page.getByRole('dialog');
+    await expect(modal).toBeVisible();
+    expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    expect((await new AxeBuilder({page}).include('dialog[open]').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
+    await modal.getByRole('textbox',{name:'Nombre'}).fill('Lucía');
+    await modal.getByLabel('Correo electrónico').fill('prueba'+width+'@example.invalid');
+    const send=modal.getByRole('button',{name:'Enviarme el PDF'});
+    await send.click();
+    await expect(modal.getByRole('checkbox')).toBeFocused();
+    await modal.getByRole('checkbox').check();
+    const pending=page.waitForResponse(r=>r.url().endsWith('/v1/resources/'+key));
+    await send.click();
+    expect((await pending).status()).toBe(200);
+    await expect(modal.getByRole('heading')).toHaveText('Simulación completada.');
+    await modal.getByRole('button',{name:'Cerrar'}).click();
+    await expect(trigger).toBeFocused();
+  }
+});

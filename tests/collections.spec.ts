@@ -1,5 +1,4 @@
 import { expect, test } from './returning';
-import { readFile } from 'node:fs/promises';
 
 const base = '/juancapower-web-v2/';
 for (const width of [320, 390, 768, 1440]) {
@@ -22,22 +21,18 @@ for (const width of [320, 390, 768, 1440]) {
     await page.goto(base + 'recursos/');
     await expect(main.getByRole('link', {name:'Ver los recursos'})).toBeInViewport();
     await expect(main.getByRole('link', {name:'Explorar Mapa POWER 4'})).toHaveAttribute('href',base + 'test-power4/');
-    await expect(main.getByRole('link', {name:'Abrir el kit'})).toHaveAttribute('href','https://juancapower.github.io/recursos/kit-marca/');
     await main.getByRole('link', {name:'Ver la guía de contenido'}).click();
     await expect(main.locator('#guia')).toBeInViewport();
-    const filename = 'recursos/guia-contenido-power-digital.pdf';
-    const preview = main.getByRole('link', {name:/Vista previa/});
-    await expect(preview).toHaveAttribute('target','_blank');
-    await expect(preview).toHaveAttribute('href', base + filename);
-    const pdf = await page.request.get(base + filename);
-    expect(pdf.headers()['content-type']).toMatch(/^application\/pdf/);
-    const original = await readFile('public/' + filename);
-    expect((await pdf.body()).equals(original)).toBe(true);
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      main.getByRole('link', {name:'Descargar guía gratis'}).click(),
-    ]);
-    expect((await readFile(await download.path())).equals(original)).toBe(true);
-    await expect(main.locator('form')).toHaveCount(0);
+    await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(0);
+    for (const id of ['kit','guia']) {
+      const button = main.locator('#'+id+' button');
+      await button.press('Enter');
+      const modal = page.getByRole('dialog');
+      await expect(modal).toBeVisible();
+      await expect(modal.getByRole('checkbox')).not.toBeChecked();
+      await expect(modal.locator('button[type=submit]')).toBeDisabled();
+      await page.keyboard.press('Escape');
+      await expect(button).toBeFocused();
+    }
   });
 }
