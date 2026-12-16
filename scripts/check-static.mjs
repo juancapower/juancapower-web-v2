@@ -9,6 +9,10 @@ assert(!existsSync('dist/CNAME'), 'Production CNAME is forbidden');
 assert(!existsSync('.env'), 'No .env in staging project');
 const walk = dir => readdirSync(dir).flatMap(x => statSync(join(dir,x)).isDirectory() ? walk(join(dir,x)) : [join(dir,x)]);
 const inlineScripts = new Set();
+const indexedUrls = [];
+const titles = new Set();
+const descriptions = new Set();
+const socialImages = new Set();
 if (lean && process.env.MAP_PDF_ENABLED === '1' && process.env.LEAN_REHEARSAL !== '1') {
   const map = readFileSync('dist/test-power4/index.html','utf8');
   assert.match(map,/id="map-delivery"/);
@@ -33,10 +37,47 @@ for (const file of pages) {
   assert.match(html, /<html lang="es-PE"/);
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1, file);
   assert.equal((html.match(/<footer[ >]/g)||[]).length,1, `One shared footer: ${file}`);
-  assert.match(html, /property="og:description"/);
-  assert.match(html, /name="twitter:card"/);
+  const meta = key => {
+    const matches = [...html.matchAll(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`, 'g'))];
+    assert.equal(matches.length, 1, `${file}: missing or duplicate ${key}`);
+    return matches[0][1];
+  };
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = meta('description');
+  assert.equal(title?.match(/JuanCa Power/g)?.length, 1, `Brand in title: ${file}`);
+  assert(!titles.has(title) && !descriptions.has(description), `Duplicate page metadata: ${file}`);
+  titles.add(title);
+  descriptions.add(description);
+  const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
+  if (file !== '404.html') {
+    assert.equal(canonical, site + base + '/' + file.replace(/index\.html$/, ''), file);
+    indexedUrls.push(canonical);
+  }
+  assert.equal(meta('og:url'), canonical, file);
+  assert.equal(meta('og:locale'), 'es_PE');
+  assert.equal(meta('og:site_name'), 'JuanCa Power');
+  assert.equal(meta('twitter:card'), 'summary_large_image');
+  for (const prefix of ['og', 'twitter']) {
+    assert.equal(meta(prefix + ':title'), title, file);
+    assert.equal(meta(prefix + ':description'), description, file);
+  }
+  const image = meta('og:image');
+  assert.equal(image, meta('twitter:image'), file);
+  assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), file);
+  assert.equal(meta('og:image:type'), 'image/jpeg');
+  assert.equal(meta('og:image:width'), '1200');
+  assert.equal(meta('og:image:height'), '630');
+  assert(image.startsWith(site + base + '/images/social/'), image);
+  const jpeg = readFileSync('dist' + image.slice((site + base).length));
+  assert(jpeg.readUInt16BE(0) === 0xffd8 && jpeg.length < 250000, image);
+  socialImages.add(image);
   const schema=html.match(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/);
-  assert(schema, `WebPage schema: ${file}`);assert.equal(JSON.parse(schema[1])['@type'],'WebPage');
+  assert(schema, `WebPage schema: ${file}`);
+  const page = JSON.parse(schema[1]);
+  assert.equal(page['@type'], 'WebPage');
+  assert.equal(page.url, canonical);
+  assert.equal(page.isPartOf.url, site + base + '/');
+  assert.equal(page.isPartOf.publisher['@type'], 'Person');
   assert(!/<script[^>]+src=["\']https?:|<noscript[^>]*>(?:(?!<\/noscript\s*>)[\s\S])*?<img|GEMINI_API_KEY/i.test(html));
   const isAgenda = file === 'agenda/index.html';
   const frames = html.match(/<iframe\b[^>]*>/gi) ?? [];
@@ -55,6 +96,8 @@ for (const file of pages) {
 }
 const robots = readFileSync('dist/robots.txt', 'utf8');
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), indexedUrls.sort(), 'Canonical sitemap URLs');
+assert.equal(socialImages.size, 10, 'Distinct social cards');
 if (lean) {
   assert.equal(base, '');
   assert.match(robots, /^User-agent: \*\nAllow: \/\nSitemap: https:\/\/www\.juancapower\.com\/sitemap\.xml\n$/);
