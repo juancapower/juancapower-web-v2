@@ -2,15 +2,18 @@ import { BrevoAdapter } from './brevo.mjs';
 import { mapPdf } from './map-pdf.mjs';
 import { readerEmail, ownerEmail } from './map-email.mjs';
 import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
-import notice from '../src/data/map-delivery.json' with {type:'json'};
+import mapNotice from '../src/data/map-delivery.json' with {type:'json'};
+import library from '../src/data/library.json' with {type:'json'};
+import {libraryReader, libraryOwner} from './library-email.mjs';
 
 const owner = 'hola@juancapower.com';
 const sender = {name:'JuanCa Power', email:owner};
 const minute = 60_000;
 const day = 1440 * minute;
 
-function valid(data) {
-  const keys = ['name','email','permission','version','token','id','totals'];
+function valid(data, notice, book) {
+  const keys = ['name','email','permission','version','token','id'];
+  if (!book) keys.push('totals');
   if (!data || typeof data!=='object' || Object.keys(data).some(k=>!keys.includes(k)) ||
       data.permission!==true || data.version!==notice.version ||
       typeof data.name!=='string' || data.name.length>70 || !/^[\p{L}][\p{L}\p{M} .’'\-]{1,69}$/u.test(data.name.trim()) ||
@@ -19,36 +22,41 @@ function valid(data) {
       data.email.includes('..') || data.email.toLowerCase()===owner) return false;
   return typeof data.token==='string' && data.token.length>0 && data.token.length<=2048 &&
     typeof data.id==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.id) &&
-    Array.isArray(data.totals) && data.totals.length===4 && data.totals.every(n=>Number.isInteger(n)&&n>=3&&n<=15);
+    (book || (Array.isArray(data.totals) && data.totals.length===4 && data.totals.every(n=>Number.isInteger(n)&&n>=3&&n<=15)));
 }
 
-export async function mapRequest(request, env, fetcher, reply, hmac) {
-  const days = Number(env.MAP_LEDGER_DAYS);
+export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
+  const book = resource && library.items[resource];
+  const notice = book ? {version:library.version,consent:library.consent,resource} : mapNotice;
+  const prefix = book ? 'RESOURCES_' : 'MAP_';
+  const days = Number(env[prefix+'LEDGER_DAYS']);
   // Independent approval and release window. Never activate the legacy 16-item capture.
-  const gate = {...env, CONTROLLED_TEST_ONLY:env.MAP_CONTROLLED_TEST_ONLY,
-    CONTROLLED_TEST_FROM:env.MAP_TEST_FROM, CONTROLLED_TEST_UNTIL:env.MAP_TEST_UNTIL,
-    CONTROLLED_TEST_EMAILS:env.MAP_TEST_EMAILS};
-  if (env.MAP_PDF_ENABLED!=='true' || env.CAPTURE_ENABLED==='true' ||
-      env.PRIVACY_APPROVED!=='true' || env.MAP_PRIVACY_VERSION!==notice.version ||
+  const gate = {CONTROLLED_TEST_ONLY:env[prefix+'CONTROLLED_TEST_ONLY'],
+    CONTROLLED_TEST_FROM:env[prefix+'TEST_FROM'], CONTROLLED_TEST_UNTIL:env[prefix+'TEST_UNTIL'],
+    CONTROLLED_TEST_EMAILS:env[prefix+'TEST_EMAILS']};
+  if (env[prefix+'PDF_ENABLED']!=='true' || env.CAPTURE_ENABLED==='true' ||
+      env.PRIVACY_APPROVED!=='true' || env[prefix+'PRIVACY_VERSION']!==notice.version ||
       env.LIVE_SENDS_ENABLED!=='true' || !releaseAvailable(gate) || !recipientAllowed(gate,owner))
     return reply(503,{error:'DISABLED'});
   if (!env.DB || !env.BREVO_API_KEY || !env.TURNSTILE_SECRET || !(env.HMAC_SECRET?.length>=32) ||
-      env.BREVO_LIST_ID!=='15' || !Number.isInteger(days) || days<1 || days>3650)
+      (book ? !env.RESOURCE_FILES?.[resource]?.startsWith('JVBERi0') : env.BREVO_LIST_ID!=='15') ||
+      !Number.isInteger(days) || days<1 || days>3650)
     return reply(503,{error:'NOT_CONFIGURED'});
   if (request.method==='GET' && gate.CONTROLLED_TEST_ONLY==='false')
-    return reply(200,{status:'READY',version:notice.version});
+    return reply(200,{status:'READY',version:notice.version,resource});
   if (request.method!=='POST') return reply(405,{error:'METHOD'});
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')) return reply(415,{error:'JSON_REQUIRED'});
   const length=Number(request.headers.get('Content-Length'));
   if (!(length>0 && length<=4096)) return reply(413,{error:'SIZE'});
   const data=await request.json().catch(()=>null);
-  if (!valid(data)) return reply(400,{error:'INVALID'});
+  if (!valid(data,notice,!!book)) return reply(400,{error:'INVALID'});
   const name=data.name.trim().normalize('NFC'), email=data.email.toLowerCase();
   if (!recipientAllowed(gate,email)) return reply(403,{error:'CONTROLLED_ONLY'});
   const now=Date.now(), db=env.DB, provider=new BrevoAdapter(env,fetcher);
-  const hash=value=>hmac('map:'+JSON.stringify(value),env.HMAC_SECRET);
-  const send=async (to,subject,{htmlContent,textContent},attachment)=>{
-    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],subject,htmlContent,textContent,attachment});
+  const namespace=book?'resource:'+resource+':':'map:';
+  const hash=value=>hmac(namespace+JSON.stringify(value),env.HMAC_SECRET);
+  const send=async (to,message,attachment)=>{
+    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],...message,attachment});
     if (!receipt?.messageId) throw Error('Unconfirmed');
   };
   async function limited(key,window,max) {
@@ -62,30 +70,35 @@ export async function mapRequest(request, env, fetcher, reply, hmac) {
     const verification=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
       method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:data.token}),signal:AbortSignal.timeout(5000)});
     const check=await verification.json();
-    if (!verification.ok || !check.success || check.action!=='map_pdf' ||
+    if (!verification.ok || !check.success || check.action!==(book?'resource_pdf':'map_pdf') ||
         check.hostname!==new URL(request.headers.get('Origin')).hostname) return reply(403,{error:'ANTISPAM'});
     // Also expire old receipts on normal traffic if the scheduled job is delayed.
-    await db.prepare("DELETE FROM requests WHERE ledger_expires<? AND id LIKE 'map:%'").bind(now).run();
-    const id='map:'+data.id;
+    await db.prepare("DELETE FROM requests WHERE ledger_expires<? AND id LIKE ?").bind(now,namespace+'%').run();
+    const id=namespace+data.id;
+    const firstStep=book?'reader':'lead';
     const fingerprint=await hash([id,name,email,data.totals,notice]);
     const existing=await db.prepare('SELECT fingerprint,state,created FROM requests WHERE id=?').bind(id).first();
     if (!existing) {
       if (await limited(['email',email],day,3)) return reply(429,{error:'RATE'});
       const inserted=await db.prepare('INSERT OR IGNORE INTO requests(id,fingerprint,email_hash,consent,payload,state,created,payload_expires,ledger_expires) VALUES(?,?,?,?,NULL,?,?,?,?)')
-        .bind(id,fingerprint,await hash(email),JSON.stringify({...notice,at:new Date(now).toISOString()}),'lead',now,now,now+days*day).run();
+        .bind(id,fingerprint,await hash(email),JSON.stringify({...notice,at:new Date(now).toISOString()}),firstStep,now,now,now+days*day).run();
       if (!inserted.meta.changes) return reply(409,{error:'PROCESSING'});
     } else {
       if (existing.fingerprint!==fingerprint || now-existing.created>10*minute) return reply(409,{error:'CONFLICT'});
       if (existing.state==='done') return reply(200,{status:'ACCEPTED'});
     }
     const since=existing?.created??now;
-    const pdf=[{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
-    const tasks=[
+    const pdf=book ? [{name:book.file,content:env.RESOURCE_FILES[resource]}] :
+      [{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
+    const tasks=book ? [
+      ['reader','owner',()=>send(email,libraryReader(name,book),pdf)],
+      ['owner','done',()=>send(owner,libraryOwner(name,email,book,id))]
+    ] : [
       ['lead','reader',()=>provider.post('contacts',{email,attributes:{POWER4_NAME:name},listIds:[15],updateEnabled:true,forceMerge:false})],
-      ['reader','owner',()=>send(email,'Tu Mapa POWER 4 en PDF',readerEmail(name),pdf)],
-      ['owner','done',()=>send(owner,'Copia privada · Mapa POWER 4',ownerEmail(name,email),pdf)]
+      ['reader','owner',()=>send(email,{subject:'Tu Mapa POWER 4 en PDF',...readerEmail(name)},pdf)],
+      ['owner','done',()=>send(owner,{subject:'Copia privada · Mapa POWER 4',...ownerEmail(name,email)},pdf)]
     ];
-    let state=existing?.state??'lead';
+    let state=existing?.state??firstStep;
     for (const [step,next,run] of tasks) {
       if (state!==step) continue;
       const lease=await db.prepare('UPDATE requests SET state=? WHERE id=? AND state=?').bind('sending_'+step,id,step).run();

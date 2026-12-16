@@ -1,0 +1,212 @@
+---
+import library from '../data/library.json';
+import {mapPreview} from '../data/capture';
+import {leanRelease, leanRehearsal} from '../data/release';
+import services from '../data/services.json';
+import {path} from '../data/site';
+import Arrow from './presence/Arrow.astro';
+
+const live = leanRelease && !leanRehearsal;
+---
+{Object.entries(library.items).map(([key, book]) => (
+  <dialog id={'pdf-'+key} aria-labelledby={'title-'+key} class="delivery"
+    data-mode={mapPreview ? 'preview' : live ? 'live' : 'disabled'}
+    data-endpoint={live ? new URL('/v1/resources/'+key,services.power4.api).href : '/v1/resources/'+key}
+    data-key={services.power4.sitekey} data-version={library.version}>
+    <div class="spread">
+      <button type="button" class="close" aria-label="Cerrar" autofocus>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+      <div class="art">
+        <span>Biblioteca Power</span>
+        <div class="cover" style={{backgroundImage:'url("'+path()+book.cover+'")',aspectRatio:key==='kit'?'2 / 3':'4 / 5'}}></div>
+        <div>
+          <strong>{book.title}</strong>
+          <p>{book.author} · {book.pages} páginas</p>
+        </div>
+      </div>
+      <div class="panel">
+        <span>PDF gratuito</span>
+        <h2 id={'title-'+key} tabindex="-1">¿Dónde te envío<br/> {key==='kit'?'el kit':'la guía'}?</h2>
+        <form method="dialog">
+          <label>Nombre<input name="name" required autocomplete="given-name" minlength="2" maxlength="70" placeholder="Tu nombre" /></label>
+          <label>Correo electrónico<input type="email" name="email" required autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder={mapPreview?'nombre@example.invalid':'tu@correo.com'} /></label>
+          <label class="permission">
+            <input type="checkbox" name="permission" required />
+            <span>{library.consent} <a href={path('privacidad')} target="_blank" rel="noopener">Privacidad ↗</a></span>
+          </label>
+          {mapPreview && <small>Simulación local. Usa un correo terminado en @example.invalid.</small>}
+          {!live && !mapPreview && <small>Envíos desactivados en esta vista previa.</small>}
+          <div class="verification"></div>
+          <button type="button" class="retry" hidden>Reintentar verificación</button>
+          <button type="submit" disabled>Enviarme el PDF <Arrow /></button>
+        </form>
+        <p role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+))}
+<noscript>Para solicitar el PDF, activa JavaScript o escribe a hola@juancapower.com.</noscript>
+
+<script>
+  let loading: Promise<void> | undefined;
+  function loadVerification() {
+    if (window.turnstile) return Promise.resolve();
+    return loading ??= new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = () => resolve();
+      script.onerror = () => { loading = undefined; script.remove(); reject(); };
+      document.head.append(script);
+    });
+  }
+
+  for (const modal of document.querySelectorAll<HTMLDialogElement>('dialog.delivery')) {
+    const open = document.querySelector<HTMLButtonElement>('button[aria-controls="'+modal.id+'"]')!;
+    const form = modal.querySelector('form')!;
+    const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+    const retry = form.querySelector<HTMLButtonElement>('.retry')!;
+    const verification = form.querySelector<HTMLElement>('.verification')!;
+    const status = modal.querySelector<HTMLElement>('[role=status]')!;
+    const title = modal.querySelector('h2')!;
+    const preview = modal.dataset.mode === 'preview';
+    let token = '', id = '', identity = '', busy = false, generation = 0;
+    let widget: string | undefined;
+
+    function clearVerification() {
+      generation++;
+      token = '';
+      submit.disabled = true;
+      if (widget !== undefined) window.turnstile?.remove(widget);
+      widget = undefined;
+    }
+    async function verify() {
+      clearVerification();
+      retry.hidden = true;
+      if (preview) { token = 'preview'; submit.disabled = false; return; }
+      if (modal.dataset.mode !== 'live') return;
+      const current = generation;
+      function failed() {
+        if (current !== generation) return;
+        token = '';
+        submit.disabled = true;
+        retry.hidden = false;
+        status.textContent = 'No pudimos verificar la conexión. Inténtalo de nuevo.';
+      }
+      try {
+        await loadVerification();
+        if (current !== generation) return;
+        widget = window.turnstile!.render(verification,{
+          sitekey: modal.dataset.key, action: 'resource_pdf', size: 'flexible',
+          callback: (value:string) => {
+            if (current !== generation) return;
+            token = value; submit.disabled = busy; retry.hidden = true;
+          },
+          'expired-callback':failed, 'error-callback':failed
+        });
+      } catch { failed(); }
+    }
+    open.addEventListener('click', () => {
+      modal.showModal();
+      if (!busy && !form.hidden) verify();
+    });
+    modal.querySelector('.close')!.addEventListener('click', () => modal.close());
+    modal.addEventListener('close', () => {
+      clearVerification();
+      form.reset();
+      if (!busy && !form.hidden) status.textContent = '';
+    });
+    retry.addEventListener('click', () => { status.textContent = ''; verify(); });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy || !token || !form.reportValidity()) return;
+      const data = new FormData(form);
+      const name = String(data.get('name')).trim(), email = String(data.get('email')).trim();
+      const next = JSON.stringify([name,email.toLowerCase()]);
+      if (identity !== next) { id = crypto.randomUUID(); identity = next; }
+      const body = JSON.stringify({name,email,id,permission:data.has('permission'),version:modal.dataset.version,token});
+      busy = true;
+      clearVerification();
+      form.querySelectorAll('input').forEach(input => input.disabled = true);
+      status.textContent = 'Preparando tu PDF…';
+      try {
+        const response = await fetch(modal.dataset.endpoint!,{
+          method:'POST',headers:{'Content-Type':'application/json'},body,
+          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(32000)
+        });
+        const result = await response.json();
+        if (response.ok && result.status === 'ACCEPTED') {
+          title.textContent = preview ? 'Simulación completada.' : 'Revisa tu correo.';
+          status.textContent = preview ? 'Probamos la solicitud sin enviar correos reales.' :
+            'Tu PDF está en camino. Si no aparece en unos minutos, revisa la carpeta de spam.';
+        } else if (result.error === 'REVIEW') {
+          title.textContent = 'Envío por confirmar';
+          status.textContent = 'Revisa tu bandeja antes de repetir la solicitud. Si necesitas ayuda, escribe a hola@juancapower.com.';
+        } else {
+          const errors:Record<string,string> = {
+            INVALID:'Revisa tu nombre y correo electrónico.',
+            RATE:'Alcanzaste el límite de solicitudes. Inténtalo más tarde.',
+            PROCESSING:'Ya estamos preparando tu envío. Espera un momento.'
+          };
+          status.textContent = errors[result.error] || 'No pudimos completar el envío. Inténtalo de nuevo.';
+          return;
+        }
+        form.hidden = true; form.reset(); identity = '';
+        if (modal.open) title.focus();
+      } catch {
+        status.textContent = 'No pudimos confirmar el envío. Revisa tu correo antes de reintentarlo.';
+      } finally {
+        busy = false;
+        form.querySelectorAll('input').forEach(input => input.disabled = false);
+        if (modal.open && !form.hidden) verify();
+      }
+    });
+  }
+</script>
+
+<style>
+  :global(html:has(dialog.delivery[open])) { overflow: hidden; }
+  .delivery { position: fixed; margin: auto; inset: 0; width: min(890px,96vw); max-width: 96vw; max-height: 94dvh; border: 0; padding: 0; border-radius: 20px; color: #0b0d17; background: #faf9f5; overscroll-behavior: contain; }
+  .delivery::backdrop { background: #070918ce; backdrop-filter: blur(6px); }
+  .spread { position: relative; display: grid; grid-template-columns: 42% minmax(0,1fr); }
+  .close { position: absolute; z-index:1; top: 12px; right: 12px; width: 44px; height: 44px; border: 1px solid #80869a66; display: grid; place-items: center; border-radius: 50%; background: transparent; color: inherit; }
+  .close:hover { background: #80869a25; }
+  .art { padding: 44px 36px; display: grid; align-content: space-between; gap: 36px; background: radial-gradient(ellipse at 30% 40%,#314590,transparent 67%),#0b0d17; color: white; }
+  .art>span, .panel>span { font-size: .7rem; font-weight: 800; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: #f1e5ac; }
+  .cover { width: 73%; justify-self: center; background-size: cover; border-radius: 2px 6px 6px 2px; box-shadow: 2px 1px #aaa,4px 2px #fff,6px 3px #aaa,8px 4px #eee,12px 18px 36px #0009; transform: perspective(850px) rotateY(-13deg) rotate(-6deg); }
+  .art strong { display: block; font-size: 1.55rem; line-height: 1.15; letter-spacing: -.04em; }
+  .art p { color: #c2cae3; margin: 9px 0 0; font-size: .85rem; }
+  .panel { padding: clamp(32px,4vw,56px); align-self: center; }
+  .panel>span { color: #314ac4; }
+  .panel h2 { color: inherit; font-size: clamp(2rem,4vw,2.9rem); line-height: 1.03; letter-spacing: -.055em; margin: 12px 0 26px; }
+  form:not([hidden]) { display: grid; gap: 16px; }
+  label { display: grid; gap: 7px; font-size: .9rem; line-height: 1.5; font-weight: 700; }
+  input { min-width: 0; width: 100%; padding: 13px; border: 1px solid #81879a; border-radius: 9px; font: inherit; font-weight: 500; font-size: 1rem; background: white; color: #0b0d17; }
+  .permission { grid-template-columns: 20px 1fr; gap: 10px; font-size: .83rem; color: #3c455e; font-weight: 500; }
+  .permission input { color-scheme: light; appearance: auto; margin: 0; padding: 0; height: 20px; accent-color: #314ac4; cursor: pointer; }
+  .permission a, .retry { color: #243cbb; text-decoration: underline; }
+  button { cursor: pointer; font: inherit; }
+  .verification:empty { display: none; }
+  button[type=submit] { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 16px; background: #4361ee; font-weight: 800; color: white; border-radius: 9px; border: 0; min-height: 56px; }
+  button[type=submit]:enabled:hover { background: #304bd4; }
+  button:disabled { opacity: .68; cursor: default; }
+  [role=status]:not(:empty) { margin-top: 14px; color: #293454; line-height: 1.55; }
+  :focus-visible { outline: 3px solid #4361ee; outline-offset: 3px; }
+  @media (max-width: 780px) {
+    .delivery { width: min(96vw,480px); border-radius: 15px; }
+    .spread { grid-template-columns: minmax(0,1fr); }
+    .art { grid-template-columns: 56px 1fr; padding: 18px 54px 18px 22px; align-items: center; gap: 18px; overflow: hidden; }
+    .art>span { display: none; }
+    .cover { width: 92%; }
+    .art strong { font-size: 1.12rem; }
+    .art p { font-size: .75rem; margin-top: 6px; }
+    .close { color: white; top: 8px; right: 6px; }
+    .panel { padding: 22px clamp(12px,5vw,26px); }
+    .panel h2 { margin: 8px 0 18px; }
+    form:not([hidden]) { gap: 12px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    dialog[open] .spread { animation: arrive .24s ease-out; }
+    @keyframes arrive { from { opacity: .5; transform: translateY(6px); } }
+  }
+</style>

@@ -1,0 +1,22 @@
+{
+  "version": "biblioteca-v1",
+  "consent": "Autorizo a JuanCa Power a usar mi nombre y correo para enviarme este PDF mediante Brevo y avisar de mi solicitud a hola@juancapower.com. No me suscribe a publicidad.",
+  "items": {
+    "kit": {
+      "title": "Kit de Marca Personal",
+      "author": "JuanCa Power",
+      "file": "Kit-de-Marca-Personal.pdf",
+      "pages": 4,
+      "cover": "images/kit-marca-cover.webp",
+      "exercise": "Abre la segunda página y completa la frase «Ayudo a…». Léela en voz alta. Si alguien te pregunta a qué te dedicas, ¿usarías esas mismas palabras?"
+    },
+    "guia": {
+      "title": "Crea contenido con propósito",
+      "author": "Power Digital",
+      "file": "Crea-contenido-con-proposito.pdf",
+      "pages": 12,
+      "cover": "images/guia-contenido-power-digital.webp",
+      "exercise": "Piensa en una pregunta que te hicieron esta semana. Sigue el ejemplo de la guía para convertir tu respuesta en un carrusel o un reel."
+    }
+  }
+}

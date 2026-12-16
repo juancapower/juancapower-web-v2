@@ -8,6 +8,7 @@ const pages = ['index.html','404.html', ...['agenda','coaching','speaker','conta
 assert(!existsSync('dist/CNAME'), 'Production CNAME is forbidden');
 assert(!existsSync('.env'), 'No .env in staging project');
 const walk = dir => readdirSync(dir).flatMap(x => statSync(join(dir,x)).isDirectory() ? walk(join(dir,x)) : [join(dir,x)]);
+assert(!walk('dist/recursos').some(file => /\.pdf$/i.test(file)), 'Los adjuntos no deben publicarse en Recursos');
 const inlineScripts = new Set();
 const indexedUrls = [];
 const titles = new Set();

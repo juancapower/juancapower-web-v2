@@ -1,12 +1,15 @@
 {
   "name": "power4-capture",
-  "main": "worker.mjs",
+  "main": "worker-resources.mjs",
+  "rules": [{"type":"Data","globs":["**/*.pdf"],"fallthrough":true}],
   "compatibility_date": "2026-11-05",
   "workers_dev": true,
   "vars": {
     "CAPTURE_ENABLED": "false",
     "MAP_PDF_ENABLED": "false",
     "MAP_CONTROLLED_TEST_ONLY": "true",
+    "RESOURCES_PDF_ENABLED": "false",
+    "RESOURCES_CONTROLLED_TEST_ONLY": "true",
     "SPEAKER_ENABLED": "false",
     "ORIENTATION_ENABLED": "false",
     "PRIVACY_APPROVED": "false",
