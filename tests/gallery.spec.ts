@@ -21,21 +21,41 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
  await expect(stage).toContainText('no implica aval');
  await expect(stage.locator('figcaption')).toHaveText(['Orlando Denegri','Stefanny Berdejo','Wilfredo Guevara (WIGO Éxito)','Daniela Sarfati','Dr. Bayter','Héctor Raúl González','Jorge Loza']);
  const authority=stage.getByRole('region',{name:'Galería de encuentros'});
+ const clip=authority.getByRole('link',{name:/Ver video de Libera tu Propósito/});
+ await expect(clip).toHaveAttribute('href',/speakersLTP2026_raszyb\.mp4$/);
+ await expect(clip).toHaveAttribute('aria-haspopup','dialog');
  let authorityBytes=0;
  for(const image of await authority.locator('img').all()){
   await image.scrollIntoViewIfNeeded();
   await image.evaluate((photo:HTMLImageElement)=>photo.decode());
   const src=await image.evaluate((photo:HTMLImageElement)=>photo.currentSrc);
   authorityBytes+=(await(await request.get(src)).body()).byteLength;
-  expect(await image.getAttribute('alt')).toContain('JuanCa Power');
+  if (await image.evaluate(el => el.closest('.stage-clip') !== null)) expect(await image.getAttribute('alt')).toBe('');
+  else expect(await image.getAttribute('alt')).toContain('JuanCa Power');
   expect(await image.getAttribute('loading')).toBe('lazy');
  }
  expect(authorityBytes).toBeLessThan(width<500?240000:690000);
- await info.attach('authority-image-budget',{body:JSON.stringify({width,authorityBytes,photoCount:7}),contentType:'application/json'});
+ await info.attach('authority-image-budget',{body:JSON.stringify({width,authorityBytes,photoCount:7,videoPosters:1}),contentType:'application/json'});
  await authority.evaluate(el=>{el.scrollLeft=0});
 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);await expect(page.locator('.home-stories video')).toHaveCount(5);await expect(page.locator('.home-stories video:visible')).toHaveCount(1);await expect(page.locator('video')).toHaveCount(5);await expect(page.locator('iframe')).toHaveCount(0);expect(failures).toEqual([]);expect(external).toEqual([]);
  await page.locator('#experience-title').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:info.outputPath(`home-full-${width}.png`),fullPage:true});await page.locator('#experiencia').screenshot({path:info.outputPath(`experience-${width}.png`)});await page.locator('.shared-stage').screenshot({path:info.outputPath(`authority-${width}.png`)});
+});
+
+test('LTP video loads on demand and preserves access to the original on network failure',async({page})=>{
+ let loads=0;
+ await page.route('**/speakersLTP2026_raszyb.mp4', route=>{ loads++;return route.abort(); });
+ await page.goto(root+'#escenarios-compartidos');
+ const link=page.locator('.stage-clip');
+ await expect(link).toBeVisible();
+ expect(loads).toBe(0);
+ await link.press('Enter');
+ const dialog=page.getByRole('dialog',{name:'Libera tu Propósito 2026'});
+ await expect(dialog.getByRole('link')).toHaveAttribute('href',(await link.getAttribute('href'))!);
+ expect(loads).toBeGreaterThan(0);
+ await page.keyboard.press('Escape');
+ await expect(dialog).toBeHidden();
+ await expect(link).toBeFocused();
 });
 
 test('Photo controls, keyboard, thumbnails, reduced motion and commercial destinations',async({page})=>{
@@ -115,7 +135,8 @@ test('Swipe between portraits and access all names without scripts',async ({page
   const grid=staticPage.getByRole('region',{name:'Galería de encuentros'});
   await expect(grid.locator('figcaption:visible')).toHaveCount(7);
   await expect(grid.getByRole('button')).toHaveCount(0);
-  await expect(grid.getByRole('link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);
+  await expect(grid.getByRole('link',{name:/Ver video de Libera tu Propósito/})).toHaveAttribute('href',/speakersLTP2026_raszyb\.mp4$/);
+  await expect(staticPage.locator('.shared-stage .presence-link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);
  } finally { await fallback.close(); }
 });
 

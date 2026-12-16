@@ -35,6 +35,11 @@ const links = [{name:'Coaching POWER 4',url:live ? path('coaching') : path('conc
     .menu-directory a { display:flex; align-items:center; min-height:44px; padding:4px 0; text-decoration:none; }
     .presence-menu nav a:focus-visible, summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   }
+  @media (max-width: 359px) {
+    .presence-header { width: calc(100% - 24px); gap: 6px; }
+    .presence-header-cta { padding-left: 0; }
+    .presence-menu summary { padding-inline: 8px; gap: 5px; }
+  }
 </style>
 <script>
   const menu = document.querySelector<HTMLDetailsElement>('.presence-menu');

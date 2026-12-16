@@ -1,5 +1,6 @@
 ---
 import Architecture from '../components/presence/Architecture.astro';
+import MapMotif from '../components/presence/MapMotif.astro';
 import MapDelivery from '../components/MapDelivery.astro';
 import { mapDelivery } from '../data/capture';
 import { leanRelease, orientationLive } from '../data/release';
@@ -29,16 +30,37 @@ const examples: Record<number, string> = {
     <div class="presence-wrap secondary-stage-copy">
       <p class="presence-kicker">{mapDelivery?'AUTOPERCEPCIÓN · PDF POR CORREO':'AUTOPERCEPCIÓN · SIN REGISTRO'}</p>
       <h1>Tu momento.<br /><span>Tu mapa POWER&nbsp;4.</span></h1>
-      <p>{mapDelivery?'Piensa en las últimas dos semanas y responde 12 afirmaciones. Al final, escribe tu nombre y correo para recibir tu PDF. JuanCa Power recibirá una copia con tu autorización.':'Piensa en las últimas dos semanas. Elige cuánto te identifica cada afirmación y descubre tu mapa en 12 respuestas.'}</p>
-      {!captureConfig.preview && <button id="start-map" type="button" class="presence-button" disabled>Iniciar test <span aria-hidden="true">→</span></button>}
-      <a class:list={[captureConfig.preview ? 'presence-button' : 'skip-map']} href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
+      <p>Identifica qué te sostiene y qué parte de tu vida quieres cuidar más.</p>
+      {captureConfig.preview && <a class="presence-button" href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>}
     </div>
     <figure class="secondary-stage-photo">
       <img src={path() + 'images/presence/power4-1440.webp'}
         srcset={path() + 'images/presence/power4-640.webp 640w, ' + path() + 'images/presence/power4-1440.webp 1440w'}
         sizes="100vw" width="1440" height="960" alt="JuanCa Power de pie ante un auditorio, con asistentes frente a él." fetchpriority="high" />
     </figure>
-  </section><section class="platform-section platform-light map-stage"><div class="presence-wrap test-questions"><Power4Capture/><noscript><p>El cálculo necesita JavaScript local. No se envían respuestas; puedes reservar orientación directamente desde el enlace de arriba.</p></noscript>
+  </section>
+  <section class="platform-section platform-light map-stage">
+    {!captureConfig.preview && <div id="map-intro" class="presence-wrap">
+      <div class="map-invitation">
+        <div>
+          <p class="presence-kicker">12 PREGUNTAS · 4 ÁREAS</p>
+          <h2>¿Cómo estás hoy?</h2>
+          <p>Piensa en las últimas dos semanas. Elige del 1 al 5 cuánto te identifica cada afirmación.</p>
+        </div>
+        <div class="map-actions">
+          <button id="start-map" type="button" class="presence-button" aria-controls="power-form" disabled>Iniciar test <span aria-hidden="true">⟶</span></button>
+          <a class="skip-map" href={booking}>Reservar orientación sin hacer el test <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <ul class="map-pillars">
+        {chapters.map(([name, caption], index) => <li>
+          <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><MapMotif index={index} /></svg>
+          <div><strong>{name}</strong><span>{caption}</span></div>
+        </li>)}
+      </ul>
+      {mapDelivery && <p class="delivery-info">Al finalizar, escribe tu nombre y correo para recibir tu mapa en PDF. JuanCa Power recibirá una copia con tu autorización.</p>}
+    </div>}
+    <div class="presence-wrap test-questions"><Power4Capture/><noscript><p>Activa JavaScript para iniciar el test o reserva orientación directamente desde el enlace de arriba.</p></noscript>
       <form id="power-form" class:list={[{ 'power-editorial': !captureConfig.preview }]} data-synthetic={String(captureConfig.preview)} hidden={!captureConfig.preview || captureConfig.enabled} method="dialog" autocomplete="off" novalidate>
         {!captureConfig.preview && <div class="chapter">
           <div class="chapter-copy">
@@ -47,18 +69,7 @@ const examples: Record<number, string> = {
             <p id="chapter-caption"></p>
           </div>
           <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
-            <g class="symbol">
-              {Array.from({length:12}, (_, i) => <ellipse cx="100" cy="65" rx="21" ry="48" transform={`rotate(${30*i} 100 100)`} />)}
-            </g>
-            <g class="symbol">
-              {Array.from({length:10}, (_, i) => <rect x="42" y="42" width="116" height="116" rx="8" transform={`rotate(${9*i} 100 100)`} />)}
-            </g>
-            <g class="symbol">
-              {Array.from({length:9}, (_, i) => <circle cx={66+i*8.5} cy="100" r={50+14*Math.sin(i*Math.PI/8)} />)}
-            </g>
-            <g class="symbol">
-              {Array.from({length:11}, (_, i) => <path transform={`translate(0 ${i*7})`} d="M12 65 Q56 -12 100 65 T188 65" />)}
-            </g>
+            {chapters.map((_, index) => <g class="symbol"><MapMotif index={index} /></g>)}
           </svg>
         </div>}
         <div id="step-progress">
@@ -194,6 +205,7 @@ if (start) {
   start.disabled = false;
   start.addEventListener('click', () => {
     document.querySelector('.power-hero')!.classList.add('started');
+    document.getElementById('map-intro')!.hidden = true;
     form.hidden = false;
     showStep(true, true);
   });
@@ -328,19 +340,41 @@ result?.querySelector('#repeat')!.addEventListener('click', () => {
     padding: 0;
   }
   .started .secondary-stage-copy > :not(h1), .started figure { display: none; }
-  .power-hero #start-map {
-    margin-top: 24px;
-    padding: 14px 26px;
-    min-width: 190px;
-    font-size: 1.05rem;
-    font-weight: 750;
-    border-radius: 6px;
-  }
+  .platform-hero.power-hero:not(.started) { min-height: clamp(340px, 46svh, 550px); padding-block: clamp(40px, 5vw, 80px); }
+  .power-hero .secondary-stage-copy > p { margin: 18px 0 0; max-width: min(39ch, 54%); }
+  .power-hero .secondary-stage-copy .presence-kicker { margin: 0 0 22px; max-width: 100%; }
+  .map-invitation { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .map-invitation .presence-kicker { margin: 0 0 12px; color: #314bc6; font-size: .74rem; }
+  .map-invitation h2 { font-size: clamp(2rem, 4vw, 3.8rem); letter-spacing: -.055em; }
+  .map-invitation h2 + p { max-width: 50ch; font-size: 1.04rem; line-height: 1.55; margin: 14px 0 0; color: #373f55; }
+  .map-actions { display: grid; gap: 5px; align-self: center; }
+  #start-map { width: 100%; min-height: 62px; padding: 14px 24px; font-size: 1.12rem; font-weight: 750; border-radius: 8px; box-shadow: 0 9px 24px #233fbc24; }
+  #start-map:focus-visible { outline: 3px solid #0b0d17; outline-offset: 4px; }
   #start-map span { font-size: 1.4rem; }
-  .skip-map { display: flex; align-items: center; gap: 6px; font-size: .9rem; margin-top: 10px; min-height: 44px; width: fit-content; }
+  .skip-map { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: .875rem; min-height: 44px; text-underline-offset: 4px; }
+  .map-pillars { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 22px; padding: 30px 0; list-style: none; border-block: 1px solid #0b0d172b; margin: clamp(26px, 3vw, 48px) 0 24px; }
+  .map-pillars li { display: flex; align-items: center; gap: 12px; }
+  .map-pillars svg { flex: none; width: clamp(56px, 5vw, 78px); color: #314cca; }
+  .map-pillars strong { display: block; font-size: clamp(1.05rem, 1.5vw, 1.3rem); letter-spacing: -.035em; }
+  .map-pillars span { display: block; font-size: .9rem; line-height: 1.45; margin-top: 4px; color: #454c60; }
+  .map-stage:has(#map-intro:not([hidden])) .test-questions { max-width: 1320px; }
+  .map-stage .delivery-info, .map-stage:has(#map-intro:not([hidden])) .test-questions > p { font-size: .9rem; color: #454c60; margin: 6px 0; }
+  @media (max-width: 1060px) {
+    .map-pillars { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width: 767px) {
+    .map-invitation { grid-template-columns: minmax(0,1fr); gap: 18px; }
+    .map-actions { width: min(100%, 380px); }
+    .map-invitation h2 + p { font-size: .97rem; margin-top: 10px; }
+    .map-pillars { margin: 18px 0; padding-block: 22px; gap: 24px 16px; }
+    .map-pillars li { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .map-pillars span { font-size: .85rem; }
+    .map-pillars strong { font-size: 1rem; }
+    .map-stage:has(#map-intro:not([hidden])) { padding-block: 32px 52px; }
+    .map-stage .delivery-info, .map-stage:has(#map-intro:not([hidden])) .test-questions > p { padding-right: 32px; }
+  }
   .map-stage { padding-block: clamp(24px, 5vw, 64px); }
   .map-stage:has(.power-editorial:not([hidden])) { min-height: 100svh; }
-  .map-stage:has(.power-editorial[hidden]):has(#power-result[hidden]) { padding-block: 18px; }
   .test-questions > p { color: #454c60; font-size: .875rem; }
   .power-hero .secondary-stage-photo img { transform: scale(1.38); transform-origin: left center; }
   .power-hero h1 { max-width: 13ch; text-wrap: balance; }
@@ -422,7 +456,9 @@ result?.querySelector('#repeat')!.addEventListener('click', () => {
   .power-editorial #previous-step { color: #243679 !important; background: none; padding: 8px 0; min-height: 44px; gap: 6px; font-size: .9rem; font-weight: 700; }
   .choice-hint { font-size: .8125rem; color: #535b6c; }
   @media (prefers-reduced-motion: no-preference) {
-    .power-hero:has(#start-map) .secondary-stage-copy { animation: rise .55s ease-out; }
+    .power-hero .secondary-stage-copy { animation: rise .55s ease-out; }
+    #start-map span { transition: transform .22s ease; }
+    #start-map:hover span { transform: translateX(4px); }
     .introducing .chapter-copy { animation: rise .55s ease-out; }
     .introducing .symbol.active { animation: draw 1s ease-out; }
     .power-editorial.introducing .power-step:not([hidden]),
@@ -501,7 +537,6 @@ result?.querySelector('#repeat')!.addEventListener('click', () => {
     .power-hero .secondary-stage-copy { padding-right: 36px; }
     .power-hero .secondary-stage-copy h1 { font-size: clamp(1.9rem, 8.75vw, 2.7rem); }
     .power-hero .secondary-stage-copy p { margin-block: 16px; }
-    .power-hero #start-map { margin-top: 8px; }
     .chapter #chapter-title { font-size: clamp(1.35rem, 6.5vw, 2.4rem); }
     .power-editorial-result .step-actions > * { flex: 1 1 auto; }
   }
@@ -513,7 +548,9 @@ result?.querySelector('#repeat')!.addEventListener('click', () => {
   }
   @media (max-width: 767px) {
     .power-hero::after { background: linear-gradient(0deg,#0b0d17 7%,rgba(11,13,23,.97) 30%,rgba(11,13,23,.38) 61%,transparent 78%); }
-    .platform-hero.power-hero { min-height: 580px; padding-bottom: 36px; }
+    .platform-hero.power-hero:not(.started) { min-height: clamp(345px, 46svh, 465px); padding-block: 120px 28px; }
+    .power-hero .secondary-stage-copy > p { max-width: 100%; margin: 12px 0 0; line-height: 1.5; font-size: .94rem; }
+    .power-hero .secondary-stage-copy .presence-kicker { font-size: .66rem; margin-bottom: 14px; }
     .power-hero .secondary-stage-photo img { transform: scale(1.18); transform-origin: center bottom; }
     .power-hero h1 { max-width: none; }
     .power-editorial .power-step fieldset { grid-template-columns: 1fr; }

@@ -132,9 +132,9 @@
 .stage-heading { margin-bottom: 36px; }
 .stage-heading h2 span { display: block; }
 .stage-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
-.stage-frame, .stage-invite { position: relative; border-radius: 15px; overflow: hidden; }
+.stage-frame, .stage-clip { position: relative; border-radius: 15px; overflow: hidden; }
 .stage-frame { aspect-ratio: 4 / 4.6; background: #181f33; }
-.stage-frame figcaption {
+.stage-frame figcaption, .stage-clip .clip-caption {
   padding: 64px 18px 18px;
   font-weight: 650;
   line-height: 1.25;
@@ -153,27 +153,23 @@
   padding: 0;
 }
 .stage-select svg { position: absolute; top: 12px; right: 12px; padding: 7px; width: 32px; height: 32px; background: #0b0d179e; border-radius: 50%; }
-.stage-invite { background: #304fd8; }
-.stage-invite .presence-link {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: clamp(22px, 2.2vw, 36px);
-  font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -.045em;
-  text-decoration: none;
-  padding: clamp(16px, 2vw, 32px);
-  border: 0;
-}
-.stage-invite .presence-link span { align-self: end; font-size: 1.35em; }
-.stage-invite .presence-link:hover { background: #253fc0; color: var(--presence-gold); }
-.shared-stage :is(.stage-select,.presence-link):focus-visible { outline: 3px solid var(--presence-gold); outline-offset: -5px; border-radius: 15px; }
-.shared-stage .stage-note { font-size: 14px; color: var(--presence-muted); margin-top: 26px; line-height: 1.65; }
+.stage-clip { display: block; color: white; background: #181f33; }
+.clip-action { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stage-clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.stage-clip .clip-caption { position: absolute; inset: auto 0 0; background: linear-gradient(transparent, #080a14 74%); }
+.clip-play { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: #0b0d17ed; color: var(--presence-gold); font-size: .8rem; font-weight: 700; border-radius: 24px; }
+.stage-clip:is(:hover,:focus-visible) .clip-play { background: var(--presence-gold); color: #0b0d17; }
+.stage-invite { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap-reverse; gap: 12px 36px; margin-top: 26px; }
+.stage-invite .presence-link { color: var(--presence-gold); min-height: 44px; }
+.shared-stage :is(.stage-select,.stage-clip):focus-visible { outline: 3px solid var(--presence-gold); outline-offset: -5px; border-radius: 15px; }
+.shared-stage .stage-note { font-size: 14px; color: var(--presence-muted); margin: 0; line-height: 1.65; }
+html:has(.clip-viewer[open]) { overflow: hidden; }
+.clip-viewer { margin: auto; padding: 0; background: transparent; color: white; border: 0; max-height: 100dvh; }
+.clip-viewer::backdrop { background: #060813f5; }
+.clip-viewer button { display: flex; gap: 12px; align-items: center; margin-left: auto; min-height: 48px; border: 0; background: none; color: white; font: inherit; cursor: pointer; }
+.clip-viewer button:focus-visible { outline: 2px solid var(--presence-gold); outline-offset: -3px; }
+.clip-viewer button span { font-size: 1.5rem; }
+.clip-viewer video { display: block; width: min(92vw, (100dvh - 80px) * .5625, 540px); height: auto; border-radius: 14px; background: black; }
 html:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer {
   position: fixed;
@@ -227,12 +223,12 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .stage-gallery { gap: 10px; }
   .stage-frame { aspect-ratio: 3 / 4; }
   .stage-select svg { right: 6px; top: 6px; width: 25px; height: 25px; padding: 5px; }
-  .stage-frame figcaption { font-size: 14px; padding: 50px 11px 12px; }
-  .stage-invite .presence-link { font-size: clamp(18px, 5.3vw, 27px); padding: 14px; }
+  .stage-frame figcaption, .stage-clip .clip-caption { font-size: 14px; padding: 50px 11px 12px; }
+  .clip-play { top: 7px; right: 7px; padding: 6px 10px; }
   .shared-stage .stage-note { padding-right: 36px; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover:hover) {
-  .stage-frame img, .reel-related img { transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
-  .stage-frame:hover img, .reel-related button:hover img { transform: scale(1.035); }
+  .stage-frame img, .stage-clip img, .reel-related img { transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
+  .stage-frame:hover img, .stage-clip:hover img, .reel-related button:hover img { transform: scale(1.035); }
   .reel-navigation button, .stage-invite .presence-link { transition: background-color .2s ease, color .2s ease; }
 }

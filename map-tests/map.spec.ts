@@ -8,7 +8,13 @@ for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',
   page.on('request',r=>{if(r.method()==='POST')calls.push(r.postDataJSON())});
   await page.setViewportSize({width,height:width===390?844:1024});
   await page.goto('/test-power4/');
-  await page.locator('#start-map').click();
+  const start=page.locator('.platform-light #start-map');
+  await expect(start).toBeInViewport({ratio:1});
+  await expect(page.locator('#map-intro li')).toHaveCount(4);
+  await expect(page.locator('#map-intro .skip-map')).toHaveAttribute('href','/agenda/');
+  await page.screenshot({path:info.outputPath('inicio-mapa-'+width+'.png')});
+  await start.click();
+  await expect(page.locator('#map-intro')).toBeHidden();
   for(let i=0;i<12;i++){
     const step=page.locator('.power-step:visible');
     await expect(step).toHaveCount(1);

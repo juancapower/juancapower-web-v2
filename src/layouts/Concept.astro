@@ -41,6 +41,11 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style is:inline>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
   {(!leanRelease || !indexable) && <meta name="robots" content="noindex,nofollow" />}
   <meta name="description" content={pageDescription} />
   <title>{pageTitle}</title>
@@ -70,6 +75,7 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
 </head>
 <body class:list={['presence-canvas', theme]}>
   <a class="presence-skip" href="#contenido">Saltar al contenido</a>
+  {product && <div aria-hidden="true" class="route-wait" style={{'--route-logo': `url("${path()}images/isotipo.png")`}}></div>}
   {showReview && <div class="review-strip"><span>A APROBADA · GALERÍA EN REVISIÓN</span><a href={path('conceptos')}>Revisión y archivo <span aria-hidden="true">↗</span></a></div>}
   <slot />
   {product && welcomeOnly && <Presentacion welcomeOnly />}
@@ -78,6 +84,23 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
 </html>
 <script>
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const indicator = document.querySelector<HTMLElement>('.route-wait');
+  if (indicator) {
+    // Leave navigation, history and form submissions to the browser.
+    const clearIndicator = () => indicator.classList.remove('waiting');
+    window.addEventListener('click', event => {
+      if (motion.matches || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+          link.origin !== location.origin || link.pathname === location.pathname || !link.pathname.endsWith('/')) return;
+      indicator.classList.add('waiting');
+    });
+    window.addEventListener('pageswap', clearIndicator);
+    window.addEventListener('pagehide', clearIndicator);
+    window.addEventListener('pageshow', clearIndicator);
+    indicator.addEventListener('animationend', clearIndicator);
+  }
   if ('IntersectionObserver' in window && !motion.matches) {
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -95,3 +118,30 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
     }
   }
 </script>
+<style is:global>
+  .route-wait { display: none; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(root) { animation-duration: .24s; }
+    ::view-transition-old(root) { animation: route-out .22s ease-in both; }
+    ::view-transition-new(root) { animation: route-in .26s ease-out both; }
+    @keyframes route-out { to { opacity: 0; } }
+    @keyframes route-in { from { opacity: 0; transform: translateY(5px); } }
+    .route-wait.waiting {
+      display: block; position: fixed; top: max(20px, env(safe-area-inset-top)); left: 50%;
+      width: 60px; height: 60px; margin-left: -30px; z-index: 10000;
+      border-radius: 50%; background: #0b0d17 var(--route-logo) center / 68% no-repeat;
+      box-shadow: 0 5px 22px #0b0d1733;
+      animation: route-wait 8s .28s both;
+    }
+    .route-wait.waiting::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      border: 2px solid #f1e5ac30; border-block-start-color: #f1e5ac;
+      animation: route-ring .9s infinite linear;
+    }
+    @keyframes route-ring { to { transform: rotate(1turn); } }
+    @keyframes route-wait {
+      0%, 100% { opacity: 0; transform: scale(.9); }
+      2%, 98% { opacity: 1; transform: scale(1); }
+    }
+  }
+</style>

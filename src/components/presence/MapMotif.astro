@@ -1,0 +1,8 @@
+---
+interface Props { index: number }
+const { index } = Astro.props;
+---
+{index === 0 && Array.from({length:12}, (_, i) => <ellipse cx="100" cy="65" rx="21" ry="48" transform={`rotate(${30*i} 100 100)`} />)}
+{index === 1 && Array.from({length:10}, (_, i) => <rect x="42" y="42" width="116" height="116" rx="8" transform={`rotate(${9*i} 100 100)`} />)}
+{index === 2 && Array.from({length:9}, (_, i) => <circle cx={66+i*8.5} cy="100" r={50+14*Math.sin(i*Math.PI/8)} />)}
+{index === 3 && Array.from({length:11}, (_, i) => <path transform={`translate(0 ${i*7})`} d="M12 65 Q56 -12 100 65 T188 65" />)}

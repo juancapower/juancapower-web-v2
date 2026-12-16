@@ -33,10 +33,63 @@ const imageDirectory = path('images/shared-stage/');
           </button>
         </figure>
       ))}
-      <div class="stage-invite">
-        <a class="presence-link" href={speakerContact}>Hablemos de tu próximo evento <span aria-hidden="true">↗</span></a>
-      </div>
+      <a class="stage-clip" href="https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797439451/speakersLTP2026_raszyb.mp4">
+        <img src={imageDirectory + 'ltp-2026.webp'} width="432" height="768" alt="" loading="lazy" decoding="async" />
+        <span class="clip-play" aria-hidden="true">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path d="M1 1v14l12-7z"/></svg>
+          0:03
+        </span>
+        <span class="clip-caption"><span class="clip-action">Ver video de </span>Libera tu Propósito · 2026</span>
+      </a>
     </div>
-    <p class="stage-note">Compartir escenario no implica aval de mis servicios ni una alianza comercial.</p>
+    <div class="stage-invite">
+      <p class="stage-note">Compartir escenario no implica aval de mis servicios ni una alianza comercial.</p>
+      <a class="presence-link" href={speakerContact}>Hablemos de tu próximo evento <span aria-hidden="true">↗</span></a>
+    </div>
+    <dialog class="clip-viewer" aria-label="Libera tu Propósito 2026">
+      <form method="dialog"><button autofocus>Cerrar <span aria-hidden="true">×</span></button></form>
+      <div class="clip-media"></div>
+      <template>
+        <video controls playsinline preload="none" width="720" height="1280" aria-label="Los speakers de Libera tu Propósito saludan a la cámara con música instrumental de fondo.">
+          <track kind="captions" label="Español" srclang="es" src={imageDirectory + 'ltp-2026.vtt'} />
+        </video>
+      </template>
+    </dialog>
   </div>
 </section>
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('.stage-clip');
+  const viewer = document.querySelector<HTMLDialogElement>('.clip-viewer');
+  if (link && viewer?.showModal) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      document.querySelectorAll('video').forEach(video => video.pause());
+      const video = viewer.querySelector('template')!.content.querySelector('video')!.cloneNode(true) as HTMLVideoElement;
+      const media = viewer.querySelector('.clip-media')!;
+      media.replaceChildren(video);
+      viewer.showModal();
+      video.onerror = () => {
+        const fallback = document.createElement('a');
+        fallback.href = link.href;
+        fallback.textContent = 'Abrir video en Cloudinary';
+        media.replaceChildren(fallback);
+      };
+      video.src = link.href;
+      video.play().catch(() => {});
+    };
+    viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+    viewer.onclose = () => {
+      const video = viewer.querySelector('video');
+      if (video) {
+        video.onerror = null;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+      viewer.querySelector('.clip-media')!.replaceChildren();
+    };
+    window.addEventListener('pagehide', () => viewer.close());
+  }
+</script>
