@@ -4,7 +4,7 @@ import Arrow from '../components/presence/Arrow.astro';
 import Header from '../components/presence/Header.astro';
 import Architecture from '../components/presence/Architecture.astro';
 import { booking, path } from '../data/site';
-import { programs, pricesApproved } from '../data/coaching';
+import { programs, pricesApproved, installmentTerms, rescheduling, refundPolicy } from '../data/coaching';
 import '../styles/coaching.css';
 
 // Cloudinary · juanca-power-conferencista-retrato-perfil-microfono_bh8yxd
@@ -22,10 +22,11 @@ const steps = [
 const questions = [
   ['¿Necesito hacer el Mapa POWER 4?', 'Es opcional. Puedes reservar directamente o usar tus resultados como punto de partida para la conversación.'],
   ['¿Qué pasa después de la orientación?', 'Tú decides si quieres continuar. Si te interesa un programa, revisamos juntos el objetivo, las sesiones y el seguimiento antes de que aceptes una propuesta. Reservar la orientación no te compromete a contratar.'],
-  ['¿Cómo se organizan las sesiones?', 'Acordamos la frecuencia y la distribución de las horas según tu objetivo. La atención puede ser virtual o presencial en Trujillo, previa coordinación.'],
-  ['¿Qué incluye cada programa?', 'Ambos incluyen sesiones personalizadas para definir un objetivo y revisar acciones. Los materiales y el seguimiento entre sesiones se acuerdan expresamente antes de contratar.'],
-  ['¿Puedo pagar en cuotas?', 'Sí, por acuerdo previo. La propuesta detalla el precio total, el importe de cada cuota y las fechas de pago. La agenda solo sirve para reservar tu cita.'],
-  ['¿Y si necesito cambiar o cancelar una sesión?', 'Para la orientación, revisa las opciones de tu invitación de Google. Para las sesiones de un programa, consulta las condiciones de reprogramación, cancelación y devolución de tu propuesta antes de aceptarla.'],
+  ['¿Cómo se organizan las sesiones?', 'Nos reunimos por Google Meet. Acordamos la frecuencia y duración de cada encuentro. Si una sesión dura dos horas, descontamos dos horas de tu saldo.'],
+  ['¿Qué incluye cada programa?', 'Ambos incluyen sesiones personalizadas, materiales digitales, una hoja de ruta y una revisión de tu progreso.'],
+  ['¿Puedo pagar en cuotas?', `Sí. ${installmentTerms} Antes de contratar, recibirás el precio total, los importes y las fechas de pago.`],
+  ['¿Y si necesito cambiar o cancelar una sesión?', `Para la orientación gratuita, usa las opciones de la invitación de Google. ${rescheduling} Si necesitas cancelar, escríbenos por el canal de contratación.`],
+  ['¿Qué pasa si decido dejar el programa?', refundPolicy],
   ['¿El coaching es tratamiento psicológico?', 'El coaching se centra en decisiones, hábitos y objetivos personales. No ofrece diagnóstico ni tratamiento y no sustituye la atención psicológica o médica.'],
   ['¿Cómo sabré si estoy avanzando?', 'Acordamos qué cambio te gustaría observar y revisamos ejemplos concretos en las sesiones. Los resultados dependen de tu contexto y participación y no están garantizados.'],
 ];
@@ -112,6 +113,7 @@ const questions = [
                 <div>
                   <h4>{program.focus}</h4>
                   <p>{program.description}</p>
+                  <p><strong>{program.validityDays} días de vigencia · Hasta {program.maxInstallments} cuotas</strong></p>
                   {pricesApproved && <p>S/{program.proposedPrice}</p>}
                 </div>
                 <a href={booking} class="presence-button">Consultar por {program.name} <Arrow /></a>

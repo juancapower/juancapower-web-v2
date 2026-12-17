@@ -31,7 +31,7 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   for (const [name, hours] of [['Despierta','5 horas'], ['Vive','10 horas']]) {
     const program = page.locator('#programas article').filter({hasText:name});
     await expect(program.getByRole('heading',{level:3})).toHaveText(name);
-    await expect(program.locator('strong')).toHaveText(hours);
+    await expect(program.locator('header strong')).toHaveText(hours);
     await expect(program.getByRole('link')).toHaveAttribute('href', booking!);
     await expect(program).not.toContainText('S/');
   }
@@ -42,7 +42,8 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   for (const [question,answer] of [
     ['después de la orientación','no te compromete a contratar'],
     ['pagar en cuotas','fechas de pago'],
-    ['cambiar o cancelar','cancelación y devolución'],
+    ['cambiar o cancelar','al menos 24 horas'],
+    ['dejar el programa','según la ley aplicable'],
     ['tratamiento psicológico','no sustituye la atención psicológica']
   ]) {
     const item=faq.locator('details').filter({hasText:question});
@@ -52,4 +53,24 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   }
   await expect(faq.getByRole('link',{name:'Consultar las condiciones comerciales'})).toHaveAttribute('href','/juancapower-web-v2/terminos/');
   await expect(page.locator('.presence-close a')).toHaveAttribute('href',booking!);
+});
+
+test('Las condiciones de la oferta coinciden con las de contratación sin publicar tarifas', async ({page}) => {
+  await page.goto('/juancapower-web-v2/coaching/');
+  const cases = [['Despierta',5,60,2], ['Vive',10,120,4]] as const;
+  for (const [name,hours,days,installments] of cases) {
+    const card = page.locator('#programas article').filter({hasText:name});
+    await expect(card).toContainText(`${hours} horas`);
+    await expect(card).toContainText(`${days} días de vigencia · Hasta ${installments} cuotas`);
+  }
+  await page.getByRole('link',{name:'Consultar las condiciones comerciales'}).click();
+  const terms = page.locator('main');
+  for (const [name,hours,days,installments] of cases) {
+    await expect(terms).toContainText(`${name} incluye ${hours} horas con ${days} días de vigencia. Puedes pagar hasta en ${installments} cuotas.`);
+  }
+  await expect(terms).toContainText('cada 30 días');
+  await expect(terms).toContainText('al menos 24 horas');
+  await expect(terms).toContainText('Conservas tu derecho a reclamar');
+  await expect(terms).not.toContainText(/S\/|US\$|690|1,?190/);
+  await expect(terms.getByRole('link',{name:'reservar tu orientación'})).toHaveAttribute('href','/juancapower-web-v2/agenda/');
 });
