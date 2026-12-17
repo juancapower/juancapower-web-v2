@@ -35,7 +35,13 @@ for (const file of pages) {
     assert.doesNotMatch(html, /name="robots" content="noindex,nofollow"/, file);
     const route = '/' + file.replace(/index\.html$/, '');
     assert(html.includes(`rel="canonical" href="${site}${route}"`), `Canonical ${file}`);
-    assert.doesNotMatch(html, /id="consent-root"|data-capture-panel|class="footer-note"/, file);
+    assert.doesNotMatch(html, /data-capture-panel|class="footer-note"/, file);
+    if (process.env.TRACKING_LEGAL_APPROVED === '1') {
+      assert.match(html,/id="consent-root"[^>]*data-enabled="true"[^>]*data-version="cookies-2026-12-v1"[^>]*data-days="90"/,file);
+      assert.match(html,/<footer[^>]*>[\s\S]*?data-cookie-settings[\s\S]*?<\/footer>/,file);
+    } else {
+      assert.doesNotMatch(html,/id="consent-root"|data-cookie-settings/,file);
+    }
   } else {
     assert.match(html, /name="robots" content="noindex,nofollow"/, file);
   }
