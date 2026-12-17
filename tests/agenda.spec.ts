@@ -37,6 +37,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(support).toBeVisible();
     await expect(support).toHaveAttribute('href','/juancapower-web-v2/contacto/#solicitud');
     await expect(help).toContainText('antes de reservar otra');
+    await expect(help).toContainText(/Cancelar cita.*confirme la cancelación.*Reservar otra cita/);
     const chat=new URL((await page.getByRole('link',{name:'Escríbeme por WhatsApp'}).getAttribute('href'))!);
     expect(chat.origin+chat.pathname).toBe('https://wa.me/51963335717');
     expect(chat.searchParams.get('text')).toContain('horario');
