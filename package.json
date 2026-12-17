@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.2.8",
-    "astro": "7.4.4"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
