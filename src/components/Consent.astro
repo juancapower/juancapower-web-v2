@@ -5,10 +5,7 @@ import '../styles/consent.css';
 ---
 <div id="consent-root" data-enabled={config.enabled} data-preview={config.preview} data-version={config.version} data-days={config.days} data-base={path()} style={{'--consent-logo': `url("${path()}images/isotipo.png")`}}>
   <section id="consent-banner" class="consent-banner" aria-labelledby="cookie-title" hidden>
-    <div>
-      <h2 class="consent-title" id="cookie-title">Tu privacidad, tu elección</h2>
-      <p>¿Permites enviar datos de navegación a Metricool (España) para medir visitas y a Meta (EE. UU.) para medir anuncios? Puedes elegir por separado y cambiar de opinión. Recordamos tu elección {config.days} días. <a href={path('cookies')}>Más información</a></p>
-    </div>
+    <p><strong id="cookie-title">Cookies</strong> · ¿Aceptas enviar datos al exterior para medir visitas y anuncios? <a href={path('cookies')}>Más información</a></p>
     <div class="consent-actions">
       <button type="button" data-consent="all">Aceptar</button>
       <button type="button" data-consent="none">Rechazar</button>

@@ -110,6 +110,25 @@ test('Una página permitida no comparte rutas de procedencia privadas',async({pa
   await expect.poll(()=>calls.length).toBe(4);
 });
 
+test('Compact notice keeps details one click away without granting consent',async({page})=>{
+  const calls=await providers(page);
+  await page.goto(base);
+  const banner=page.locator('#consent-banner');
+  await expect(banner).toBeVisible();
+  await expect(banner).not.toContainText(/Metricool|Meta|España|Estados Unidos/i);
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    expect(await banner.evaluate(node=>node.offsetHeight)).toBeLessThan(160);
+    const buttons=await banner.locator('button').evaluateAll(nodes=>nodes.map(node=>node.offsetWidth));
+    expect(Math.abs(buttons[0]-buttons[1])).toBeLessThanOrEqual(1);
+  }
+  await banner.getByRole('link',{name:'Más información'}).click();
+  await expect(page).toHaveURL(/\/cookies\/$/);
+  await expect(page.locator('main')).toContainText('Metricool');
+  await expect(page.locator('main')).toContainText('Meta Pixel');
+  expect(calls).toEqual([]);
+});
+
 test('No banner over the Mapa and no tracking after opt-in there',async({page})=>{
   const calls=await providers(page);
   await page.goto(base+'test-power4/');
