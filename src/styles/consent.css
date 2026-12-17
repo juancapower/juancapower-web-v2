@@ -26,7 +26,7 @@
 }
 #consent-root [hidden] {display:none!important}
 #consent-root .consent-title {display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.consent-title img {object-fit:contain;flex-shrink:0}
+.consent-title::before {content:"";flex:0 0 34px;height:34px;background:var(--consent-logo) center/contain no-repeat}
 #consent-root h2 {font-size:clamp(1.1rem,4.8vw,1.35rem);font-weight:800;line-height:1.2;letter-spacing:-.035em;margin:0;color:#fff}
 #consent-root p {margin:8px 0;color:#d4daef;font-size:inherit;line-height:1.5}
 #consent-root a {text-decoration:underline;text-underline-offset:3px;color:#f1e5ac;font-weight:650}

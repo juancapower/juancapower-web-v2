@@ -3,10 +3,10 @@ import {consentConfig as config} from '../data/legal';
 import {path} from '../data/site';
 import '../styles/consent.css';
 ---
-<div id="consent-root" data-enabled={config.enabled} data-preview={config.preview} data-version={config.version} data-days={config.days} data-base={path()}>
+<div id="consent-root" data-enabled={config.enabled} data-preview={config.preview} data-version={config.version} data-days={config.days} data-base={path()} style={{'--consent-logo': `url("${path()}images/isotipo.png")`}}>
   <section id="consent-banner" class="consent-banner" aria-labelledby="cookie-title" hidden>
     <div>
-      <div class="consent-title"><img src={path()+'images/isotipo.png'} width="34" height="34" alt="" /><h2 id="cookie-title">Tu privacidad, tu elección</h2></div>
+      <h2 class="consent-title" id="cookie-title">Tu privacidad, tu elección</h2>
       <p>¿Permites enviar datos de navegación a Metricool (España) para medir visitas y a Meta (EE. UU.) para medir anuncios? Puedes elegir por separado y cambiar de opinión. Recordamos tu elección {config.days} días. <a href={path('cookies')}>Más información</a></p>
     </div>
     <div class="consent-actions">
@@ -16,7 +16,7 @@ import '../styles/consent.css';
     </div>
   </section>
   <dialog id="consent-dialog" aria-labelledby="consent-title">
-    <div class="consent-title"><img src={path()+'images/isotipo.png'} width="34" height="34" alt="" /><h2 id="consent-title">Tus preferencias</h2></div>
+    <h2 class="consent-title" id="consent-title">Tus preferencias</h2>
     <p id="consent-environment"></p>
     <form method="dialog" id="consent-form">
       <label><input type="checkbox" name="analytics" aria-describedby="cookie-analytics" /> Analítica · Metricool</label>
