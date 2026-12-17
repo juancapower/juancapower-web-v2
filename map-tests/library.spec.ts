@@ -21,6 +21,7 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     await send.click();
     expect((await pending).status()).toBe(200);
     await expect(modal.getByRole('heading')).toHaveText('Simulación completada.');
+    await expect(modal.getByText(/revisa Promociones y Spam/)).toBeVisible();
     await modal.getByRole('button',{name:'Cerrar'}).click();
     await expect(trigger).toBeFocused();
   }

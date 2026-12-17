@@ -23,7 +23,7 @@ const themes = [
   ['Espíritu','sentido','¿Qué decisión quieres tomar de acuerdo con tus valores?',
     'Escribe un valor que quieras cuidar. Antes de decidir hoy, pregúntate qué opción se acerca más a ese valor.',
     'Anota una decisión reciente que respetó tus prioridades. Identifica qué te ayudó a tomarla.'],
-  ['Mentalidad','dirección','¿Qué meta merece un lugar en tu agenda?',
+  ['Mente','dirección','¿Qué meta merece un lugar en tu agenda?',
     'Elige una meta pendiente. Define una primera acción de diez minutos y reserva un momento para hacerla.',
     'Recuerda una ocasión en que ajustaste tu plan y seguiste adelante. ¿Qué puedes repetir esta semana?'],
   ['Cuerpo','energía','¿En qué momento del día necesitas una pausa?',
@@ -33,6 +33,15 @@ const themes = [
     'Completa esta frase antes de una conversación importante. «Me siento... y me gustaría pedirte...»',
     'Piensa en una conversación en la que te sentiste escuchado. Prueba a ofrecer esa misma atención a alguien.'],
 ];
+
+// Reading guide only. Keep the original three-question totals and normalization.
+const levels = [
+  {max:25, name:'Inicio', hint:'Elige un primer paso pequeño.'},
+  {max:50, name:'En construcción', hint:'Dale un lugar en tu rutina.'},
+  {max:75, name:'En práctica', hint:'Repite lo que te está ayudando.'},
+  {max:100, name:'Sólido', hint:'Cuida lo que ya te sostiene.'},
+];
+const levelOf = value => levels.findIndex(level=>value<=level.max)+1;
 
 export function mapPdf(name, totals, now=Date.now()) {
   if (!Array.isArray(totals) || totals.length!==4 || !totals.every(x=>Number.isInteger(x)&&x>=3&&x<=15)) throw Error('Invalid map');
@@ -49,6 +58,10 @@ export function mapPdf(name, totals, now=Date.now()) {
     content='';
   }
   function rect(x,y,w,h,c) { content += `${rgb(c)} rg ${x} ${height-y-h} ${w} ${h} re f\n`; }
+  function center(s,x,y,size,color,max) {
+    const fitted=Math.min(size,max*size/measure(s,size,'B'));
+    text(s,x-measure(s,fitted,'B')/2,y,fitted,color,'B',max);
+  }
   function text(s,x,y,size,c=ink,face='R',max=464-x) {
     const fit = Math.min(size, max*size/measure(s,size,face));
     const hex = [...s].map(ch=>ch.charCodeAt(0).toString(16).padStart(2,'0')).join('');
@@ -79,20 +92,42 @@ export function mapPdf(name, totals, now=Date.now()) {
   page();
   rect(0,0,width,height,paper);
   header(2);
-  text('Tu punto de partida.',34,116,35,ink,'B');
-  paragraph('Cada barra resume tres respuestas. El 0 % corresponde a elegir siempre 1 y el 100 % a elegir siempre 5.',148);
-  themes.forEach(([title,topic],i)=>{
-    const y=221+i*105;
-    text('0'+(i+1),36,y,11,blue,'B');
-    text(title,66,y,21,ink,'B');
-    text(values[i]+' %',392,y,22,blue,'B');
-    rect(36,y+16,428,6,'DFE2EC');
-    if(values[i])rect(36,y+16,428*values[i]/100,6,blue);
-    const label=values[i]<40?'Por fortalecer':values[i]<70?'En construcción':'Base sólida';
-    text(label+'   /   '+topic+'   ·   '+totals[i]+' de 15 puntos',36,y+46,13,gray);
+  text('Tu casa POWER 4',34,104,34,ink,'B');
+  text('El azul refleja tus respuestas sobre las últimas dos semanas.',36,130,14,gray);
+  // Roof and ridge. The roof is an aspiration, never a fifth score.
+  content += `${rgb(ink)} rg 30 514 m 250 600 l 470 514 l h f\n`;
+  content += `${rgb(gold)} RG 1.2 w 79 524 m 250 590 l 421 524 l S\n`;
+  center('PLENITUD',250,202,13,gold,145);
+  center('y Abundancia',250,224,19,white,185);
+  function block(i,x,y,w,h,isBase) {
+    const value=values[i], mid=x+w/2, fill=h*value/100;
+    rect(x,y,w,h,'1A223C');
+    if(fill)rect(x,y+h-fill,w,fill,'3652D8');
+    center(isBase?'BASE':'COLUMNA',mid,y+17,9,gold,w-18);
+    center(themes[i][0],mid,y+39,19,white,w-16);
+    center(value+' %',mid,y+(isBase?71:82),isBase?28:37,white,w-16);
+    center('Nivel '+levelOf(value)+' de 4',mid,y+h-12,12,white,w-10);
+  }
+  for(const side of [0,1]) {
+    const x=54+side*232;
+    rect(x,240,160,6,ink);
+    block(2+side,x+7,248,146,113,false);
+    rect(x,363,160,6,ink);
+    block(side,36+side*216,373,212,100,true);
+  }
+  rect(30,477,440,4,ink);
+  text('Cómo leer tus niveles',36,517,22,ink,'B');
+  levels.forEach(({max,name,hint},i)=>{
+    const y=547+31*i, min=i?levels[i-1].max+1:0;
+    rect(36,y-19,428,0.65,'CDD1DD');
+    rect(36,y-13,18,18,'3652D8');
+    center(String(i+1),45,y+0.5,11,white,15);
+    text(min+' a '+max+' %',64,y,12,gray,'B',80);
+    text(name,150,y,12,ink,'B',109);
+    text(hint,267,y,12,gray);
   });
-  rect(36,618,428,1,'CED1DA');
-  paragraph('Tu mapa refleja cómo te percibes hoy. Estos índices de autopercepción no tienen validación científica, no miden un porcentaje de bienestar ni constituyen un diagnóstico.',650,13);
+  rect(36,653,428,0.7,'CDD1DD');
+  paragraph('Cada área reúne tres respuestas. Si marcas 1 en las tres, obtienes 0 %. Si marcas 5, obtienes 100 %. Estos índices de autopercepción son orientativos, sin validación científica. No miden tu bienestar ni son un diagnóstico.',674,11.8);
   page();
   rect(0,0,width,height,ink);
   header(3,true);
@@ -101,12 +136,13 @@ export function mapPdf(name, totals, now=Date.now()) {
   const target=themes[values.indexOf(low)];
   text('Una semana,',34,118,39,white,'B');
   text('una decisión.',34,165,39,gold,'B');
-  const note=low===high?'Las cuatro áreas tienen el mismo índice. Puedes empezar por la que más te importe hoy.': 'Tu mayor puntuación está en '+areas(high)+'. Si quieres explorar dónde hay más margen de cambio, mira '+areas(low)+'.';
+  const note=low===high?'Las cuatro áreas están en el nivel '+levelOf(low)+' de 4. Te propongo empezar por Espíritu, aunque puedes elegir el área que más te importe hoy.':
+    'Tu puntuación más alta está en '+areas(high)+'. Esta semana te propongo explorar el área de '+target[0]+'. '+levels[levelOf(low)-1].hint;
   paragraph(note,202,15,'DEE2F0');
   rect(36,284,428,1,'434960');
-  text('PRÁCTICA SUGERIDA     /     '+target[0].toUpperCase(),36,317,11,gold,'B');
+  text('PRÁCTICA SUGERIDA     /     '+target[0].toUpperCase()+'     ·     NIVEL '+levelOf(low)+' DE 4',36,317,11,gold,'B');
   text(target[2],36,359,21,white,'B');
-  paragraph(target[low>=70?4:3],391,15,'DEE2F0');
+  paragraph(target[levelOf(low)===4?4:3],391,15,'DEE2F0');
   text('Marca cada día que lo intentes.',36,479,14,white,'B');
   for(let i=0;i<7;i++){
     const x=36+i*62;
