@@ -1,4 +1,52 @@
 import { test, expect } from './returning';
+import AxeBuilder from '@axe-core/playwright';
+
+for (const width of [390,1440]) {
+  test('Contact keeps the message after an error and resets after acceptance at '+width, async ({page,baseURL}, info) => {
+    const url=new URL('/juancapower-web-v2/contacto/',baseURL);
+    expect(url.hostname).toBe('127.0.0.1');
+    await page.setViewportSize({width,height:844});
+    await page.route(url.href,async route=>{
+      const response=await route.fetch();
+      const body=(await response.text()).replace('data-action="contact"', 'data-action="contact" data-api="/mock-contact" data-key="fixture"');
+      await route.fulfill({response,body});
+    });
+    await page.route('https://challenges.cloudflare.com/turnstile/**',route=>route.fulfill({
+      contentType:'application/javascript',
+      body:'window.turnstile={render(el,options){if(options.action==="contact") options.callback("fixture");return "test"},remove(){}}'
+    }));
+    let attempts=0;
+    await page.route(url.origin+'/mock-contact',async route=>{
+      const data=route.request().postDataJSON();
+      expect(data).toEqual({email:'consulta@example.invalid',goal:'Consulta de prueba',permission:'on',name:'',token:'fixture'});
+      attempts++;
+      await route.fulfill(attempts===1?{status:503,json:{error:'UNAVAILABLE'}}:{json:{state:'accepted'}});
+    });
+    await page.goto(url.href);
+    await page.getByRole('link',{name:'Escríbeme aquí'}).click();
+    const form=page.locator('#solicitud form');
+    const email=form.getByLabel('Correo de contacto');
+    await email.fill('consulta@example.invalid');
+    await email.press('Tab');
+    const message=form.getByLabel('Mensaje');
+    await expect(message).toBeFocused();
+    await message.fill('Consulta de prueba');
+    await form.getByRole('checkbox').press('Space');
+    await expect(form.getByRole('checkbox')).toBeChecked();
+    await expect(form.getByRole('button')).toBeEnabled();
+    const violations=(await new AxeBuilder({page}).include('#solicitud').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations;
+    expect(violations.map(v=>v.id)).toEqual([]);
+    await form.screenshot({path:info.outputPath('contact-'+width+'.png')});
+    await form.getByRole('button').press('Enter');
+    await expect(form.getByRole('status')).toContainText('No pudimos confirmar');
+    await expect(message).toHaveValue('Consulta de prueba');
+    await form.getByRole('button').click();
+    await expect(form.getByRole('status')).toContainText('Gracias');
+    await expect(message).toHaveValue('');
+    await expect(form.getByRole('checkbox')).not.toBeChecked();
+    expect(attempts).toBe(2);
+  });
+}
 
 for (const width of [320, 390, 768, 1440]) {
   test(`Contacto dirige a Agenda, orientación y eventos a ${width}px`, async ({page}) => {
@@ -63,14 +111,18 @@ for (const width of [390, 1440]) {
     await page.locator('#solicitud').screenshot({path:info.outputPath('speaker-'+width+'.png')});
   });
 }
-test('Orientation form validates contact independently of anonymous results', async ({page}) => {
+test('Contact needs only email, message and consent, independently of the Map', async ({page}) => {
   const sent: string[] = [];
   page.on('request', req => { if (req.method() === 'POST') sent.push(req.url()); });
   await page.goto('/juancapower-web-v2/contacto/#solicitud');
   const form = page.locator('#solicitud form');
   await expect(form.locator('[name="scores"],[name="answers"],[name="marketing"]')).toHaveCount(0);
-  await form.getByLabel('Nombre y apellido').fill('Ejemplo');
+  await expect(form.locator('[name="phone"],[name="name"]:required')).toHaveCount(0);
+  await expect(form.getByRole('checkbox')).not.toBeChecked();
   await form.getByLabel('Correo de contacto').fill('prueba@example.invalid');
+  await form.getByRole('button').click();
+  await expect(form.getByLabel('Mensaje')).toBeFocused();
+  await form.getByLabel('Mensaje').fill('Me interesa una sesión.');
   await form.getByRole('button').click();
   await expect(form.getByRole('checkbox')).toBeFocused();
   await form.getByRole('checkbox').check();

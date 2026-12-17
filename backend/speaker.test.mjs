@@ -4,6 +4,55 @@ import { createHandler } from './worker.mjs';
 import { BrevoAdapter } from './brevo.mjs';
 import { testDatabase, testEnv, mockProvider } from './testing.mjs';
 
+test('Contact requires a distinct list and consent, sends the message only to the owner', async t => {
+  const {db,sql}=testDatabase();
+  t.after(()=>sql.close());
+  const env={...testEnv(db),ORIENTATION_ENABLED:'true',PRIVACY_VERSION:'contact-v1',
+    CONTROLLED_TEST_ONLY:'false',TURNSTILE_SECRET:'fixture',LIVE_SENDS_ENABLED:'true'};
+  const provider=mockProvider();
+  let action='orientation';
+  const handle=createHandler({fetcher:async(url,options)=>{
+    if(url.includes('siteverify'))return Response.json({hostname:'127.0.0.1',action,success:true});
+    const response=await provider.fetcher(url,options);
+    if(url.endsWith('/contacts') && provider.calls.length>2)return new Response(null,{status:204});
+    return response;
+  }});
+  const email='probe@example.invalid';
+  const send=(extra={},origin=env.ALLOWED_ORIGINS)=>{
+    const body=JSON.stringify({email,goal:'Una pregunta\nsobre coaching.',token:'synthetic',permission:'on',...extra});
+    return handle(new Request('https://example.invalid/v1/contact',{method:'POST',body,headers:{
+      Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))}}),env);
+  };
+  for(const list of [undefined,'0','15','16','18',env.BREVO_LIST_ID,env.BREVO_MARKETING_LIST_ID]){
+    env.BREVO_CONTACT_LIST_ID=list;
+    assert.equal((await send()).status,503);
+  }
+  env.BREVO_CONTACT_LIST_ID='19';
+  assert.equal((await send({},'https://example.invalid')).status,403);
+  for(const item of [{email:'bad'}, {goal:'  '},{goal:'x'.repeat(1501)},{permission:''},{phone:''},
+      {marketing:true},{scores:{}},{name:'x\ny'},{listIds:[15]},{to:'other@example.invalid'}]){
+    assert.equal((await send(item)).status,400);
+  }
+  assert.equal((await send()).status,403);
+  assert.equal(provider.calls.length,0);
+  action='contact';
+  assert.deepEqual(await (await send()).json(),{state:'accepted'});
+  assert.deepEqual(provider.calls[0],{path:'/v3/contacts',body:{email,listIds:[19],updateEnabled:true,forceMerge:false}});
+  const notice=provider.calls[1].body;
+  assert.deepEqual(notice.to,[{email:'hola@juancapower.com'}]);
+  assert.deepEqual(notice.replyTo,{email});
+  assert.match(notice.textContent,/Una pregunta\nsobre coaching/);
+  assert.equal((await send({name:'Ana'})).status,200);
+  assert.match(provider.calls[3].body.textContent,/Ana/);
+  provider.setFailure('notice');
+  assert.equal((await send()).status,503);
+  provider.setFailure('all');
+  assert.equal((await send()).status,503);
+  assert.equal(provider.calls.length,7);
+  assert.equal((await send()).status,429);
+  assert.equal(sql.prepare('SELECT COUNT(*) n FROM requests').get().n,0);
+});
+
 test('Worker fetch must not receive BrevoAdapter as its receiver', async () => {
   const adapter = new BrevoAdapter({}, async function (url, options) {
     assert.equal(this, undefined);

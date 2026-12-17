@@ -27,7 +27,7 @@ export function createHandler({fetcher=fetch,synthetic=false}={}){return async f
  const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers});
  if(!origin||!allowed.includes(origin))return reply(403,{error:'ORIGIN'});
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'}});
- if(url.pathname==='/v1/speaker'||url.pathname==='/v1/orientation')return speakerRequest(request,env,fetcher,reply,hmac);
+ if(['/v1/speaker','/v1/orientation','/v1/contact'].includes(url.pathname))return speakerRequest(request,env,fetcher,reply,hmac);
  if(url.pathname==='/v1/map/report')return pdfRequest(request,env,fetcher,reply,hmac);
  const resource=/^\/v1\/resources\/(kit|guia)$/.exec(url.pathname);
  if(resource)return pdfRequest(request,env,fetcher,reply,hmac,resource[1]);

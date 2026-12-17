@@ -44,8 +44,9 @@ jobs:
       - run: npm ci
       - name: Verify enabled transactional forms before publishing
         run: |
-          for action in speaker orientation; do
+          for action in speaker orientation contact; do
             flag="${action^^}_REQUESTS_ENABLED"
+            if [[ "$action" == contact ]]; then flag=ORIENTATION_REQUESTS_ENABLED; fi
             if [[ "${!flag}" == 1 ]]; then
               api=$(node -p "new URL('/v1/$action',require('./src/data/services.json').power4.api).href")
               curl --fail --silent --show-error --max-time 15 -H "Origin: $SITE_URL" "$api" |
