@@ -4,7 +4,7 @@ Guía interna de atención. Las condiciones de cada contratación se confirman p
 
 ## 1. Reserva y confirmación
 
-1. Dirigir a [Agenda](https://www.juancapower.com/agenda/). El Mapa es opcional. Google muestra la disponibilidad y la zona horaria. La orientación publicada es una videollamada de 45 minutos por Meet. Las sesiones presenciales en Trujillo se coordinan aparte.
+1. Dirigir a [Agenda](https://www.juancapower.com/agenda/). El Mapa es opcional. Google muestra la disponibilidad y la zona horaria. La orientación de coaching es gratuita, dura 45 minutos por Meet y no consume horas del programa. Si contrata después, la persona empieza con su saldo completo de 5 o 10 horas.
 2. Confirmar que la cita figura en el calendario del organizador y que el participante recibe la invitación con la misma hora, zona y enlace de Meet. Abrir el calendario no equivale a reservar.
 3. Si falta la invitación, revisar Spam y comprobar la cita antes de repetir la reserva. Para un cambio, usar las opciones de la invitación o [Contacto](https://www.juancapower.com/contacto/#solicitud). Verificar el horario final y que la franja anterior quede libre según la disponibilidad del organizador.
 
@@ -16,7 +16,7 @@ Al terminar, acordar si la persona quiere recibir una propuesta, por qué canal 
 
 | Dato | Acuerdo que debe constar |
 | --- | --- |
-| Programa | ACTIVA, 5 horas, o EXPANDE, 10 horas. Objetivo, número y duración de los encuentros, materiales y seguimiento. |
+| Programa | Cimientos, 5 horas, o Casa Plena, 10 horas. Nombres propuestos para revisión. Acordar objetivo, duración de los encuentros, materiales y seguimiento. |
 | Modalidad | Virtual o presencial coordinada. Especificar lugar y posibles gastos adicionales antes de aceptar. |
 | Inversión | Importe total y moneda, tributos aplicables, medio de pago, titular y comprobante. |
 | Cuotas | Si se acuerdan, importe y vencimiento de cada una. Verificar que suman el total pactado. |

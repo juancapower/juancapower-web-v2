@@ -30,7 +30,7 @@ const questions = [
   ['¿Cómo sabré si estoy avanzando?', 'Acordamos qué cambio te gustaría observar y revisamos ejemplos concretos en las sesiones. Los resultados dependen de tu contexto y participación y no están garantizados.'],
 ];
 ---
-<Concept title="Coaching personalizado POWER 4" description="Trabaja una decisión, un hábito o una meta con JuanCa Power. Conoce los programas individuales ACTIVA y EXPANDE y reserva tu orientación." product showReview={false}>
+<Concept title="Coaching personalizado POWER 4" description="Conoce los programas de coaching individual POWER 4 y reserva una orientación gratuita de 45 minutos por Google Meet con JuanCa Power." product showReview={false}>
   <Header live />
   <main id="contenido" class="coaching" tabindex="-1">
     <section class="coach-hero" aria-labelledby="coach-title">
@@ -41,7 +41,7 @@ const questions = [
       <div class="presence-wrap">
         <p class="presence-kicker">COACHING PERSONALIZADO · POWER 4</p>
         <h1 id="coach-title">Tu propósito.<br/>Tus decisiones.<br/><span>Tu siguiente paso.</span></h1>
-        <p class="coach-lead">En sesiones individuales, trabajamos juntos para convertir una decisión pendiente en una acción que puedas probar esta semana.</p>
+        <p class="coach-lead">Empecemos con una orientación gratuita de 45 minutos. Cuéntame qué quieres cambiar y veamos juntos por dónde empezar.</p>
         <div class="coach-actions">
           <a class="presence-button" href={booking}>
             <svg class="coach-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
@@ -97,7 +97,7 @@ const questions = [
     <div class="coach-light">
       <div class="presence-wrap">
         <section id="programas" class="coach-programs" aria-labelledby="program-title" tabindex="-1">
-          <p class="presence-kicker">PROGRAMAS INDIVIDUALES</p>
+          <p class="presence-kicker">PROGRAMAS INDIVIDUALES · POWER 4</p>
           <h2 id="program-title">¿Dónde quieres empezar?</h2>
           <div class="program-list">
             {programs.map(program => (
@@ -110,15 +110,15 @@ const questions = [
                   </strong>
                 </header>
                 <div>
-                  <h4>{program.name === 'ACTIVA' ? 'Aclarar una prioridad y dar el primer paso' : 'Probar cambios y ajustarlos con apoyo'}</h4>
-                  <p>{program.name === 'ACTIVA' ? 'Podemos partir de tu Mapa POWER 4 para identificar qué te frena y trazar una hoja de ruta con ejercicios concretos.' : 'Con más tiempo de trabajo juntos, podemos revisar tus avances, practicar en sesión y ajustar la hoja de ruta según lo que te funcione.'}</p>
+                  <h4>{program.focus}</h4>
+                  <p>{program.description}</p>
                   {pricesApproved && <p>S/{program.proposedPrice}</p>}
                 </div>
                 <a href={booking} class="presence-button">Consultar por {program.name} <Arrow /></a>
               </article>
             ))}
           </div>
-          <p class="terms">Ambos programas empiezan con una conversación de orientación. Acordamos los materiales, la distribución de horas y el alcance del seguimiento antes de contratar. Atención virtual o presencial en Trujillo, previa coordinación.</p>
+          <p class="terms">La orientación de 45 minutos es gratuita y no se descuenta de tu bolsa de horas. Si decides continuar, dispones de las 5 o 10 horas completas. Antes de contratar, acordamos cómo distribuirlas, los materiales y el seguimiento.</p>
         </section>
         <section class="coach-split coach-faq">
           <div><p class="presence-kicker">ANTES DE EMPEZAR</p><h2>Preguntas frecuentes.</h2></div>

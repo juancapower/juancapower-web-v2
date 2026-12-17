@@ -25,7 +25,9 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   await expect(page.locator('.method-copy a')).toHaveAttribute('href','/juancapower-web-v2/test-power4/');
   await page.getByText('Comparar programas', {exact:false}).click();
   await expect(page).toHaveURL(/#programas$/);
-  for (const [name, hours] of [['ACTIVA','5 horas'], ['EXPANDE','10 horas']]) {
+  await expect(page.locator('.coach-lead')).toContainText('orientación gratuita de 45 minutos');
+  await expect(page.locator('#programas .terms')).toContainText('no se descuenta de tu bolsa de horas');
+  for (const [name, hours] of [['Cimientos','5 horas'], ['Casa Plena','10 horas']]) {
     const program = page.locator('#programas article').filter({hasText:name});
     await expect(program.locator('strong')).toHaveText(hours);
     await expect(program.getByRole('link')).toHaveAttribute('href', booking!);

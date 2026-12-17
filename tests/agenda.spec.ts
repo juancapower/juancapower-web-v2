@@ -10,6 +10,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.goto('/juancapower-web-v2/agenda/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    await expect(page.locator('.appointment .lead')).toContainText('orientación de coaching es gratuita y no se descuenta');
+    await expect(page.locator('.appointment .details')).toContainText('45 min');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('.appointment img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const jump = page.getByRole('link', {name: 'Ver horarios'});
