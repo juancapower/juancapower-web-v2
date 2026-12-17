@@ -10,6 +10,9 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     const modal=page.getByRole('dialog');
     await expect(modal).toBeVisible();
     await expect(modal).toHaveAttribute('data-endpoint','/v1/resources/'+key);
+    await expect(modal.locator('.permission')).not.toContainText(/Brevo|Cloudflare|@/i);
+    await expect(modal.locator('.permission')).toContainText('Sin publicidad');
+    await expect(modal.getByRole('checkbox')).not.toBeChecked();
     await expect(modal.locator('.art strong')).toHaveText(await page.locator('#'+key+' h2').innerText());
     if(key==='smart'||key==='abundancia')await modal.screenshot({path:info.outputPath(key+'-'+width+'.png')});
     expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
