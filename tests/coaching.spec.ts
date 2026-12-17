@@ -22,11 +22,15 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   await page.goto('/juancapower-web-v2/coaching/');
   const booking = await page.locator('.coach-hero .presence-button').getAttribute('href');
   expect(booking).toBe('/juancapower-web-v2/agenda/');
+  await expect(page.locator('.method-copy h2')).toContainText('Descubre');
   await expect(page.locator('.method-copy a')).toHaveAttribute('href','/juancapower-web-v2/test-power4/');
   await page.getByText('Comparar programas', {exact:false}).click();
   await expect(page).toHaveURL(/#programas$/);
-  for (const [name, hours] of [['ACTIVA','5 horas'], ['EXPANDE','10 horas']]) {
+  await expect(page.locator('.coach-lead')).toContainText('orientación gratuita de 45 minutos');
+  await expect(page.locator('#programas .terms')).toContainText('no se descuenta de tu bolsa de horas');
+  for (const [name, hours] of [['Despierta','5 horas'], ['Vive','10 horas']]) {
     const program = page.locator('#programas article').filter({hasText:name});
+    await expect(program.getByRole('heading',{level:3})).toHaveText(name);
     await expect(program.locator('strong')).toHaveText(hours);
     await expect(program.getByRole('link')).toHaveAttribute('href', booking!);
     await expect(program).not.toContainText('S/');
@@ -34,5 +38,18 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   await page.locator('.coach-faq summary').first().press('Enter');
   await expect(page.locator('.coach-faq details').first()).toContainText('Es opcional');
   await expect(page.locator('.coach-faq details p').first()).toBeVisible();
+  const faq=page.locator('.coach-faq');
+  for (const [question,answer] of [
+    ['después de la orientación','no te compromete a contratar'],
+    ['pagar en cuotas','fechas de pago'],
+    ['cambiar o cancelar','cancelación y devolución'],
+    ['tratamiento psicológico','no sustituye la atención psicológica']
+  ]) {
+    const item=faq.locator('details').filter({hasText:question});
+    await item.locator('summary').press('Enter');
+    await expect(item.locator('p')).toBeVisible();
+    await expect(item.locator('p')).toContainText(answer);
+  }
+  await expect(faq.getByRole('link',{name:'Consultar las condiciones comerciales'})).toHaveAttribute('href','/juancapower-web-v2/terminos/');
   await expect(page.locator('.presence-close a')).toHaveAttribute('href',booking!);
 });
