@@ -42,6 +42,7 @@ const live = leanRelease && !leanRehearsal;
           <button type="submit" disabled>Enviarme el PDF <Arrow /></button>
         </form>
         <p role="status" aria-live="polite"></p>
+        <p class="delivery-hint" hidden>Si no lo ves en unos minutos, revisa <strong>Promociones</strong> y <strong>Spam</strong>.</p>
       </div>
     </div>
   </dialog>
@@ -138,10 +139,11 @@ const live = leanRelease && !leanRehearsal;
         if (response.ok && result.status === 'ACCEPTED') {
           title.textContent = preview ? 'Simulación completada.' : 'Revisa tu correo.';
           status.textContent = preview ? 'Probamos la solicitud sin enviar correos reales.' :
-            'Tu PDF está en camino. Si no aparece en unos minutos, revisa la carpeta de spam.';
+            'Tu PDF está en camino.';
+          modal.querySelector<HTMLElement>('.delivery-hint')!.hidden = false;
         } else if (result.error === 'REVIEW') {
           title.textContent = 'Envío por confirmar';
-          status.textContent = 'Revisa tu bandeja antes de repetir la solicitud. Si necesitas ayuda, escribe a hola@juancapower.com.';
+          status.textContent = 'Revisa tu bandeja, Promociones y Spam antes de repetir la solicitud. Si necesitas ayuda, escribe a hola@juancapower.com.';
         } else {
           const errors:Record<string,string> = {
             INVALID:'Revisa tu nombre y correo electrónico.',
@@ -191,6 +193,7 @@ const live = leanRelease && !leanRehearsal;
   button[type=submit]:enabled:hover { background: #304bd4; }
   button:disabled { opacity: .68; cursor: default; }
   [role=status]:not(:empty) { margin-top: 14px; color: #293454; line-height: 1.55; }
+  .delivery-hint { margin-top: 12px; font-size: .95rem; line-height: 1.5; color: #293454; }
   :focus-visible { outline: 3px solid #4361ee; outline-offset: 3px; }
   @media (max-width: 780px) {
     .delivery { width: min(96vw,480px); border-radius: 15px; }

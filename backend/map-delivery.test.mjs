@@ -133,3 +133,20 @@ test('PDF orientativo funciona también con los cuatro índices iguales',()=>{
   assert.ok(mapPdf('Andrés',[15,15,15,15]).length>1000);
   assert.throws(()=>mapPdf('Andrés',[20,20,20,20]));
 });
+
+test('Cada parte de la casa presenta su índice y su nivel con los mismos límites que la leyenda',()=>{
+  const expected=[1,1,1,1,2,2,2,3,3,3,4,4,4];
+  for(let n=3;n<=15;n++){
+    const totals=[n,15,3,9];
+    const pdf=Buffer.from(mapPdf('Lucía',totals),'base64').toString('latin1');
+    const words=Array.from(pdf.matchAll(/<([0-9a-f]+)> Tj/g),m=>Buffer.from(m[1],'hex').toString('latin1'));
+    for(const word of ['Inicio','En construcción','En práctica','Sólido','0 a 25 %','26 a 50 %','51 a 75 %','76 a 100 %'])assert.ok(words.includes(word));
+    for(const [i,area] of ['Espíritu','Mente','Cuerpo','Emoción'].entries()){
+      const index=words.indexOf(area);
+      assert.equal(words[index-1],i<2?'BASE':'COLUMNA');
+      assert.equal(words[index+1],Math.round((totals[i]-3)*100/12)+' %');
+      assert.equal(words[index+2],'Nivel '+expected[totals[i]-3]+' de 4');
+    }
+    assert.doesNotMatch(pdf,/NaN|Infinity/);
+  }
+});

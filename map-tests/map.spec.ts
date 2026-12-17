@@ -38,6 +38,7 @@ for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',
   await send.click();
   await expect(panel.locator('[name=code]')).toHaveCount(0);
   await expect(panel.locator('h2')).toContainText('Simulación completada');
+  await expect(panel.getByText(/revisa Promociones y Spam/)).toBeVisible();
   expect(calls).toHaveLength(1);
   expect(calls[0].totals).toEqual([6,9,12,15]);
   expect(Object.keys(calls[0]).sort()).toEqual(['email','id','name','permission','token','totals','version']);

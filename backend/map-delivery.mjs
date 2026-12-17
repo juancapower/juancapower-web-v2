@@ -5,6 +5,7 @@ import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
 import mapNotice from '../src/data/map-delivery.json' with {type:'json'};
 import library from '../src/data/library.json' with {type:'json'};
 import {libraryReader, libraryOwner} from './library-email.mjs';
+import {countFailure, verifyForm} from './form-verification.mjs';
 
 const owner = 'hola@juancapower.com';
 const sender = {name:'JuanCa Power', email:owner};
@@ -65,13 +66,13 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       .bind(bucket,now+window).first();
     return row.count>max;
   }
+  const action=book?'resource_pdf':'map_pdf';
+  let phase='rate';
   try {
     if (await limited(['ip',request.headers.get('CF-Connecting-IP')],10*minute,10)) return reply(429,{error:'RATE'});
-    const verification=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-      method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:data.token}),signal:AbortSignal.timeout(5000)});
-    const check=await verification.json();
-    if (!verification.ok || !check.success || check.action!==(book?'resource_pdf':'map_pdf') ||
-        check.hostname!==new URL(request.headers.get('Origin')).hostname) return reply(403,{error:'ANTISPAM'});
+    phase='verify';
+    if (!await verifyForm(env,fetcher,data.token,action,request.headers.get('Origin'))) return reply(403,{error:'ANTISPAM'});
+    phase='ledger';
     // Also expire old receipts on normal traffic if the scheduled job is delayed.
     await db.prepare("DELETE FROM requests WHERE ledger_expires<? AND id LIKE ?").bind(now,namespace+'%').run();
     const id=namespace+data.id;
@@ -88,6 +89,7 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       if (existing.state==='done') return reply(200,{status:'ACCEPTED'});
     }
     const since=existing?.created??now;
+    phase='pdf';
     const pdf=book ? [{name:book.file,content:env.RESOURCE_FILES[resource]}] :
       [{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
     const tasks=book ? [
@@ -99,12 +101,14 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       ['owner','done',()=>send(owner,{subject:'Copia privada · Mapa POWER 4',...ownerEmail(name,email)},pdf)]
     ];
     let state=existing?.state??firstStep;
+    phase='delivery-state';
     for (const [step,next,run] of tasks) {
       if (state!==step) continue;
       const lease=await db.prepare('UPDATE requests SET state=? WHERE id=? AND state=?').bind('sending_'+step,id,step).run();
       if (!lease.meta.changes) return reply(409,{error:'PROCESSING'});
       try { await run(); }
       catch (err) {
+        await countFailure(env,action,step+'-'+(err.providerStatus || 'unknown'));
         // Never repeat a mail after an ambiguous provider timeout.
         const safeToRetry=step==='lead'||err.message==='PROVIDER_REJECTED';
         await db.prepare('UPDATE requests SET state=? WHERE id=?').bind(safeToRetry?step:'review_'+step,id).run();
@@ -114,5 +118,8 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       state=next;
     }
     return state==='done'?reply(200,{status:'ACCEPTED'}):reply(409,{error:'REVIEW'});
-  } catch { return reply(503,{error:'UNAVAILABLE'}); }
+  } catch {
+    if (phase!=='verify') await countFailure(env,action,phase);
+    return reply(503,{error:'UNAVAILABLE'});
+  }
 }
