@@ -11,18 +11,22 @@ for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',
   const start=page.locator('.platform-light #start-map');
   await expect(start).toBeInViewport({ratio:1});
   await expect(page.locator('#map-intro li')).toHaveCount(4);
+  const symbols=await page.locator('.map-pillars svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+  expect(new Set(symbols).size).toBe(4);
   await expect(page.locator('#map-intro .skip-map')).toHaveAttribute('href','/agenda/');
   await page.screenshot({path:info.outputPath('inicio-mapa-'+width+'.png')});
   await start.click();
   await expect(page.locator('#map-intro')).toBeHidden();
   for(let i=0;i<12;i++){
     const step=page.locator('.power-step:visible');
+    await expect(page.locator('.chapter .active path')).toHaveAttribute('d',symbols[Math.floor(i/3)]!);
     await expect(step).toHaveCount(1);
     await expect(page.locator('#step-label')).toContainText('Pregunta '+(i+1)+' de 12');
     await step.locator('.choice').nth(Math.floor(i/3)+1).click();
   }
   const panel=page.locator('#map-delivery');
   await expect(panel).toBeVisible();
+  expect(await panel.locator('.report-icons path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')))).toEqual(symbols);
   await expect(page.locator('#power-result, #scores, .result-row, input[type=tel]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   expect(calls).toHaveLength(0);

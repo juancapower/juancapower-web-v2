@@ -10,6 +10,16 @@ export const resources = [
     route:'test-power4',
   },
   {
+    id:'smart', ...library.items.smart, kind:'Guía práctica · JuanCa Power',
+    description:'Elige una meta que te importe, ponle una fecha y define cómo sabrás que la alcanzaste. Sigue el ejemplo de una primera conferencia.',
+    width:640, height:960,
+  },
+  {
+    id:'abundancia', ...library.items.abundancia, kind:'Guía práctica · POWER 4',
+    description:'Explora cómo se conectan espíritu, mente, cuerpo y emoción. Elige por dónde empezar con un ejercicio para cada pilar.',
+    width:640, height:960,
+  },
+  {
     id:'kit', ...library.items.kit, kind:'Biblioteca original',
     description:'Define tu mensaje, prepara tu primer video y elige entre cinco ideas para empezar a grabar.',
     width:600, height:900,

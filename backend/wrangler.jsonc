@@ -1,7 +1,11 @@
 {
   "name": "power4-capture",
-  "main": "worker-resources.mjs",
-  "rules": [{"type":"Data","globs":["**/*.pdf"],"fallthrough":true}],
+  "main": "worker.mjs",
+  "assets": {
+    "directory": "../.private/resources",
+    "binding": "LIBRARY",
+    "run_worker_first": true
+  },
   "compatibility_date": "2026-11-05",
   "workers_dev": true,
   "vars": {

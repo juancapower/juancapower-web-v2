@@ -66,7 +66,7 @@ jobs:
               jq -e --arg v "$version" '.status == "READY" and .version == $v'
           fi
           version=$(node -p "require('./src/data/library.json').version")
-          for book in kit guia; do
+          for book in kit guia smart abundancia; do
             api=$(node -p "new URL('/v1/resources/$book',require('./src/data/services.json').power4.api).href")
             curl --fail --silent --show-error --max-time 15 -H "Origin: $SITE_URL" "$api" |
               jq -e --arg v "$version" --arg b "$book" '.status == "READY" and .version == $v and .resource == $b'

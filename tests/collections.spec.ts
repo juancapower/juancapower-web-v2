@@ -24,7 +24,7 @@ for (const width of [320, 390, 768, 1440]) {
     await main.getByRole('link', {name:'Ver la guía de contenido'}).click();
     await expect(main.locator('#guia')).toBeInViewport();
     await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(0);
-    for (const id of ['kit','guia']) {
+    for (const id of ['smart','abundancia','kit','guia']) {
       const button = main.locator('#'+id+' button');
       await button.press('Enter');
       const modal = page.getByRole('dialog');
