@@ -9,7 +9,15 @@ if(root){
  const field=(n:string)=>form.elements.namedItem(n) as HTMLInputElement;
  const read=():Choice|undefined=>{if(location.search==='?privacy=off')return undefined;try{const v=JSON.parse(storage().getItem(key)||'null');if(v&&v.version===version&&typeof v.analytics==='boolean'&&typeof v.advertising==='boolean'&&Number.isFinite(v.at)&&v.at<=Date.now()&&(days===0||Date.now()-v.at<days*86400000))return v}catch{}return undefined};
  let choice=read();let analyticsLoaded=false;let advertisingLoaded=false;
- const safe=()=>{const relative=location.pathname.slice(root.dataset.base!.length);return location.pathname.startsWith(root.dataset.base!)&&['','coaching/','speaker/','comunidad/','conversaciones-que-despiertan/','sobre-mi/'].includes(relative)&&!location.search&&!location.hash&&!/[?#]/.test(document.referrer)};
+ const safe=()=>{
+  const base=root.dataset.base!;
+  const relative=location.pathname.slice(base.length);
+  return location.pathname.startsWith(base)
+    && ['','coaching/','comunidad/','conversaciones-que-despiertan/','sobre-mi/'].includes(relative)
+    // The Home video dialogs use button-only forms to close the player.
+    && !document.querySelector('main input, main textarea, main select, main [contenteditable], main iframe')
+    && !location.search && !location.hash && !/[?#]/.test(document.referrer);
+ };
  const script=(src:string,onload:()=>void)=>{const el=document.createElement('script');el.src=src;el.async=true;el.referrerPolicy='no-referrer';el.onload=onload;document.head.append(el)};
  const load=()=>{if(!enabled||!safe()||!choice)return;
   if(choice.analytics&&!analyticsLoaded){analyticsLoaded=true;script('https://tracker.metricool.com/resources/be.js',()=>{if(choice?.analytics)window.beTracker?.t({hash:'1869759eb0570e8f4999143cf4d7caf2'})})}
@@ -20,7 +28,31 @@ if(root){
  document.querySelectorAll<HTMLButtonElement>('[data-cookie-settings]').forEach(button=>button.addEventListener('click',()=>{field('analytics').checked=choice?.analytics||false;field('advertising').checked=choice?.advertising||false;document.querySelector('#consent-environment')!.textContent=enabled?'Opcionales apagados hasta tu autorización.':'Proveedores desactivados en staging hasta aprobar la revisión legal y técnica.';dialog.showModal()}));
  document.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach(button=>button.addEventListener('click',()=>save(button.dataset.consent==='all',button.dataset.consent==='all')));
  form.addEventListener('submit',e=>{e.preventDefault();save(field('analytics').checked,field('advertising').checked)});document.querySelector('#consent-close')!.addEventListener('click',()=>dialog.close());
- addEventListener('storage',event=>{if(event.key===key){window.fbq?.('consent','revoke');location.replace(location.pathname)}});
+ // Recheck shared preferences after another tab changes them, including storage.clear().
+ // Never discard the current URL's privacy guard or fragment on reload.
+ const syncChoice=()=>{
+  if(!enabled)return;
+  const current=read();
+  if(current?.analytics===choice?.analytics && current?.advertising===choice?.advertising){
+   choice=current;
+   return;
+  }
+  if(!analyticsLoaded && !advertisingLoaded){
+   choice=current;
+   if(!current?.advertising)clearMeta();
+   banner.hidden=!!choice;
+   if(dialog.open)dialog.close();
+   load();
+   return;
+  }
+  choice=undefined;
+  window.fbq?.('consent','revoke');
+  if(!current?.advertising)clearMeta();
+  location.reload();
+ };
+ addEventListener('storage',event=>{if(event.key===key||event.key===null)syncChoice()});
+ addEventListener('pageshow',event=>{if(event.persisted)syncChoice()});
+ if(enabled && !choice?.advertising)clearMeta();
  banner.hidden=!enabled||!!choice;load();
 }
 export {};

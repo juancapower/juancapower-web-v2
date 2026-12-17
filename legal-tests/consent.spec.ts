@@ -6,7 +6,40 @@ for(const width of [390,1440])test(`first visit and reject ${width}`,async({page
 for(const category of ['analytics','advertising'])test(`only ${category}, no duplicate on save`,async({page})=>{const calls=await providers(page);await page.goto(base);await page.locator('#consent-banner [data-cookie-settings]').click();await page.locator(`[name=${category}]`).check();await page.getByRole('button',{name:'Guardar preferencias'}).click();await expect.poll(()=>calls.length).toBe(2);expect(calls.every(x=>category==='analytics'?x.includes('metricool.com'):!x.includes('metricool.com'))).toBe(true);await page.locator('footer [data-cookie-settings]').click();await page.getByRole('button',{name:'Guardar preferencias'}).click();expect(calls).toHaveLength(2)});
 test('accept, revoke, reload and cross-tab revocation',async({page})=>{const calls=await providers(page);await page.goto(base);await page.locator('#consent-banner [data-consent=all]').click();await expect.poll(()=>calls.length).toBe(4);await page.context().addCookies([{name:'_fbp',value:'synthetic',domain:'127.0.0.1',path:'/'}]);await page.locator('footer [data-cookie-settings]').click();await Promise.all([page.waitForEvent('load'),page.locator('#consent-dialog [data-consent=none]').click()]);expect(calls).toHaveLength(4);expect((await page.context().cookies()).some(c=>c.name==='_fbp')).toBe(false);await page.reload();expect(calls).toHaveLength(4);await page.evaluate(key=>dispatchEvent(new StorageEvent('storage',{key})),key);await page.waitForLoadState('load');expect(calls).toHaveLength(4)});
 for(const extra of [{version:'OLD'},{at:1}])test(`invalid or expired consent ${JSON.stringify(extra)}`,async({page})=>{const calls=await providers(page);await seed(page,extra);await page.goto(base);await expect(page.locator('#consent-banner')).toBeVisible();expect(calls).toEqual([])});
-for(const route of ['test-power4/','contacto/','libro-de-reclamaciones/','privacidad/','?email=synthetic%40example.invalid','#synthetic'])test(`sensitive or parameterized route blocked ${route}`,async({page})=>{const calls=await providers(page);await seed(page);await page.goto(base+route);expect(calls).toEqual([])});
+for (const route of ['test-power4/','contacto/','speaker/','recursos/','agenda/','libro-de-reclamaciones/','privacidad/','cookies/','terminos/','aviso-legal/','?email=synthetic%40example.invalid','#synthetic']) {
+  test(`sensitive or parameterized route blocked ${route}`,async({page})=>{
+    const calls=await providers(page);
+    await page.route('https://calendar.google.com/**', route=>route.abort());
+    await seed(page);
+    await page.goto(base+route);
+    await expect(page.locator('#consent-root')).toHaveCount(1);
+    await expect(page.locator('#consent-banner')).toBeHidden();
+    await expect(page.locator('script[src*="metricool"],script[src*="facebook"],noscript img')).toHaveCount(0);
+    expect(calls).toEqual([]);
+  });
+}
+
+test('Otra pestaña puede retirar ambas categorías y borrar preferencias sin reactivar proveedores',async({page,context})=>{
+  const calls=await providers(page);
+  await page.goto(base);
+  await page.locator('#consent-banner [data-consent=all]').click();
+  await expect.poll(()=>calls.length).toBe(4);
+  const other=await context.newPage();
+  const sensitiveCalls=await providers(other);
+  await other.goto(base+'speaker/');
+  await other.locator('footer [data-cookie-settings]').click();
+  await Promise.all([
+    page.waitForEvent('load'),
+    other.locator('#consent-dialog [data-consent=none]').click()
+  ]);
+  expect(calls).toHaveLength(4);
+  expect(sensitiveCalls).toEqual([]);
+  await expect(page.locator('#consent-banner')).toBeHidden();
+  await other.evaluate(()=>localStorage.clear());
+  await expect(page.locator('#consent-banner')).toBeVisible();
+  await expect(page.locator('script[src*="metricool"],script[src*="facebook"]')).toHaveCount(0);
+  expect(calls).toHaveLength(4);
+});
 test('storage denied fails closed',async({page})=>{const calls=await providers(page);await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('blocked')}});await page.goto(base);await page.locator('#consent-banner [data-consent=all]').click();await expect(page.locator('#consent-status')).toContainText('bloqueados');expect(calls).toEqual([])});
 test('no JavaScript has no beacon',async({browser})=>{const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();const calls=await providers(page);await page.goto(base);expect(calls).toEqual([]);await expect(page.locator('noscript img')).toHaveCount(0);await context.close()});
 
