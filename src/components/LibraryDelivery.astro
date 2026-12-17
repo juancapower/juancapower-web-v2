@@ -30,7 +30,7 @@ const live = leanRelease && !leanRehearsal;
         <h2 id={'title-'+key} tabindex="-1">¿Dónde te envío<br/> {key==='kit'?'el kit':'la guía'}?</h2>
         <form method="dialog">
           <label>Nombre<input name="name" required autocomplete="given-name" minlength="2" maxlength="70" placeholder="Tu nombre" /></label>
-          <label>Correo electrónico<input type="email" name="email" required autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder={mapPreview?'nombre@example.invalid':'tu@correo.com'} /></label>
+          <label>Correo electrónico<input type="email" name="email" required autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder={mapPreview?'nombre@example.invalid':'nombre@dominio.com'} /></label>
           <label class="permission">
             <input type="checkbox" name="permission" required />
             <span>Autorizo el envío del PDF a mi correo y un aviso a JuanCa Power. Sin publicidad. <a href={path('privacidad') + (leanRelease ? '#recursos' : '')} target="_blank" rel="noopener">Privacidad ↗</a></span>

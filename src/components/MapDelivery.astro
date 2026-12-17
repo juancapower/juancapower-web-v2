@@ -24,7 +24,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
     <form method="dialog">
       <div id="recipient">
         <label>Nombre<input name="name" required minlength="2" maxlength="70" autocomplete="given-name" placeholder="Tu nombre" /></label>
-        <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@ejemplo.com" aria-describedby="check-address" /></label>
+        <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@dominio.com" aria-describedby="check-address" /></label>
         <small id="check-address">Revisa tu dirección. Enviaremos el PDF directamente a ese correo.</small>
         <label class="permission"><input type="checkbox" name="permission" required />
           <span>Autorizo registrar mis datos y usar mis puntajes para enviarme el PDF con copia a JuanCa Power. Sin publicidad. <a href={path('privacidad') + '#mapa'} target="_blank" rel="noopener">Privacidad ↗</a></span>
