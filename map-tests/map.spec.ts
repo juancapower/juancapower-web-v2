@@ -26,6 +26,9 @@ for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',
   }
   const panel=page.locator('#map-delivery');
   await expect(panel).toBeVisible();
+  await expect(panel.locator('.permission')).not.toContainText(/Brevo|Cloudflare|@/i);
+  await expect(panel.locator('.permission')).toContainText('copia');
+  await expect(panel.getByRole('checkbox')).not.toBeChecked();
   expect(await panel.locator('.report-icons path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')))).toEqual(symbols);
   await expect(page.locator('#power-result, #scores, .result-row, input[type=tel]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();

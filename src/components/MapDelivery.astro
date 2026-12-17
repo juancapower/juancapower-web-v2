@@ -2,7 +2,6 @@
 import { booking, path } from '../data/site';
 import { mapPreview } from '../data/capture';
 import services from '../data/services.json';
-import notice from '../data/map-delivery.json';
 import MapMotif from './presence/MapMotif.astro';
 const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api).href;
 ---
@@ -28,7 +27,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
         <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@ejemplo.com" aria-describedby="check-address" /></label>
         <small id="check-address">Revisa tu dirección. Enviaremos el PDF directamente a ese correo.</small>
         <label class="permission"><input type="checkbox" name="permission" required />
-          <span>{notice.consent} <a href={path('privacidad')} target="_blank" rel="noopener">Privacidad</a></span>
+          <span>Autorizo registrar mis datos y usar mis puntajes para enviarme el PDF con copia a JuanCa Power. Sin publicidad. <a href={path('privacidad') + '#mapa'} target="_blank" rel="noopener">Privacidad ↗</a></span>
         </label>
         <div id="map-check"></div>
       </div>
@@ -154,7 +153,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
   label{display:block;font-weight:700;font-size:.94rem;margin:14px 0}
   input{display:block;font:inherit;font-size:1rem;font-weight:500;width:100%;border:1px solid #80889b;border-radius:6px;padding:12px;margin-top:6px;color:#0b0d17;background:#fff;box-sizing:border-box}
   #check-address{display:block;color:#454c60;margin:-5px 0 12px;line-height:1.5}
-  .permission{display:flex;align-items:start;gap:10px;font-weight:500;line-height:1.5;font-size:.86rem}
+  .permission{display:flex;align-items:start;gap:9px;min-height:44px;font-weight:500;line-height:1.5;font-size:.78rem;cursor:pointer}
   .permission input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:#4361ee}
   .panel a,.link-button{color:#3048bd;text-decoration:underline;text-underline-offset:3px}
   .link-button,.agenda{display:flex;align-items:center;min-height:44px;font:inherit;font-size:.88rem;border:0;background:none;padding:0;text-align:left;cursor:pointer}
