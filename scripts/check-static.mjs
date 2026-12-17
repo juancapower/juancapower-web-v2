@@ -14,6 +14,11 @@ const indexedUrls = [];
 const titles = new Set();
 const descriptions = new Set();
 const socialImages = new Set();
+const policy = readFileSync('dist/privacidad/index.html','utf8');
+assert.ok(policy.includes('PJ-2026-7093'));
+for (const email of ['juan.cabrera@powerdigital.pe', 'hola@juancapower.com']) {
+  assert.ok(policy.split('Derechos y retiro</h2>').pop().includes(`href="mailto:${email}"`));
+}
 if (lean && process.env.MAP_PDF_ENABLED === '1' && process.env.LEAN_REHEARSAL !== '1') {
   const map = readFileSync('dist/test-power4/index.html','utf8');
   assert.match(map,/id="map-delivery"/);
