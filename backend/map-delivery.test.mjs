@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler} from './worker.mjs';
+import worker, {createHandler} from './worker.mjs';
 import {testDatabase,testEnv} from './testing.mjs';
 import {mapPdf} from './map-pdf.mjs';
 
@@ -100,6 +100,31 @@ test('Limita por destino y no admite la ruta de código anterior',async()=>{
   for(let i=0;i<3;i++)assert.equal((await call('report',issue())).http,200);
   assert.equal((await call('report',issue())).http,429);
   assert.equal(calls.length,9);
+});
+test('Privacidad del Mapa: no hay reenvío sin permiso y la limpieza solo purga constancias vencidas',async()=>{
+  const {call,sql,calls,env}=fixture();
+  const data=fixtureData();
+  const other={...fixtureData(),email:'otra@example.invalid'};
+  for(const request of [data,other])assert.equal((await call('report',request)).http,200);
+  const delivered=calls.length;
+  const receipt=sql.prepare('SELECT * FROM requests WHERE id=?');
+  const original=receipt.get('map:'+data.id);
+  const untouched=receipt.get('map:'+other.id);
+  assert.equal(original.ledger_expires-original.created,Number(env.MAP_LEDGER_DAYS)*86400000);
+  assert.notEqual(original.email_hash,untouched.email_hash);
+  assert.equal(original.payload,null);
+  assert.equal((await call('report',{...data,permission:false})).http,400);
+  assert.equal((await call('report',{...data,id:crypto.randomUUID(),permission:false})).http,400);
+  assert.deepEqual(receipt.get(original.id),original);
+  // Simulate expiry in the isolated in-memory database, never in a remote D1.
+  sql.prepare('UPDATE requests SET ledger_expires=? WHERE id=?').run(Date.now()-1000,original.id);
+  await worker.scheduled({},env);
+  await worker.scheduled({},env);
+  assert.equal(receipt.get(original.id),undefined);
+  assert.deepEqual(receipt.get(untouched.id),untouched);
+  assert.equal((await call('report',{...data,permission:false})).http,400);
+  assert.equal(receipt.get(original.id),undefined);
+  assert.equal(calls.length,delivered);
 });
 test('Si Brevo rechaza la copia, reintentar no duplica el PDF de la persona',async()=>{
   const {call,issue,calls,mock}=fixture();const data=await issue();
