@@ -15,11 +15,11 @@ import {consentConfig} from "../data/legal";import Platform from "../layouts/Pla
   <h2>Qué autorizas</h2>
   <p>Solo medimos visitas a Inicio, Coaching, Comunidad, Conversaciones que Despiertan y Sobre mí, sin parámetros ni fragmentos en la dirección. Los proveedores pueden recibir la dirección IP, la página y datos técnicos del navegador. No les enviamos nombres, correos, respuestas ni puntuaciones del Mapa.</p>
   <dl>
-    <dt>Analítica · Metricool</dt><dd>Si lo permites, informa de visitas a las páginas indicadas para conocer el uso de la web.</dd>
-    <dt>Publicidad · Meta Pixel</dt><dd>Si lo permites, enviamos el evento de visita PageView a Meta para medir anuncios. Meta puede utilizar identificadores como la cookie <code>_fbp</code> y relacionar la visita con tu actividad en sus servicios.</dd>
+    <dt>Analítica · Metricool</dt><dd>Con tu permiso, Metricool Software, S.L. (España) recibe la página visitada, la IP, el tamaño de la ventana y, si está disponible, la página de origen. Conserva la IP identificable hasta 36 horas y después la elimina o anonimiza de forma irreversible. <a href="https://metricool.com/legal-terms/">Condiciones de Metricool</a>.</dd>
+    <dt>Publicidad · Meta Pixel</dt><dd>Con tu permiso, enviamos a Meta Platforms, Inc. (Estados Unidos) el evento de visita <code>PageView</code> para medir la eficacia de los anuncios. Meta puede usar identificadores como la cookie <code>_fbp</code> y relacionar la visita con tu actividad en sus servicios. Puede conservar los datos del evento hasta dos años según sus <a href="https://www.facebook.com/legal/technology_terms">condiciones para herramientas empresariales</a>.</dd>
   </dl>
   {consentConfig.enabled && <p>{import.meta.env.TRACKING_PRIVACY_DISCLOSURE}</p>}
-  <p>Los 90 días se refieren a tu preferencia en este navegador. <a href="https://help.metricool.com/use-of-cookies-in-metricool-v5dg7">Información de Metricool</a> · <a href="https://www.facebook.com/privacy/policies/cookies/">Cookies de Meta</a></p>
+  <p>Los 90 días solo se refieren a tu preferencia en este navegador. <a href="https://www.facebook.com/privacy/policies/cookies/">Cookies de Meta</a>.</p>
   <h2>Cambiar tu decisión</h2>
   <p>En «Configurar cookies» al pie de cada página puedes retirar uno o ambos permisos. Detendremos las próximas mediciones y, si es necesario, recargaremos la página. Intentaremos borrar las cookies de Meta accesibles desde este sitio. Las demás puedes gestionarlas desde el navegador. El cambio no deshace las transmisiones anteriores.</p>
   <a href={path('privacidad')}>Responsable, privacidad y ejercicio de derechos</a>

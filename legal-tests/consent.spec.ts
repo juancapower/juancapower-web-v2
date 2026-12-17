@@ -80,6 +80,36 @@ for(const days of [89,90]){
   });
 }
 
+test('Las preferencias explican los dos destinos y separan los plazos de conservación',async({page})=>{
+  const calls=await providers(page);
+  await page.goto(base+'cookies/');
+  const policy=page.locator('main');
+  await expect(policy).toContainText('Metricool Software, S.L. (España)');
+  await expect(policy).toContainText('36 horas');
+  await expect(policy).toContainText('Meta Platforms, Inc. (Estados Unidos)');
+  await expect(policy).toContainText('hasta dos años');
+  await expect(policy).toContainText('90 días');
+  await policy.locator('[data-cookie-settings]').click();
+  await expect(page.locator('#cookie-analytics')).toContainText('España');
+  await expect(page.locator('#cookie-advertising')).toContainText('Estados Unidos');
+  await expect(page.locator('#consent-form input:checked')).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
+
+test('Una página permitida no comparte rutas de procedencia privadas',async({page,baseURL})=>{
+  const calls=await providers(page);
+  await seed(page);
+  for(const source of ['test-power4/','contacto/','libro-de-reclamaciones/','coaching/?dato=privado']){
+    const referer=new URL(base+source,baseURL).href;
+    await page.goto(base+'sobre-mi/',{referer});
+    expect(await page.evaluate(()=>document.referrer)).toBe(referer);
+    await expect(page.locator('script[src*="metricool"],script[src*="facebook"]')).toHaveCount(0);
+    expect(calls).toEqual([]);
+  }
+  await page.goto(base+'sobre-mi/',{referer:new URL(base+'coaching/',baseURL).href});
+  await expect.poll(()=>calls.length).toBe(4);
+});
+
 test('No banner over the Mapa and no tracking after opt-in there',async({page})=>{
   const calls=await providers(page);
   await page.goto(base+'test-power4/');

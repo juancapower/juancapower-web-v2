@@ -22,14 +22,22 @@ if(root){
    }catch{/* Unavailable or invalid storage never grants permission. */}
  };
  let choice=read();let analyticsLoaded=false;let advertisingLoaded=false;
+ const base=root.dataset.base!;
+ const measuredPaths=new Set(['','coaching/','comunidad/','conversaciones-que-despiertan/','sobre-mi/'].map(route=>base+route));
+ // Third-party scripts can read document.referrer even with no-referrer on the script tag.
+ const safeReferrer=()=>{
+  if(!document.referrer)return true;
+  try{
+   const from=new URL(document.referrer);
+   return !/[?#]/.test(from.href) && !from.username && !from.password
+    && (from.origin===location.origin ? measuredPaths.has(from.pathname) : from.pathname==='/');
+  }catch{return false}
+ };
  const safe=()=>{
-  const base=root.dataset.base!;
-  const relative=location.pathname.slice(base.length);
-  return location.pathname.startsWith(base)
-    && ['','coaching/','comunidad/','conversaciones-que-despiertan/','sobre-mi/'].includes(relative)
+  return measuredPaths.has(location.pathname)
     // The Home video dialogs use button-only forms to close the player.
     && !document.querySelector('main input, main textarea, main select, main [contenteditable], main iframe')
-    && !location.search && !location.hash && !/[?#]/.test(document.referrer);
+    && !location.search && !location.hash && safeReferrer();
  };
  const script=(src:string,onload:()=>void)=>{const el=document.createElement('script');el.src=preview ? '/__test/providers/'+src.slice('https://'.length) : src;el.async=true;el.referrerPolicy='no-referrer';el.onload=onload;document.head.append(el)};
  const load=()=>{if(!enabled||!safe()||!choice)return;

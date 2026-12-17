@@ -11,9 +11,17 @@ Ejecuta `npm run build:legal-preview` y después `node backend/preview-server.mj
 - Por defecto no se activa ninguna categoría. La preferencia local de aceptar o rechazar caduca a los 90 días. Cambiar la versión invalida las elecciones previas. El aviso de prueba no autoriza producción.
 - Las autorizaciones del Mapa, solicitudes y comunicaciones comerciales son independientes. El objeto de preferencias solo contiene versión, instante y dos valores booleanos. No acredita por sí solo un registro histórico de consentimientos.
 
-## Pendientes antes de cualquier publicación
+## Revisión del 17 de diciembre de 2026
 
-1. Verificar con los contratos vigentes los destinatarios, ubicación, transferencias, garantías, plazos de conservación y cookies efectivas de cada proveedor. Los 90 días solo describen la elección del visitante en este navegador. Revisar si corresponde actualizar la inscripción y cómo acreditar el consentimiento. Consultar el [Reglamento de la Ley 29733, arts. 4 a 6 y 10](https://cdn.www.gob.pe/uploads/document/file/7568330/6426760-decreto-supremo-n-016-2024-jus-reglamento-de-la-ley-n-29733-ley-de-proteccion-de-datos-personales-publicado-nov-2024.pdf#page=6).
+Se verificaron en la modificación del banco de usuarios web las dos finalidades independientes, los dos destinatarios adicionales y la exclusión de formularios, datos de contacto y resultados del Mapa. El alcance de medición se limita a JuanCa Power. Los justificantes se conservan fuera del repositorio.
+
+La vista de prueba distingue la preferencia local de 90 días, el límite de 36 horas para la IP identificable del rastreador de [Metricool](https://metricool.com/legal-terms/) y el máximo de dos años para los datos de eventos según las [condiciones de Meta](https://www.facebook.com/legal/technology_terms). La aprobación del alcance de medición no sustituye la elección individual de cada visitante.
+
+Si el navegador comunica una ruta interna excluida, una dirección con parámetros o una ruta externa detallada como procedencia, se omite la medición de la visita de destino. El servidor de prueba simula ambos proveedores. La validación de los paneles reales es independiente.
+
+## Pendientes antes de activar la medición
+
+1. Contrastar los contratos vigentes y las garantías de transferencia con los destinos declarados. Documentar cómo acreditar la decisión de cada visitante y comprobar qué cookies se crean. Consultar el [Reglamento de la Ley 29733, arts. 4 a 6, 9, 10 y 18 a 21](https://www.sat.gob.pe/TransparenciaV3/Portals/0/Docs/NormasOtrasEntidades/DecretoSupremo016-2024-JUS_ReglamentoLey29733_LeyProteccionDatosPersonales.pdf#page=13).
 2. Revisar el texto aprobado en Privacidad y Cookies. Confirmar la configuración de los proveedores sin coincidencia avanzada ni eventos automáticos de formularios. Preparar una revisión independiente del workflow para pasar al build `TRACKING_PRIVACY_DISCLOSURE` con el texto aprobado, `PUBLIC_CONSENT_VERSION=cookies-2026-12-v1` y `TRACKING_LEGAL_APPROVED=1`. No se han agregado al workflow en esta revisión.
 3. Tras autorización, comprobar en el dominio canónico con navegadores limpios que solo se registre una visita por proveedor aceptado. Verificar rechazo, retirada, navegación, recarga, dos pestañas y exclusiones en la red del navegador y en los paneles de los proveedores. No utilizar datos de participantes.
 4. Para detener nuevas cargas, retirar el indicador de aprobación, reconstruir, publicar y verificar la ausencia del gestor y de solicitudes a proveedores en una sesión nueva. No reutilizar la versión si cambian los fines.

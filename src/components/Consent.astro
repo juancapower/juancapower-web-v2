@@ -7,7 +7,7 @@ import '../styles/consent.css';
   <section id="consent-banner" class="consent-banner" aria-labelledby="cookie-title" hidden>
     <div>
       <h2 id="cookie-title">Tú eliges tus cookies</h2>
-      <p>Con tu permiso, Metricool mide visitas y Meta Pixel mide anuncios. Puedes cambiar tu elección en cualquier momento. La recordamos {config.days} días. <a href={path('cookies')}>Más información</a></p>
+      <p>Tú decides si compartes datos de navegación con Metricool (España) para medir visitas y con Meta (Estados Unidos) para medir anuncios. Puedes elegir por separado y cambiar tu decisión en cualquier momento. La recordamos {config.days} días. <a href={path('cookies')}>Más información</a></p>
     </div>
     <div class="consent-actions">
       <button type="button" data-consent="all">Aceptar</button>
@@ -20,9 +20,9 @@ import '../styles/consent.css';
     <p id="consent-environment"></p>
     <form method="dialog" id="consent-form">
       <label><input type="checkbox" name="analytics" aria-describedby="cookie-analytics" /> Analítica · Metricool</label>
-      <p id="cookie-analytics">Ayuda a saber qué páginas se visitan.</p>
+      <p id="cookie-analytics">Metricool Software, S.L. (España) recibe la página visitada y datos técnicos como tu IP para elaborar estadísticas.</p>
       <label><input type="checkbox" name="advertising" aria-describedby="cookie-advertising" /> Publicidad · Meta Pixel</label>
-      <p id="cookie-advertising">Permite a Meta relacionar visitas con anuncios mediante identificadores del navegador.</p>
+      <p id="cookie-advertising">Meta Platforms, Inc. (Estados Unidos) puede relacionar la visita con anuncios mediante identificadores del navegador.</p>
       <p>El Mapa POWER 4 y los formularios quedan fuera. Puedes cambiar tu elección desde el pie de página. Retirar el permiso detiene las próximas mediciones y puede recargar la página.</p>
       <a href={path('cookies')}>Ver política de cookies</a> · <a href={path('privacidad')}>Privacidad y derechos</a>
       <div class="consent-actions">
