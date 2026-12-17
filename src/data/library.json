@@ -2,6 +2,22 @@
   "version": "biblioteca-v1",
   "consent": "Autorizo a JuanCa Power a usar mi nombre y correo para enviarme este PDF mediante Brevo y avisar de mi solicitud a hola@juancapower.com. No me suscribe a publicidad.",
   "items": {
+    "smart": {
+      "title": "Objetivos SMART",
+      "author": "JuanCa Power",
+      "file": "Objetivos-SMART-JuanCa-Power.pdf",
+      "pages": 14,
+      "cover": "images/smart-juancapower.webp",
+      "exercise": "Elige una meta que te entusiasme. Antes de ponerle una fecha, escribe por qué la elegirías aunque nadie se enterara de que la lograste."
+    },
+    "abundancia": {
+      "title": "Los 4 pilares de la abundancia",
+      "author": "JuanCa Power",
+      "file": "Los-4-pilares-de-la-abundancia-JuanCa-Power.pdf",
+      "pages": 15,
+      "cover": "images/abundancia-juancapower.webp",
+      "exercise": "En la página 3, elige el pilar que más atención te pide hoy. Prueba su ejercicio y anota una acción pequeña que puedas repetir mañana."
+    },
     "kit": {
       "title": "Kit de Marca Personal",
       "author": "JuanCa Power",

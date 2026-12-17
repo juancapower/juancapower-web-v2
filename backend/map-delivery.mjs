@@ -5,6 +5,7 @@ import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
 import mapNotice from '../src/data/map-delivery.json' with {type:'json'};
 import library from '../src/data/library.json' with {type:'json'};
 import {libraryReader, libraryOwner} from './library-email.mjs';
+import {readAttachment} from './library-assets.mjs';
 import {countFailure, verifyForm} from './form-verification.mjs';
 
 const owner = 'hola@juancapower.com';
@@ -40,11 +41,13 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       env.LIVE_SENDS_ENABLED!=='true' || !releaseAvailable(gate) || !recipientAllowed(gate,owner))
     return reply(503,{error:'DISABLED'});
   if (!env.DB || !env.BREVO_API_KEY || !env.TURNSTILE_SECRET || !(env.HMAC_SECRET?.length>=32) ||
-      (book ? !env.RESOURCE_FILES?.[resource]?.startsWith('JVBERi0') : env.BREVO_LIST_ID!=='15') ||
+      (!book && env.BREVO_LIST_ID!=='15') ||
       !Number.isInteger(days) || days<1 || days>3650)
     return reply(503,{error:'NOT_CONFIGURED'});
-  if (request.method==='GET' && gate.CONTROLLED_TEST_ONLY==='false')
+  if (request.method==='GET' && gate.CONTROLLED_TEST_ONLY==='false') {
+    if (book && !await readAttachment(env,resource).catch(()=>null)) return reply(503,{error:'NOT_CONFIGURED'});
     return reply(200,{status:'READY',version:notice.version,resource});
+  }
   if (request.method!=='POST') return reply(405,{error:'METHOD'});
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')) return reply(415,{error:'JSON_REQUIRED'});
   const length=Number(request.headers.get('Content-Length'));
@@ -72,6 +75,8 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
     if (await limited(['ip',request.headers.get('CF-Connecting-IP')],10*minute,10)) return reply(429,{error:'RATE'});
     phase='verify';
     if (!await verifyForm(env,fetcher,data.token,action,request.headers.get('Origin'))) return reply(403,{error:'ANTISPAM'});
+    const content=book ? await readAttachment(env,resource) : null;
+    if(book && !content) return reply(503,{error:'NOT_CONFIGURED'});
     phase='ledger';
     // Also expire old receipts on normal traffic if the scheduled job is delayed.
     await db.prepare("DELETE FROM requests WHERE ledger_expires<? AND id LIKE ?").bind(now,namespace+'%').run();
@@ -90,7 +95,7 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
     }
     const since=existing?.created??now;
     phase='pdf';
-    const pdf=book ? [{name:book.file,content:env.RESOURCE_FILES[resource]}] :
+    const pdf=book ? [{name:book.file,content}] :
       [{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
     const tasks=book ? [
       ['reader','owner',()=>send(email,libraryReader(name,book),pdf)],

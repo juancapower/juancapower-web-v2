@@ -7,9 +7,9 @@ import Arrow from '../components/presence/Arrow.astro';
 import { resources } from '../data/resources';
 import { path } from '../data/site';
 ---
-<Platform title="Recursos gratuitos de coaching y marca personal" description="Explora tu Mapa POWER 4, conoce el Kit de Marca Personal y recibe por correo la guía de Power Digital para crear contenido.">
+<Platform title="Recursos gratuitos de coaching y marca personal" description="Explora tu Mapa POWER 4 y recibe guías gratuitas por correo sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
   <Collection label="Recursos gratuitos" title="Una idea útil." accent="Un paso posible."
-    intro="Explora tu momento actual, define qué aporta tu marca personal o convierte una idea en contenido para tus redes."
+    intro="Descubre qué pilar cuidar, convierte una meta en acciones o empieza a compartir lo que sabes."
     photo="images/juanca-taller.webp" width={1000} height={750} alt="JuanCa Power durante una actividad con Caja Arequipa en Piura"
     section="biblioteca" action="Ver los recursos" more="Ver la guía de contenido" moreUrl="#guia">
     <div class="library">
@@ -34,7 +34,8 @@ import { path } from '../data/site';
               </>
             ) : (
               <>
-                <button class="presence-button" type="button" aria-haspopup="dialog" aria-controls={'pdf-' + resource.id}>
+                <button class="presence-button" type="button" aria-haspopup="dialog" aria-controls={'pdf-' + resource.id}
+                  aria-label={(resource.id === 'kit' ? 'Recibir el kit gratis' : 'Recibir la guía gratis') + ' · ' + resource.title}>
                   {resource.id === 'kit' ? 'Recibir el kit gratis' : 'Recibir la guía gratis'} <Arrow />
                 </button>
                 <div class="meta">
@@ -88,6 +89,11 @@ import { path } from '../data/site';
   .meta a { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; }
   .meta a:hover { text-decoration-thickness: 2px; }
   @media (min-width: 1100px) {
+    .library { grid-template-columns: repeat(6, minmax(0,1fr)); }
+    .library article { grid-column: span 2; }
+    .library article:nth-last-child(-n+2) { grid-column: span 3; }
+    #smart .book { background: linear-gradient(140deg,#f6efe2,#cfbda5); }
+    #abundancia .book { background: linear-gradient(140deg,#e3eaff,#a0b4da); }
     .copy .meta { min-height: 60px; }
   }
   @media (min-width: 701px) and (max-width: 1099px) {

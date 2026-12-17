@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHandler} from './worker.mjs';
 import {testDatabase,testEnv} from './testing.mjs';
 import library from '../src/data/library.json' with {type:'json'};
+import {readFile} from 'node:fs/promises';
 
 const owner='hola@juancapower.com';
 const form=()=>({name:'Lucía Díaz',email:'lucia@example.invalid',permission:true,version:library.version,id:crypto.randomUUID(),token:'synthetic'});
@@ -10,7 +11,7 @@ function fixture(){
   const {db,sql}=testDatabase();
   const env={...testEnv(db),CAPTURE_ENABLED:'false',LIVE_SENDS_ENABLED:'true',RESOURCES_PDF_ENABLED:'true',
     RESOURCES_PRIVACY_VERSION:library.version,RESOURCES_LEDGER_DAYS:'1',RESOURCES_CONTROLLED_TEST_ONLY:'false',
-    RESOURCE_FILES:{kit:btoa('%PDF-1.7 test-kit'),guia:btoa('%PDF-1.7 test-guide')},TURNSTILE_SECRET:'unit-test'};
+    RESOURCE_FILES:Object.fromEntries(Object.keys(library.items).map(key=>[key,btoa('%PDF-1.7 test-'+key)])),TURNSTILE_SECRET:'unit-test'};
   const calls=[], mock={action:'resource_pdf',hostname:'127.0.0.1'};
   const handler=createHandler({fetcher:async(url,opts)=>{
     if(url.endsWith('siteverify'))return Response.json({success:true,action:mock.action,hostname:mock.hostname});
@@ -50,6 +51,24 @@ for (const [key, book] of Object.entries(library.items)) test(key+' delivers onc
   assert.equal(row.state,'done');
   assert.equal(JSON.parse(row.consent).resource,key);
   assert.doesNotMatch(JSON.stringify(row),/Lucía|lucia@example|JVBER/);
+});
+
+test('asset binding fails closed and never exposes documents on direct paths',async()=>{
+  const config=JSON.parse(await readFile(new URL('wrangler.jsonc',import.meta.url),'utf8'));
+  assert.equal(config.assets.run_worker_first,true);
+  const {call,env,calls}=fixture();
+  const reads=[];
+  env.LIBRARY={fetch:async url=>{reads.push(url);return new Response('%PDF-1.7 wrong file')}};
+  for (const key of Object.keys(library.items)) {
+    const direct=await createHandler()(new Request('https://worker.invalid/'+key+'.pdf',{headers:{Origin:env.ALLOWED_ORIGINS}}),env);
+    assert.equal(direct.status,404);
+  }
+  assert.equal((await call('smart',{...form(),permission:false})).http,400);
+  assert.deepEqual(reads,[]);
+  assert.equal((await call('smart')).http,503);
+  assert.equal((await call('abundancia',form())).http,503);
+  assert.deepEqual(reads,['https://library.invalid/smart.pdf','https://library.invalid/abundancia.pdf']);
+  assert.deepEqual(calls,[]);
 });
 
 test('library rejects invalid input, unintended recipients, wrong scope and missing files',async()=>{
