@@ -1,5 +1,6 @@
 import { BrevoAdapter } from './brevo.mjs';
 import { recipientAllowed, releaseAvailable } from './release-gate.mjs';
+import {countFailure, verifyForm} from './form-verification.mjs';
 
 const fields = {
   name: 120, organization: 140, email: 254, activity: 20, goal: 1500,
@@ -41,6 +42,7 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) return reply(415, {error:'JSON_REQUIRED'});
   const size = Number(request.headers.get('Content-Length'));
   if (!size || size > 12288) return reply(413, {error:'SIZE'});
+  let phase='rate';
   try {
     const data = await request.json().catch(() => null);
     if (!valid(data, orientation)) return reply(400, {error:'INVALID'});
@@ -50,13 +52,9 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
     const rate = await env.DB.prepare('INSERT INTO limits(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count')
       .bind(key,now+600000).first();
     if (rate.count > 5) return reply(429, {error:'RATE_LIMIT'});
-    const verification = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method:'POST', body:new URLSearchParams({secret:env.TURNSTILE_SECRET, response:data.token}),
-      signal:AbortSignal.timeout(5000),
-    });
-    const check = await verification.json();
-    if (!verification.ok || !check.success || check.action !== action ||
-        check.hostname !== new URL(request.headers.get('Origin')).hostname) return reply(403, {error:'ANTISPAM'});
+    phase='verify';
+    if (!await verifyForm(env,fetcher,data.token,action,request.headers.get('Origin'))) return reply(403,{error:'ANTISPAM'});
+    phase='notification';
     const lines = orientation ? [
       'Solicitud de orientación POWER 4', data.name, data.email, data.phone,
     ] : [
@@ -74,7 +72,8 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
     });
     if (!response?.messageId) return reply(502, {error:'UNCONFIRMED'});
     return reply(200, {state:'accepted'});
-  } catch {
+  } catch (err) {
+    if (phase!=='verify') await countFailure(env,action,phase+'-'+(err.providerStatus || 'unknown'));
     return reply(503, {error:'UNAVAILABLE'});
   }
 }
