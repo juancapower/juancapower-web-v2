@@ -46,7 +46,7 @@ const media = path() + 'media/juancapower/presentacion-v4';
   const seen = 'juancapower.welcome.v1';
 
   function firstVisit() {
-    if (location.hash || window.top !== window || document.querySelector('dialog[open], #consent-root[data-preview="true"], #consent-root[data-enabled="true"]')) return false;
+    if (location.hash || window.top !== window || document.querySelector('dialog[open], #consent-root[data-preview="true"]')) return false;
     try {
       if (sessionStorage.getItem(seen)) return false;
       sessionStorage.setItem(seen, '1');

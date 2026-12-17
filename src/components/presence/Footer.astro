@@ -1,6 +1,7 @@
 ---
 import { path, socialProfiles } from '../../data/site';
 import { leanRelease } from '../../data/release';
+import { consentConfig } from '../../data/legal';
 import { socialIcons } from '../../data/social-icons';
 import QuickWhatsApp from '../QuickWhatsApp.astro';
 
@@ -46,7 +47,7 @@ const year = new Date().getUTCFullYear();
     <div class="footer-bottom">
       <nav class="footer-legal" aria-label="Información legal">
         {legal.map(([url, label]) => <a href={path(url)}>{label}</a>)}
-        {!leanRelease && <button type="button" data-cookie-settings>Configurar cookies</button>}
+        {(!leanRelease || consentConfig.enabled) && <button type="button" data-cookie-settings>Configurar cookies</button>}
       </nav>
       <p class="footer-copyright">© {year} JuanCa Power.</p>
       {!leanRelease && <p class="footer-note">Staging · Validación previa al lanzamiento.</p>}

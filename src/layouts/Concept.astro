@@ -2,6 +2,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/presence.css';
 import Consent from '../components/Consent.astro';
+import { consentConfig } from '../data/legal';
 import Footer from '../components/presence/Footer.astro';
 import Presentacion from '../components/presence/Presentacion.astro';
 import { leanRelease } from '../data/release';
@@ -79,7 +80,7 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
   {showReview && <div class="review-strip"><span>A APROBADA · GALERÍA EN REVISIÓN</span><a href={path('conceptos')}>Revisión y archivo <span aria-hidden="true">↗</span></a></div>}
   <slot />
   {product && welcomeOnly && <Presentacion welcomeOnly />}
-  {product && <><Footer />{!leanRelease && <Consent />}</>}
+  {product && <><Footer />{(!leanRelease || consentConfig.enabled) && <Consent />}</>}
 </body>
 </html>
 <script>

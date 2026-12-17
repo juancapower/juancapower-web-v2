@@ -26,7 +26,14 @@ if (process.env.GO_LIVE_LEAN === '1') {
       throw new Error('Approve the map retention notice before publishing.');
     }
   }
-  for (const key of ['CONSENT_PREVIEW', 'POWER4_CAPTURE_PREVIEW', 'TRACKING_LEGAL_APPROVED', 'POWER4_CAPTURE_ENABLED', 'COMPLAINTS_ENABLED']) {
+  if (process.env.TRACKING_LEGAL_APPROVED === '1') {
+    const disclosure = process.env.TRACKING_PRIVACY_DISCLOSURE?.trim();
+    if (process.env.LEAN_REHEARSAL === '1' || process.env.PUBLIC_CONSENT_VERSION !== 'cookies-2026-12-v1'
+      || !disclosure || /pendiente|borrador|por confirmar|prueba/i.test(disclosure)) {
+      throw new Error('Tracking requires the reviewed version and approved provider disclosure.');
+    }
+  }
+  for (const key of ['CONSENT_PREVIEW', 'POWER4_CAPTURE_PREVIEW', 'POWER4_CAPTURE_ENABLED', 'COMPLAINTS_ENABLED']) {
     if (process.env[key] === '1') throw new Error(`GO_LIVE_LEAN cannot use ${key}.`);
   }
 }
