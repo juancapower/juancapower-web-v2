@@ -5,14 +5,14 @@ import services from '../data/services.json';
 
 const { orientation = false } = Astro.props;
 const enabled = orientation ? orientationLive : speakerLive;
-const action = orientation ? 'orientation' : 'speaker';
+const action = orientation ? 'contact' : 'speaker';
 const endpoint = new URL('/v1/' + action, services.power4.api).href;
 ---
 <section id="solicitud" aria-labelledby="evento-title">
   {orientation ? <div>
-    <p class="presence-kicker">COACHING POWER 4</p>
-    <h2 id="evento-title">¿Prefieres que te contacte?</h2>
-    <p>Déjame tus datos para conversar sobre lo que quieres trabajar en coaching. Este formulario no comparte las respuestas de tu mapa.</p>
+    <p class="presence-kicker">CONTACTO DIRECTO</p>
+    <h2 id="evento-title">¿En qué puedo ayudarte?</h2>
+    <p>Cuéntame qué tienes en mente. Te responderé por correo.</p>
     <a href="mailto:hola@juancapower.com">hola@juancapower.com</a>
   </div> : <div>
     <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
@@ -23,10 +23,16 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
   {(enabled || !leanRelease) && <form method="dialog" data-action={action} data-api={enabled ? endpoint : undefined}
     data-key={enabled ? services.power4.sitekey : undefined} autocomplete="off">
     {!enabled && <p class="demo">Vista previa local. Usa datos de ejemplo. La validación se realiza en tu navegador.</p>}
-    <label>Nombre y apellido<input name="name" required maxlength="120" autocomplete="name" /></label>
+    {!orientation && <label>Nombre y apellido<input name="name" required maxlength="120" autocomplete="name" /></label>}
     {!orientation && <label>Organización<input name="organization" required maxlength="140" autocomplete="organization" /></label>}
-    <label>Correo de contacto<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
-    {orientation ? <label class="wide">Teléfono o WhatsApp (opcional)<input name="phone" type="tel" maxlength="25" autocomplete="tel" /></label> : <>
+    <label class:list={{wide:orientation}}>Correo de contacto<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+    {orientation ? <>
+      <label class="wide">Mensaje<textarea name="goal" required maxlength="1500" rows="4" placeholder="Escribe tu consulta aquí"></textarea></label>
+      <details class="wide optional-name">
+        <summary>Añadir mi nombre (opcional)</summary>
+        <input name="name" aria-label="Nombre" maxlength="120" autocomplete="name" />
+      </details>
+    </> : <>
     <label>Tipo de actividad<select name="activity" required>
       <option value="">Selecciona una opción</option><option>Conferencia</option><option>Taller</option><option>Otro</option>
     </select></label>
@@ -43,21 +49,23 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
       </div>
     </details></>}
     <label class="wide consent"><input type="checkbox" required name="permission" />
-      <span>Autorizo el uso de mis datos para responder a esta solicitud según la <a href={path('privacidad')} target="_blank" rel="noopener">política de privacidad</a>.</span>
+      <span>{orientation ? 'Autorizo el uso de mis datos para responder a mi consulta. ' : 'Autorizo el uso de mis datos para responder a esta solicitud según la '}<a href={path('privacidad')} target="_blank" rel="noopener">{orientation ? 'Privacidad' : 'política de privacidad'}</a>{!orientation && '.'}</span>
     </label>
     <div id="speaker-verification" class="wide"></div>
-    <button class="presence-button wide" type="submit" disabled>{enabled ? 'Enviar solicitud' : 'Validar solicitud de prueba'} →</button>
+    <button class="presence-button wide" type="submit" disabled>{enabled ? (orientation ? 'Enviar mensaje' : 'Enviar solicitud') : 'Validar solicitud de prueba'} →</button>
     <p class="wide" role="status" tabindex="-1"></p>
   </form>}
 </section>
 <script>
   const form = document.querySelector<HTMLFormElement>('#solicitud form');
   if (form) {
-    const submit = form.querySelector('button')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const status = form.querySelector<HTMLElement>('[role=status]')!;
     const endpoint = form.dataset.api;
     const action = form.dataset.action;
-    const fallback = action === 'orientation' ? 'Escribe a hola@juancapower.com.' : 'Puedes consultar por WhatsApp.';
+    const contact = action === 'contact';
+    const fallback = contact ? 'Escribe a hola@juancapower.com.' : 'Puedes consultar por WhatsApp.';
+    let sending = false;
     let token = '';
     let resetChallenge: (() => void) | undefined;
     function message(text: string) {
@@ -74,7 +82,7 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
         if (!widget) return message('No se pudo cargar la verificación. ' + fallback);
         const render = () => widget.render(form.querySelector<HTMLElement>('#speaker-verification')!, {
           sitekey:form.dataset.key, action, size:'flexible',
-          callback: (value:string) => { token = value; submit.disabled = false; },
+          callback: (value:string) => { token = value; submit.disabled = sending; },
           'expired-callback': () => { token = ''; submit.disabled = true; },
           'error-callback': () => { token = ''; submit.disabled = true; message('Verifica tu conexión. ' + fallback); },
         });
@@ -86,12 +94,12 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
       };
       document.head.append(script);
     }
-    form.addEventListener('input', () => { status.textContent = ''; });
+    form.addEventListener('input', () => { if (!sending) status.textContent = ''; });
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (submit.disabled) return;
+      if (sending || submit.disabled) return;
       const fields = Object.fromEntries(new FormData(form));
-      const required = action === 'orientation' ? ['name'] : ['name','organization','goal'];
+      const required = contact ? ['goal'] : ['name','organization','goal'];
       if (required.some(key => !String(fields[key] ?? '').trim())) {
         message('Completa los campos obligatorios sin dejar espacios en blanco.');
         return;
@@ -100,20 +108,22 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
         message('Datos de ejemplo validados. Esta prueba no envió la solicitud.');
         return;
       }
+      sending = true;
       submit.disabled = true;
-      status.textContent = 'Enviando solicitud…';
+      status.textContent = contact ? 'Enviando tu mensaje…' : 'Enviando solicitud…';
       try {
         delete fields['cf-turnstile-response'];
         const response = await fetch(endpoint, {
           method: 'POST', headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({...fields, token}), signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({...fields, token}), signal: AbortSignal.timeout(contact ? 25000 : 15000),
         });
         if (!response.ok || (await response.json()).state !== 'accepted') throw new Error();
         form.reset();
-        message('Solicitud enviada a JuanCa Power. La fecha queda pendiente de coordinación.');
+        message(contact ? 'Gracias por escribirme. Tu mensaje se envió correctamente.' : 'Solicitud enviada a JuanCa Power. La fecha queda pendiente de coordinación.');
       } catch {
         message('No pudimos confirmar el envío. Conservamos tus respuestas en esta página. ' + fallback);
       } finally {
+        sending = false;
         token = '';
         resetChallenge?.();
       }
@@ -132,6 +142,11 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
   label,summary { font-weight:700; font-size:.94rem; }
   input,select,textarea { display:block; width:100%; min-width:0; margin-top:8px; min-height:48px; font:inherit; font-weight:400; font-size:1rem; border:1px solid #777e8e; border-radius:5px; padding:10px; background:#fff; color:#0b0d17; }
   .consent { display:flex; align-items:start; gap:10px; font-weight:500; line-height:1.55; }
+  [data-action="contact"] .consent { font-size:.875rem; color:#424b60; cursor:pointer; min-height:44px; align-items:center; }
+  [data-action="contact"] .consent input { cursor:pointer; margin:0; }
+  [data-action="contact"] textarea { border-radius:8px; resize:vertical; min-height:100px; line-height:1.5; }
+  .optional-name summary { cursor:pointer; color:#263fae; font-size:.875rem; padding-block:6px; }
+  [data-action="contact"] { gap:12px; }
   input[type=checkbox] { margin:2px 0; flex:0 0 20px; min-height:20px; }
   form :focus-visible { outline:3px solid #304bcf; outline-offset:3px; }
   button.presence-button { justify-content:center; font-weight:700; background:#344fd4; }

@@ -7,18 +7,22 @@ const fields = {
   phone: 25, date: 10, mode: 20, city: 100, audience: 7, budget: 60,
 };
 
-function valid(data, orientation) {
+function valid(data, action) {
   if (!data || typeof data !== 'object' || data.permission !== 'on' ||
       typeof data.token !== 'string' || !data.token || data.token.length > 2048) return false;
   for (const [key, value] of Object.entries(data)) {
     if (key === 'permission' || key === 'token') continue;
-    if (orientation && !['name','email','phone'].includes(key)) return false;
+    if (action === 'contact' && !['name','email','goal'].includes(key)) return false;
+    if (action === 'orientation' && !['name','email','phone'].includes(key)) return false;
     if (!Object.hasOwn(fields, key) || typeof value !== 'string' || value.length > fields[key]) return false;
     if (key !== 'goal' && /[\r\n]/.test(value)) return false;
   }
-  if (!data.name?.trim() || typeof data.email !== 'string' ||
+  if (typeof data.email !== 'string' ||
       !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email)) return false;
-  if (orientation) return true;
+  if (action === 'contact') return !!data.goal?.trim() &&
+    !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(data.goal + (data.name || '') + data.email);
+  if (!data.name?.trim()) return false;
+  if (action === 'orientation') return true;
   return data.organization?.trim() && data.goal?.trim() &&
     ['Conferencia', 'Taller', 'Otro'].includes(data.activity) &&
     (!data.mode || ['Virtual', 'Presencial'].includes(data.mode)) &&
@@ -27,14 +31,20 @@ function valid(data, orientation) {
 }
 
 export async function speakerRequest(request, env, fetcher, reply, hmac) {
-  const orientation = new URL(request.url).pathname === '/v1/orientation';
-  const action = orientation ? 'orientation' : 'speaker';
-  const enabled = orientation ? env.ORIENTATION_ENABLED : env.SPEAKER_ENABLED;
+  const action = new URL(request.url).pathname.slice('/v1/'.length);
+  const orientation = action === 'orientation';
+  const contact = action === 'contact';
+  const enabled = action === 'speaker' ? env.SPEAKER_ENABLED : env.ORIENTATION_ENABLED;
   if (enabled !== 'true' || env.PRIVACY_APPROVED !== 'true' ||
       env.LIVE_SENDS_ENABLED !== 'true' || !releaseAvailable(env)) return reply(503, {error:'DISABLED'});
   if (!env.DB || !env.BREVO_API_KEY || !env.TURNSTILE_SECRET || !env.PRIVACY_VERSION ||
       !env.HMAC_SECRET || env.HMAC_SECRET.length < 32) return reply(503, {error:'NOT_CONFIGURED'});
   if (/^(PENDING|DRAFT|TEST)/i.test(env.PRIVACY_VERSION)) return reply(503, {error:'PRIVACY_PENDING'});
+  const list = Number(env.BREVO_CONTACT_LIST_ID);
+  if (contact && (!Number.isSafeInteger(list) || list < 1 ||
+      [Number(env.BREVO_LIST_ID),Number(env.BREVO_MARKETING_LIST_ID),15,16,18].includes(list))) {
+    return reply(503,{error:'NOT_CONFIGURED'});
+  }
   if (request.method === 'GET' && env.CONTROLLED_TEST_ONLY === 'false') {
     return reply(200, {status:'READY', action});
   }
@@ -45,7 +55,7 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
   let phase='rate';
   try {
     const data = await request.json().catch(() => null);
-    if (!valid(data, orientation)) return reply(400, {error:'INVALID'});
+    if (!valid(data, action)) return reply(400, {error:'INVALID'});
     if (!recipientAllowed(env, data.email)) return reply(403, {error:'CONTROLLED_ONLY'});
     const now = Date.now();
     const key = await hmac(action + ':' + request.headers.get('CF-Connecting-IP') + ':' + Math.floor(now/600000), env.HMAC_SECRET);
@@ -54,8 +64,20 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
     if (rate.count > 5) return reply(429, {error:'RATE_LIMIT'});
     phase='verify';
     if (!await verifyForm(env,fetcher,data.token,action,request.headers.get('Origin'))) return reply(403,{error:'ANTISPAM'});
+    const brevo = new BrevoAdapter(env,fetcher);
+    if (contact) {
+      // A list membership is enough for follow-up. Never overwrite a shared profile.
+      phase='contact';
+      const result = await brevo.post('contacts', {
+        email:data.email, listIds:[list], updateEnabled:true, forceMerge:false,
+      });
+      if (result !== null && !result?.id) return reply(502,{error:'UNCONFIRMED'});
+    }
     phase='notification';
-    const lines = orientation ? [
+    const lines = contact ? [
+      'Consulta desde juancapower.com/contacto/', data.name?.trim(), data.email,
+      'Mensaje', data.goal.trim(), '—',
+    ] : orientation ? [
       'Solicitud de orientación POWER 4', data.name, data.email, data.phone,
     ] : [
       'Solicitud de ' + data.activity, data.organization, data.name, data.email, data.phone,
@@ -65,9 +87,9 @@ export async function speakerRequest(request, env, fetcher, reply, hmac) {
     ];
     lines.push('Contacto autorizado el ' + new Date(now).toISOString() + ' · ' + env.PRIVACY_VERSION);
     const email = 'hola@juancapower.com';
-    const response = await new BrevoAdapter(env,fetcher).post('smtp/email', {
+    const response = await brevo.post('smtp/email', {
       sender: {name:'JuanCa Power', email}, to:[{email}], replyTo:{email:data.email},
-      subject:orientation ? 'Solicitud de orientación POWER 4' : 'Solicitud de conferencia o taller',
+      subject:contact ? 'Nueva consulta web · JuanCa Power' : orientation ? 'Solicitud de orientación POWER 4' : 'Solicitud de conferencia o taller',
       textContent:lines.filter(Boolean).join('\n'),
     });
     if (!response?.messageId) return reply(502, {error:'UNCONFIRMED'});
