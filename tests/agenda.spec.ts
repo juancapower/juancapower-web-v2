@@ -28,10 +28,23 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const calendar = page.locator('#booking-calendar');
     await expect(calendar).toHaveAttribute('src', source.href);
     await expect(calendar).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await expect(calendar).toHaveAccessibleDescription(/zona horaria.*Meet.*Google recibe/);
+    const help=page.locator('.booking-help');
+    await help.locator('summary').press('Enter');
+    const support=help.getByRole('link');
+    await expect(support).toBeVisible();
+    await expect(support).toHaveAttribute('href','/juancapower-web-v2/contacto/#solicitud');
+    await expect(help).toContainText('antes de reservar otra');
+    const chat=new URL((await page.getByRole('link',{name:'Escríbeme por WhatsApp'}).getAttribute('href'))!);
+    expect(chat.origin+chat.pathname).toBe('https://wa.me/51963335717');
+    expect(chat.searchParams.get('text')).toContain('horario');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator('#calendar-privacy a')).toHaveAttribute('href', '/juancapower-web-v2/privacidad/');
     if (width === 390 || width === 1440) {
       const results = await new AxeBuilder({page}).include('main').exclude('iframe').analyze();
       expect(results.violations).toEqual([]);
+      await help.screenshot({path:info.outputPath(`ayuda-${width}.png`)});
+      await page.locator('.toolbar').screenshot({path:info.outputPath(`encabezado-${width}.png`)});
       await page.evaluate(() => window.scrollTo(0,0));
       await page.screenshot({path: info.outputPath(`agenda-${width}.png`)});
     }

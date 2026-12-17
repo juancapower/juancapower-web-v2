@@ -34,5 +34,18 @@ test('Programas, FAQ y orientación opcional', async ({page}) => {
   await page.locator('.coach-faq summary').first().press('Enter');
   await expect(page.locator('.coach-faq details').first()).toContainText('Es opcional');
   await expect(page.locator('.coach-faq details p').first()).toBeVisible();
+  const faq=page.locator('.coach-faq');
+  for (const [question,answer] of [
+    ['después de la orientación','no te compromete a contratar'],
+    ['pagar en cuotas','fechas de pago'],
+    ['cambiar o cancelar','cancelación y devolución'],
+    ['tratamiento psicológico','no sustituye la atención psicológica']
+  ]) {
+    const item=faq.locator('details').filter({hasText:question});
+    await item.locator('summary').press('Enter');
+    await expect(item.locator('p')).toBeVisible();
+    await expect(item.locator('p')).toContainText(answer);
+  }
+  await expect(faq.getByRole('link',{name:'Consultar las condiciones comerciales'})).toHaveAttribute('href','/juancapower-web-v2/terminos/');
   await expect(page.locator('.presence-close a')).toHaveAttribute('href',booking!);
 });
