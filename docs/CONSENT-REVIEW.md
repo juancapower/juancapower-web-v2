@@ -1,6 +1,6 @@
 # JUA-69 y JUA-37 · Revisión antes de activar medición
 
-El despliegue de producción sigue sin recibir las variables de activación. Hasta obtener la revisión del responsable se conserva el aviso de proveedores desactivados en la política, sin pedir permisos para una medición inexistente.
+El despliegue recibe la versión y la información de transferencias desde production.yml. Solo permite medición si la variable de repositorio TRACKING_LEGAL_APPROVED vale 1, el origen es el canónico y el visitante ha aceptado la categoría correspondiente. Sin esa variable la política indica que los proveedores están desactivados.
 
 ## Vista previa aislada
 
@@ -19,9 +19,9 @@ La vista de prueba distingue la preferencia local de 90 días, el límite de 36 
 
 Si el navegador comunica una ruta interna excluida, una dirección con parámetros o una ruta externa detallada como procedencia, se omite la medición de la visita de destino. El servidor de prueba simula ambos proveedores. La validación de los paneles reales es independiente.
 
-## Pendientes antes de activar la medición
+## Controles de publicación y retirada
 
-1. Contrastar los contratos vigentes y las garantías de transferencia con los destinos declarados. Documentar cómo acreditar la decisión de cada visitante y comprobar qué cookies se crean. Consultar el [Reglamento de la Ley 29733, arts. 4 a 6, 9, 10 y 18 a 21](https://www.sat.gob.pe/TransparenciaV3/Portals/0/Docs/NormasOtrasEntidades/DecretoSupremo016-2024-JUS_ReglamentoLey29733_LeyProteccionDatosPersonales.pdf#page=13).
-2. Revisar el texto aprobado en Privacidad y Cookies. Confirmar la configuración de los proveedores sin coincidencia avanzada ni eventos automáticos de formularios. Preparar una revisión independiente del workflow para pasar al build `TRACKING_PRIVACY_DISCLOSURE` con el texto aprobado, `PUBLIC_CONSENT_VERSION=cookies-2026-12-v1` y `TRACKING_LEGAL_APPROVED=1`. No se han agregado al workflow en esta revisión.
+1. La decisión afirmativa por categoría comprende la transferencia internacional indicada en el aviso. Revisar el [artículo 15.7 de la Ley 29733](https://www.smv.gob.pe/ConsultasP8/temp/Ley%20N.%C2%B0%2029733.%20Ley%20de%20protecci%C3%B3n%20de%20datos%20personales%20%28Actualizado%20Dic.%202024%29.pdf#page=10) y el [Reglamento, arts. 4 a 6, 9, 10 y 18 a 21](https://www.sat.gob.pe/TransparenciaV3/Portals/0/Docs/NormasOtrasEntidades/DecretoSupremo016-2024-JUS_ReglamentoLey29733_LeyProteccionDatosPersonales.pdf#page=13). El responsable debe conservar por versión el texto, pruebas de bloqueo, capturas y fecha del despliegue. La elección local tiene fecha y versión pero no puede reconstruirse si se borra el almacenamiento.
+2. Verificar el identificador de cada proveedor y mantener apagados los datos ampliados de productos, la coincidencia avanzada y los eventos automáticos de Meta. Sin formularios, parámetros de usuario ni audiencias configuradas por el sitio. El consentimiento para medición no autoriza envíos comerciales.
 3. Tras autorización, comprobar en el dominio canónico con navegadores limpios que solo se registre una visita por proveedor aceptado. Verificar rechazo, retirada, navegación, recarga, dos pestañas y exclusiones en la red del navegador y en los paneles de los proveedores. No utilizar datos de participantes.
-4. Para detener nuevas cargas, retirar el indicador de aprobación, reconstruir, publicar y verificar la ausencia del gestor y de solicitudes a proveedores en una sesión nueva. No reutilizar la versión si cambian los fines.
+4. Para detener nuevas cargas, fijar TRACKING_LEGAL_APPROVED en 0, ejecutar Publish lean production en main y verificar la ausencia del gestor y de solicitudes a proveedores en una sesión nueva. No reutilizar la versión si cambian los fines.
