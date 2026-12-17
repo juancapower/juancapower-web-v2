@@ -159,6 +159,23 @@ test('PDF orientativo funciona también con los cuatro índices iguales',()=>{
   assert.throws(()=>mapPdf('Andrés',[20,20,20,20]));
 });
 
+test('El Mapa editorial personaliza las tres páginas, la práctica y la agenda',()=>{
+  for(const [i,label] of ['Quiero cuidar','Mi primer paso será','Después de','Me siento'].entries()){
+    const totals=[15,15,15,15];
+    totals[i]=7;
+    const raw=Buffer.from(mapPdf('María Pérez',totals,Date.UTC(2026,11,18,2)),'base64');
+    const pdf=raw.toString('latin1');
+    const words=Array.from(pdf.matchAll(/<([0-9a-f]+)> Tj/g),m=>Buffer.from(m[1],'hex').toString('latin1'));
+    assert.ok(raw.length<600_000);
+    assert.equal(pdf.match(/\/Type \/Page\b/g).length,3);
+    assert.ok(pdf.includes('/URI (https://www.juancapower.com/agenda/)'));
+    for(const item of ['Para María','17 DE DICIEMBRE DE 2026',label,'Día 7','No miden tu bienestar ni son un diagnóstico.'])
+      assert.ok(words.includes(item),item);
+    assert.ok(words.some(s=>s.startsWith(['ESPÍRITU','MENTE','CUERPO','EMOCIÓN'][i])&&s.includes('NIVEL 2 DE 4')&&s.endsWith('EN CONSTRUCCIÓN')));
+    assert.ok(!words.join(' ').includes('Pérez'));
+  }
+});
+
 test('Cada parte de la casa presenta su índice y su nivel con los mismos límites que la leyenda',()=>{
   const expected=[1,1,1,1,2,2,2,3,3,3,4,4,4];
   for(let n=3;n<=15;n++){
