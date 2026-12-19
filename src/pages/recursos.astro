@@ -40,7 +40,7 @@ import { path } from '../data/site';
                 </button>
                 <div class="meta">
                   <p>PDF por correo · {resource.pages} páginas</p>
-                  {resource.id === 'guia' && <p>Un recurso de <a href={resource.authorUrl}>{resource.author}</a>.</p>}
+                  {'authorUrl' in resource && <p>Conoce <a href={resource.authorUrl}>Power Digital</a>.</p>}
                 </div>
               </>
             )}

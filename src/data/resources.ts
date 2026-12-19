@@ -20,14 +20,15 @@ export const resources = [
     width:640, height:960,
   },
   {
-    id:'kit', ...library.items.kit, kind:'Biblioteca original',
-    description:'Define tu mensaje, prepara tu primer video y elige entre cinco ideas para empezar a grabar.',
-    width:600, height:900,
+    id:'kit', ...library.items.kit, kind:library.items.kit.author,
+    description:'Define a quién ayudas, cuenta cómo lo aprendiste y escribe el guion de tu primer video de 30 segundos. Incluye cinco formas de empezar.',
+    width:1080, height:1620,
+    authorUrl:'https://powerdigital.pe/servicios/',
   },
   {
-    id:'guia', ...library.items.guia, kind:'Recurso gratuito · Power Digital',
-    description:'Convierte una situación cotidiana en un carrusel y un reel para Instagram o TikTok. Incluye un ejemplo paso a paso y un prompt de IA adaptable.',
-    width:680, height:850,
-    authorUrl:'https://powerdigital.pe/servicios',
+    id:'guia', ...library.items.guia, kind:library.items.guia.author,
+    description:'Convierte una pregunta de tu cliente en un video que puedes grabar hoy. Sigue un ejemplo paso a paso y prepara tu respuesta con una plantilla rellenable.',
+    width:1080, height:1620,
+    authorUrl:'https://powerdigital.pe/servicios/',
   },
 ] as const;

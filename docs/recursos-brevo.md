@@ -14,8 +14,8 @@ Guardar solo los cuatro originales en `.private/resources`, fuera de public y de
 | --- | --- |
 | `.private/resources/smart.pdf` | Objetivos SMART, 14 páginas. `74B98885148480962628DAE93ACBD88B8F1089FEE972FD5B1F8B568A5A612BEF` |
 | `.private/resources/abundancia.pdf` | Los 4 pilares de la abundancia, 15 páginas. `98E14F4E163B97CEDF974CB41E75B5E9A4A11FF2B780A74D7B2DB9908F4F3CAE` |
-| `.private/resources/kit.pdf` | Cuatro láminas originales de la biblioteca de JuanCa Power, exportadas a PDF. `498DF3B2C4D207256FEDBC987F42125E4756B65772E334B42C46D1D5F1F865B5` |
-| `.private/resources/guia.pdf` | Guía original de Power Digital de 12 páginas. `E21066C260F060F32C4F1178B1C718F3112296DA587E9CFD0CB1B202830B572F` |
+| `.private/resources/kit.pdf` | JuanCa Power × Power Digital · Kit-de-marca-personal.pdf, 8 páginas. `BC2BA0FEC1C7934574A19E63A992F0A5A026B8E30564DE5E6B954DFE4BAE7D90` |
+| `.private/resources/guia.pdf` | JuanCa Power × Power Digital · Contenido-que-conecta-Gratis.pdf, 7 páginas. `3B3051BACE9BBA3F9C69DF0F39803A371611D5E73D9981145D4F6F4B95DC01E9` |
 
 La guía de Power Digital estuvo publicada. Cambiar el recorrido actual no revoca copias, cachés ni el historial Git. Mantener una copia privada de los archivos antes de retirar el entorno local.
 

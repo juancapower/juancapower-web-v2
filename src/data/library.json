@@ -19,20 +19,20 @@
       "exercise": "En la página 3, elige el pilar que más atención te pide hoy. Prueba su ejercicio y anota una acción pequeña que puedas repetir mañana."
     },
     "kit": {
-      "title": "Kit de Marca Personal",
-      "author": "JuanCa Power",
-      "file": "Kit-de-Marca-Personal.pdf",
-      "pages": 4,
-      "cover": "images/kit-marca-cover.webp",
-      "exercise": "Abre la segunda página y completa la frase «Ayudo a…». Léela en voz alta. Si alguien te pregunta a qué te dedicas, ¿usarías esas mismas palabras?"
+      "title": "Kit de marca personal",
+      "author": "JuanCa Power × Power Digital",
+      "file": "Kit-de-marca-personal.pdf",
+      "pages": 8,
+      "cover": "images/kit-marca-cover.webp?v=59162f21",
+      "exercise": "En la página 3, completa «Ayudo a… a conseguir… compartiendo…». Lee la frase en voz alta y cambia las palabras que no usarías al conversar."
     },
     "guia": {
-      "title": "Crea contenido con propósito",
-      "author": "Power Digital",
-      "file": "Crea-contenido-con-proposito.pdf",
-      "pages": 12,
-      "cover": "images/guia-contenido-power-digital.webp",
-      "exercise": "Piensa en una pregunta que te hicieron esta semana. Sigue el ejemplo de la guía para convertir tu respuesta en un carrusel o un reel."
+      "title": "Contenido que conecta",
+      "author": "JuanCa Power × Power Digital",
+      "file": "Contenido-que-conecta-Gratis.pdf",
+      "pages": 7,
+      "cover": "images/guia-contenido-power-digital.webp?v=a415827b",
+      "exercise": "Busca una pregunta que te hizo un cliente esta semana. En la página 6, anota qué vas a mostrar al responder y qué te gustaría que esa persona haga después."
     }
   }
 }
