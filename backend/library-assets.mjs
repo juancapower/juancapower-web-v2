@@ -1,8 +1,8 @@
 // The Worker always handles public requests first. Never proxy the visitor's URL
 // or headers to LIBRARY, and never serve its response directly to the browser.
 const fingerprints = {
-  kit: '498df3b2c4d207256fedbc987f42125e4756b65772e334b42c46d1d5f1f865b5',
-  guia: 'e21066c260f060f32c4f1178b1c718f3112296da587e9cfd0cb1b202830b572f',
+  kit: 'bc2ba0fec1c7934574a19e63a992f0a5a026b8e30564de5e6b954dfe4bae7d90',
+  guia: '3b3051bace9bba3f9c69df0f39803a371611d5e73d9981145d4f6f4b95dc01e9',
   smart: '74b98885148480962628dae93acbd88b8f1089fee972fd5b1f8b568a5a612bef',
   abundancia: '98e14f4e163b97cedf974cb41e75b5e9a4a11ff2b780a74d7b2db9908f4f3cae'
 };

@@ -14,7 +14,14 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     await expect(modal.locator('.permission')).toContainText('Sin publicidad');
     await expect(modal.getByRole('checkbox')).not.toBeChecked();
     await expect(modal.locator('.art strong')).toHaveText(await page.locator('#'+key+' h2').innerText());
-    if(key==='smart'||key==='abundancia')await modal.screenshot({path:info.outputPath(key+'-'+width+'.png')});
+    const cover=page.locator('#'+key+' img');
+    const src=await cover.evaluate(async (img:HTMLImageElement)=>{
+      await img.decode();
+      return img.src;
+    });
+    expect(await cover.evaluate((img:HTMLImageElement)=>img.naturalWidth/img.naturalHeight)).toBeCloseTo(2/3);
+    await expect(modal.locator('.cover')).toHaveCSS('background-image',`url("${src}")`);
+    await modal.screenshot({path:info.outputPath(key+'-'+width+'.png')});
     expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     expect((await new AxeBuilder({page}).include('dialog[open]').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
     await modal.getByRole('textbox',{name:'Nombre'}).fill('Lucía');
