@@ -1,6 +1,15 @@
 import {mapDelivery} from './capture';
 import library from './library.json';
 
+// Esta guía se sirve directamente desde la web, fuera del catálogo de envío por correo.
+export const featuredGuide = {
+  title: 'Crea tu 2027',
+  description: 'Elige una meta para 2027, define el hábito que te acercará a ella y reserva en tu calendario el primer paso.',
+  cover: 'recursos/crea-tu-2027.webp',
+  pdf: 'recursos/crea-tu-2027.pdf',
+  details: 'PDF · 11 páginas · 3,5 MB · Sin registro',
+} as const;
+
 export const resources = [
   {
     id: 'mapa', title:'Mapa POWER 4', kind:'Autopercepción interactiva',

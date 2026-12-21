@@ -5,6 +5,7 @@ import Consent from '../components/Consent.astro';
 import { consentConfig } from '../data/legal';
 import Footer from '../components/presence/Footer.astro';
 import Presentacion from '../components/presence/Presentacion.astro';
+import SeasonalSnow from '../components/presence/SeasonalSnow.astro';
 import { leanRelease } from '../data/release';
 import '../styles/platform.css';
 import { path, socialProfiles } from '../data/site';
@@ -76,6 +77,7 @@ const welcomeOnly = ['speaker', 'coaching', 'recursos', 'comunidad', 'conversaci
 </head>
 <body class:list={['presence-canvas', theme]}>
   <a class="presence-skip" href="#contenido">Saltar al contenido</a>
+  {product && <SeasonalSnow />}
   {product && <div aria-hidden="true" class="route-wait" style={{'--route-logo': `url("${path()}images/isotipo.png")`}}></div>}
   {showReview && <div class="review-strip"><span>A APROBADA · GALERÍA EN REVISIÓN</span><a href={path('conceptos')}>Revisión y archivo <span aria-hidden="true">↗</span></a></div>}
   <slot />

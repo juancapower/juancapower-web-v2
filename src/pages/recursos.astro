@@ -4,14 +4,37 @@ import Platform from '../layouts/Platform.astro';
 import Collection from '../components/presence/Collection.astro';
 import Architecture from '../components/presence/Architecture.astro';
 import Arrow from '../components/presence/Arrow.astro';
-import { resources } from '../data/resources';
+import { featuredGuide, resources } from '../data/resources';
 import { path } from '../data/site';
 ---
-<Platform title="Recursos gratuitos de coaching y marca personal" description="Explora tu Mapa POWER 4 y recibe guías gratuitas por correo sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
-  <Collection label="Recursos gratuitos" title="Una idea útil." accent="Un paso posible."
-    intro="Descubre qué pilar cuidar, convierte una meta en acciones o empieza a compartir lo que sabes."
-    photo="images/juanca-taller.webp" width={1000} height={750} alt="JuanCa Power durante una actividad con Caja Arequipa en Piura"
-    section="biblioteca" action="Ver los recursos" more="Ver la guía de contenido" moreUrl="#guia">
+<Platform title="Crea tu 2027 y más recursos gratuitos" description="Descarga Crea tu 2027 sin registro. Explora el Mapa POWER 4 y otras guías sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
+  <Collection label="Recursos gratuitos" section="biblioteca">
+    <section slot="hero" id="crea-tu-2027" class="featured" aria-labelledby="guide-title">
+      <div class="presence-wrap">
+        <div class="guide-copy">
+          <p class="presence-kicker">Guía gratuita · JuanCa Power</p>
+          <h1 id="guide-title">Crea tu <em>2027</em></h1>
+          <p class="summary">{featuredGuide.description}</p>
+          <div class="guide-actions">
+            <a class="presence-button" href={path() + featuredGuide.pdf} download="Crea-tu-2027.pdf"
+              aria-label={'Descargar guía gratis · ' + featuredGuide.title} aria-describedby="guide-details">
+              Descargar guía gratis
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            </a>
+            <a href="#biblioteca">Ver los recursos <span aria-hidden="true">↓</span></a>
+          </div>
+          <p id="guide-details">{featuredGuide.details}</p>
+        </div>
+        <div class="cover">
+          <img src={path() + featuredGuide.cover} alt="Portada de Crea tu 2027 con un camino dorado hacia la cima de una montaña"
+            width="736" height="1103" fetchpriority="high" />
+        </div>
+      </div>
+    </section>
+    <div class="library-heading">
+      <h2>Más recursos gratuitos</h2>
+      <a href="#guia">Ver la guía de contenido <span aria-hidden="true">↓</span></a>
+    </div>
     <div class="library">
       {resources.map(resource => (
         <article id={resource.id}>
@@ -53,6 +76,48 @@ import { path } from '../data/site';
 </Platform>
 
 <style>
+  .featured {
+    scroll-margin-top: 160px;
+    background: radial-gradient(ellipse 36% 72% at 73% 47%, #243c73, transparent 98%), var(--presence-bg);
+  }
+  .featured .presence-wrap {
+    display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
+    padding-block: clamp(44px, 4vw, 76px) calc(44px + var(--overlap));
+  }
+  .guide-copy .presence-kicker { text-transform: uppercase; font-size: .7rem; }
+  .guide-copy h1 { margin: 18px 0 24px; font-size: clamp(3rem, 6.7vw, 6.8rem); letter-spacing: -.065em; line-height: 1.05; }
+  .guide-copy em { margin-inline-start: .07em; font: italic 1.13em/.9 Georgia, serif; color: var(--presence-gold); }
+  .summary { max-width: 46ch; font-size: clamp(1rem, 1.34vw, 1.19rem); line-height: 1.6; text-wrap: pretty; }
+  .guide-actions, .library-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; }
+  .guide-actions { margin-top: 30px; }
+  .guide-actions .presence-button { padding: 15px 22px; border-radius: 8px; font-size: .98rem; font-weight: 700; background: #3753de; }
+  .guide-actions .presence-button:hover { background: #2845c7; }
+  .guide-actions a + a, .library-heading a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9rem; font-weight: 600; }
+  .guide-actions a + a:hover { color: var(--presence-gold); }
+  #guide-details { color: var(--presence-muted); font-size: .83rem; margin-top: 15px; }
+  .cover { width: clamp(218px, 22vw, 336px); justify-self: center; perspective: 1050px; }
+  .cover img {
+    width: 100%; border-radius: 3px 6px 6px 3px; transform: rotateY(-13deg) rotateZ(4deg);
+    box-shadow: 0 0 0 1px #ffffff30, 3px 1px #ece4ce, 5px 2px #a9a597, 7px 3px #101b35, 14px 24px 36px #02061499;
+  }
+  .library-heading { justify-content: space-between; padding: 26px 0; }
+  .library-heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); }
+  .library-heading a { color: var(--action); }
+  @media (max-width: 900px) {
+    .guide-actions { margin-top: 20px; gap: 6px 16px; }
+    .guide-actions .presence-button { font-size: .9rem; gap: 14px; padding: 14px 18px; }
+  }
+  @media (max-width: 700px) {
+    .featured { background: radial-gradient(ellipse 65% 35% at 50% 23%, #243c73, transparent), var(--presence-bg); }
+    .featured .presence-wrap { grid-template-columns: 1fr; text-align: center; gap: 30px; padding-block: 30px 42px; }
+    .guide-copy h1 { font-size: clamp(2.55rem, 12vw, 4rem); margin: 10px 0 16px; }
+    .summary { margin-inline: auto; font-size: .95rem; text-wrap: balance; }
+    .cover { grid-row: 1; width: clamp(112px, min(39vw, 19svh), 185px); }
+    .guide-actions { flex-direction: column; }
+    .guide-actions .presence-button { justify-content: center; width: min(100%, 320px); font-size: 1rem; }
+    #guide-details { margin-top: 4px; font-size: .78rem; }
+    .library-heading { padding-block: 28px 16px; }
+  }
   .library { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 1.8vw, 30px); }
   .library article { display: flex; flex-direction: column; scroll-margin-top: 24px; }
   .visual {

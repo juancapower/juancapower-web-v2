@@ -1,4 +1,5 @@
 import { expect, test } from './returning';
+import { readFile } from 'node:fs/promises';
 
 const base = '/juancapower-web-v2/';
 for (const width of [320, 390, 768, 1440]) {
@@ -19,11 +20,20 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(page).toHaveURL(base + 'conversaciones-que-despiertan/');
 
     await page.goto(base + 'recursos/');
+    await expect(main.getByRole('heading', {level:1, name:'Crea tu 2027'})).toBeVisible();
+    const guide = main.getByRole('link', {name:/Descargar guía gratis/});
+    await expect(guide).toBeInViewport();
+    await expect(guide).toHaveAttribute('href', base + 'recursos/crea-tu-2027.pdf');
+    await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(1);
+    const [file] = await Promise.all([page.waitForEvent('download'), guide.press('Enter')]);
+    expect(file.suggestedFilename()).toBe('Crea-tu-2027.pdf');
+    expect((await readFile(await file.path())).equals(await readFile('public/recursos/crea-tu-2027.pdf'))).toBe(true);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(main.getByRole('link', {name:'Ver los recursos'})).toBeInViewport();
     await expect(main.getByRole('link', {name:'Explorar Mapa POWER 4'})).toHaveAttribute('href',base + 'test-power4/');
     await main.getByRole('link', {name:'Ver la guía de contenido'}).click();
     await expect(main.locator('#guia')).toBeInViewport();
-    await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(0);
+    await expect(main.locator('#biblioteca a[download],#biblioteca a[href*=".pdf"]')).toHaveCount(0);
     for (const id of ['smart','abundancia','kit','guia']) {
       const button = main.locator('#'+id+' button');
       await button.press('Enter');
@@ -36,3 +46,17 @@ for (const width of [320, 390, 768, 1440]) {
     }
   });
 }
+
+test('Adornos de temporada sin movimiento y con fin automático', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.setFixedTime(new Date(2026,11,24,12));
+  await page.goto(base);
+  const snow = page.locator('.seasonal-snow');
+  await expect(snow).toBeVisible();
+  await expect(snow).toHaveCSS('pointer-events','none');
+  expect(await snow.evaluate(el => el.getAnimations({subtree:true}).length)).toBe(0);
+  await page.clock.setFixedTime(new Date(2027,0,7,12));
+  await page.goto(base + 'recursos/');
+  await expect(snow).toBeHidden();
+  await expect(page.getByRole('link',{name:/Descargar guía gratis/})).toBeVisible();
+});
