@@ -47,6 +47,31 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
+for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], [1440, 900]]) {
+  test('Perfiles visibles desde la guía a ' + width + 'px', async ({page, context}) => {
+    await page.setViewportSize({width, height});
+    await page.goto(base + 'recursos/#crea-tu-2027');
+    await page.evaluate(() => document.fonts.ready);
+    const hero = page.locator('#crea-tu-2027');
+    await expect(hero.locator('a[download]')).toBeInViewport({ratio:1});
+    for (const [name, url] of [
+      ['Instagram', 'https://www.instagram.com/soyjuancapower/'],
+      ['TikTok', 'https://www.tiktok.com/@soyjuancapower'],
+    ]) {
+      const link = hero.getByRole('link', {name: new RegExp(name)});
+      await expect(link).toHaveText(name);
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(link).toBeInViewport({ratio:1});
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await context.route(url, route => route.fulfill({contentType:'text/html', body:'OK'}));
+      const [tab] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+      await expect(tab).toHaveURL(url);
+      await tab.close();
+    }
+  });
+}
+
 test('Los copos no ensanchan la página al balancearse', async ({page}) => {
   await page.clock.setFixedTime(new Date(2026,11,24,12));
   for (const width of [360,390,768,1024,1440]) {
