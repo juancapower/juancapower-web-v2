@@ -60,7 +60,7 @@ test('Se pueden compartir el evento y la foto exacta',async({page,context})=>{
   await page.getByRole('button',{name:'Copiar enlace',exact:true}).click();
   const copied=()=>page.evaluate(()=>navigator.clipboard.readText());
   await expect.poll(copied).toBe(page.url());
-  await page.locator('[data-photo]:visible .view').click();
+  await page.locator('[data-photo="taller-caja-arequipa"] .view').click();
   await page.getByRole('button',{name:'Copiar enlace de la foto'}).click();
   await expect.poll(copied).toMatch(/#foto-taller-caja-arequipa$/);
   const tab=await context.newPage();
@@ -81,3 +81,33 @@ test('Los JPG coinciden con las dimensiones de la galería',async({page})=>{
     },url)).toEqual([photo.width,photo.height]);
   }
 });
+
+for(const width of [390,1440]){
+  test('Media Kit, video, biografías y archivos a '+width+'px',async({page,context},info)=>{
+    await context.grantPermissions(['clipboard-write','clipboard-read']);
+    await page.setViewportSize({width,height:844});
+    const requests:string[]=[];
+    page.on('request',r=>{ if(r.url().endsWith('.mp4'))requests.push(r.url()); });
+    await page.goto(route);
+    await expect(page.getByRole('heading',{level:1})).toContainText('Media Kit');
+    await expect(page.locator('#video video[controls] track[kind=captions]')).toHaveCount(1);
+    expect(requests).toEqual([]);
+    const files=page.locator('.kit a[download], #logos a[download]');
+    await expect(files).toHaveCount(6);
+    for(const link of await files.all()){
+      const [download]=await Promise.all([page.waitForEvent('download'),link.click()]);
+      expect(await download.failure()).toBeNull();
+      expect(download.suggestedFilename()).toMatch(/\.(pdf|png)$/);
+    }
+    await page.locator('.kit nav a[href="#biografia"]').click();
+    await page.locator('details:has(.copy) summary').last().click();
+    for(const block of await page.locator('#biografia details').all()){
+      await block.getByRole('button').click();
+      const paragraphs=await block.locator('p').allTextContents();
+      await expect.poll(()=>page.evaluate(async()=> (await navigator.clipboard.readText()).replace(/\r\n/g,'\n'))).toBe(paragraphs.join('\n\n'));
+    }
+    await page.locator('.kit nav a[href="#logos"]').click();
+    await page.locator('#logos img').evaluateAll(items=>Promise.all(items.map(i=>(i as HTMLImageElement).decode())));
+    await page.screenshot({path:info.outputPath('galeria-logos-'+width+'.jpg')});
+  });
+}

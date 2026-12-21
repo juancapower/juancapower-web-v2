@@ -2,7 +2,7 @@
 import { path } from '../../data/site';
 interface Props { bio?: boolean; welcomeOnly?: boolean }
 const { bio = false, welcomeOnly = false } = Astro.props;
-const movie = 'https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797375793/juancapower/presentacion-v4-3ebfcce2.mp4';
+import { movie } from '../../data/media-kit';
 const media = path() + 'media/juancapower/presentacion-v4';
 ---
 <jc-film data-movie={movie} class:list={{ 'bio-film': bio }}>
