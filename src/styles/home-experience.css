@@ -161,6 +161,13 @@
 .stage-clip:is(:hover,:focus-visible) .clip-play { background:var(--presence-gold); color:var(--presence-bg); }
 .stage-invite { border-top:1px solid var(--presence-line); padding-top:22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap-reverse; gap: 12px 36px; margin-top: 26px; }
 .stage-invite .presence-link { color: var(--presence-gold); min-height: 44px; }
+.stage-actions { display:flex; align-items:center; gap:12px 26px; flex-wrap:wrap; }
+.stage-actions .stage-kit {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:50px; padding:12px 20px; border:1px solid var(--presence-gold); border-radius:8px;
+  color:var(--presence-gold); font-size:15px; font-weight:700; text-decoration:none;
+}
+.stage-actions .stage-kit:is(:hover,:focus-visible) { background:var(--presence-gold); color:var(--presence-ink); }
 .shared-stage :is(.stage-select,.stage-clip):focus-visible { outline: 3px solid var(--presence-gold); outline-offset: -5px; border-radius: 15px; }
 .shared-stage .stage-note { font-size: 14px; color: var(--presence-muted); margin: 0; line-height: 1.65; }
 html:has(.clip-viewer[open]) { overflow: hidden; }
@@ -233,10 +240,12 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .clip-play { margin-left:auto; padding:8px; }
   .viewer-controls { gap:6px; }
   .viewer-controls p { font-size:13px; }
+  .stage-actions { width:100%; flex-direction:column; gap:6px; }
+  .stage-actions .stage-kit { width:100%; }
   .shared-stage .stage-note { padding-right: 36px; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover:hover) {
   .stage-frame img, .reel-related img { transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
   .stage-frame:hover img, .reel-related button:hover img { transform: scale(1.035); }
-  .reel-navigation button, .stage-invite .presence-link { transition: background-color .2s ease, color .2s ease; }
+  .reel-navigation button, .stage-actions a { transition: background-color .2s ease, color .2s ease; }
 }

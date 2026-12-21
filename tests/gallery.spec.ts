@@ -24,6 +24,7 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
  await expect(stage.locator('.stage-role')).toHaveText(encounters.map(p=>p.role));
  await expect(stage.locator('.stage-context')).toHaveText(encounters.map(p=>p.context));
  await expect(stage.locator('.stage-frame')).toHaveCount(10);
+ await expect(stage.getByRole('link',{name:'Ver Media Kit',exact:true})).toHaveAttribute('href',root+'galeria/');
  const authority=stage.getByRole('region',{name:'Galería de encuentros'});
  const clip=authority.getByRole('link',{name:/Ver video de Libera tu Propósito/});
  await expect(clip).toHaveAttribute('href',/speakersLTP2026_raszyb\.mp4$/);

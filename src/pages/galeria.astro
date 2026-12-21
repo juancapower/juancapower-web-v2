@@ -39,11 +39,11 @@ const shared = path('images/shared-stage');
       <span class="total" role="status">{photos.length + encounters.length} fotos</span>
     </div>
     <div class="grid">
-      {photos.map(({id,category,width,height,alt,title,portrait})=>{
+      {photos.map(({id,category,width,height,alt,title,portrait,fullFrame})=>{
         const file=dir+'juanca-power-'+id+'.jpg';
         const ai=category==='retratos-ia';
         return (
-          <article class:list={{wide:width>height,ai}} data-photo={id} data-category={category}
+          <article class:list={{wide:width>height,ai,fullFrame}} data-photo={id} data-category={category}
             data-portrait={portrait} data-event-photo={category in events} data-title={title} data-event={groups[category]}>
             <a class="view" href={file} aria-label={'Ampliar '+title+' · '+groups[category]}>
               <img src={dir+id+'.webp'} width={width} height={height} alt={alt}
@@ -109,7 +109,8 @@ const shared = path('images/shared-stage');
   const modal=root.querySelector('dialog')!;
   const image=modal.querySelector('img')!;
   const download=modal.querySelector('a')!;
-  let visible=cards, current=0, active='retratos';
+  const initial=collections[0].dataset.collection!;
+  let visible=cards, current=0, active=initial;
 
   function filter(key:string) {
     active=key;
@@ -122,7 +123,7 @@ const shared = path('images/shared-stage');
     visible=cards.filter(card=>{
       const event=key==='eventos' && card.dataset.eventPhoto==='true';
       const portrait=key==='retratos' && card.dataset.portrait==='true';
-      card.hidden=!(event || portrait || card.dataset.category===key);
+      card.hidden=!(key==='todas'||event||portrait||card.dataset.category===key);
       return !card.hidden;
     });
     root.classList.toggle('encounters',key==='encuentros');
@@ -159,7 +160,7 @@ const shared = path('images/shared-stage');
     }
     if(modal.open)modal.close();
     const isGroup=filters.some(b=>b.dataset.filter===hash);
-    filter(isGroup?hash:'retratos');
+    filter(isGroup?hash:initial);
     if(isGroup)root.scrollIntoView({behavior:'instant'});
   }
   root.querySelector<HTMLElement>('.collections')!.hidden=false;
@@ -238,6 +239,8 @@ const shared = path('images/shared-stage');
   .view{position:relative;display:block;overflow:hidden;border-radius:10px;aspect-ratio:4/5;background:#151a2a;cursor:zoom-in}
   .wide .view{aspect-ratio:1.66}
   .press .view img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+  .press .fullFrame img{object-fit:contain;object-position:center}
+  .press .fullFrame .view{background:var(--presence-bg);aspect-ratio:4/3}
   .press .ai img,.press [data-photo="cuerpo-entero"] img{object-fit:contain}
   .ai .view{background:white}
   .badge{position:absolute;bottom:12px;left:12px;background:#0b0d17ef;padding:6px 10px;border-radius:4px;font-size:11px;font-weight:650}
@@ -269,7 +272,7 @@ const shared = path('images/shared-stage');
   }
   @media(prefers-reduced-motion:no-preference){
     .view img{transition:transform .4s ease}
-    .view:not(:active):hover img{transform:scale(1.025)}
+    article:not(.fullFrame) .view:not(:active):hover img{transform:scale(1.025)}
     .press :is(button,.download,.save,.expand){transition:background .2s,color .2s,border-color .2s}
   }
   @media(max-width:1060px){
