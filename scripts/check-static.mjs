@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const base = (process.env.BASE_PATH ?? '/juancapower-web-v2').replace(/\/$/, '');
 const lean = process.env.GO_LIVE_LEAN === '1';
 const site = process.env.SITE_URL || 'https://juancapower.github.io';
-const pages = ['index.html','404.html', ...['agenda','coaching','speaker','contacto','test-power4','comunidad','conversaciones-que-despiertan','recursos','sobre-mi','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'].map(x=>`${x}/index.html`)];
+const pages = ['index.html','404.html', ...['agenda','coaching','speaker','contacto','test-power4','comunidad','conversaciones-que-despiertan','recursos','galeria','sobre-mi','privacidad','cookies','terminos','aviso-legal','libro-de-reclamaciones'].map(x=>`${x}/index.html`)];
 assert(!existsSync('dist/CNAME'), 'Production CNAME is forbidden');
 assert(!existsSync('.env'), 'No .env in staging project');
 const walk = dir => readdirSync(dir).flatMap(x => statSync(join(dir,x)).isDirectory() ? walk(join(dir,x)) : [join(dir,x)]);
@@ -109,7 +109,7 @@ for (const file of pages) {
 const robots = readFileSync('dist/robots.txt', 'utf8');
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), indexedUrls.sort(), 'Canonical sitemap URLs');
-assert.equal(socialImages.size, 10, 'Distinct social cards');
+assert.equal(socialImages.size, 11, 'Distinct social cards');
 if (lean) {
   assert.equal(base, '');
   assert.match(robots, /^User-agent: \*\nAllow: \/\nSitemap: https:\/\/www\.juancapower\.com\/sitemap\.xml\n$/);

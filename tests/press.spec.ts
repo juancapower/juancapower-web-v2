@@ -1,0 +1,70 @@
+import {test,expect} from './returning';
+import AxeBuilder from '@axe-core/playwright';
+import photos from '../src/data/press-photos.json' with {type:'json'};
+
+const route='/juancapower-web-v2/galeria/';
+for (const width of [360,390,768,1024,1440]) {
+  test('Galería de prensa a '+width+'px',async({page},info)=>{
+    await page.setViewportSize({width,height:844});
+    await page.goto(route);
+    const visible=page.locator('[data-photo]:visible');
+    await expect(visible).toHaveCount(photos.length);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(width===390||width===1440){
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:info.outputPath('galeria-'+width+'.jpg')});
+      expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
+    }
+    for(const group of new Set(photos.map(p=>p.category))){
+      await page.locator('[data-filter="'+group+'"]').click();
+      await expect(visible.first()).toBeVisible();
+      await expect(page).toHaveURL(new RegExp('#'+group+'$'));
+      if(group!=='retratos')await expect(visible).toHaveCount(photos.filter(p=>p.category===group).length);
+    }
+    await page.goto(route+'#retratos-ia');
+    await expect(visible).toHaveCount(2);
+    await expect(page.locator('.badge:visible')).toHaveCount(2);
+    const trigger=visible.first().locator('.view');
+    await trigger.press('Enter');
+    const dialog=page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.info')).toContainText('Retratos con IA');
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.locator('img')).toHaveAttribute('src',/manos-abiertas.jpg$/);
+    const [file]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('link').click()]);
+    expect(file.suggestedFilename()).toBe('juanca-power-retrato-ia-manos-abiertas.jpg');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.goto(route+'#foto-en-escena');
+    await expect(dialog.locator('img')).toHaveAttribute('src',/en-escena.jpg$/);
+    await dialog.getByRole('button',{name:'Cerrar'}).click();
+    await expect(dialog).toBeHidden();
+  });
+}
+test('Se pueden compartir el evento y la foto exacta',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(route+'#caja-arequipa');
+  await page.getByRole('button',{name:'Copiar enlace',exact:true}).click();
+  const copied=()=>page.evaluate(()=>navigator.clipboard.readText());
+  await expect.poll(copied).toBe(page.url());
+  await page.locator('[data-photo]:visible .view').click();
+  await page.getByRole('button',{name:'Copiar enlace de la foto'}).click();
+  await expect.poll(copied).toMatch(/#foto-taller-caja-arequipa$/);
+  const tab=await context.newPage();
+  await tab.goto(await copied());
+  await expect(tab.getByRole('dialog')).toHaveAccessibleName('Taller en Piura');
+});
+
+test('Los JPG coinciden con las dimensiones de la galería',async({page})=>{
+  await page.goto(route);
+  for(const photo of photos){
+    const card=page.locator('[data-photo="'+photo.id+'"]');
+    const url=await card.locator('a[download]').getAttribute('href');
+    expect(await page.evaluate(async url=>{
+      const img=new Image();
+      img.src=url!;
+      await img.decode();
+      return [img.naturalWidth,img.naturalHeight];
+    },url)).toEqual([photo.width,photo.height]);
+  }
+});
