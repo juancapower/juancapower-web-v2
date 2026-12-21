@@ -1,4 +1,5 @@
 import {test,expect} from './returning';
+import { encounters } from '../src/data/shared-stage';
 import AxeBuilder from '@axe-core/playwright';
 const root='/juancapower-web-v2/';
 for(const width of [360,390,768,1024,1440])test(`Editorial experience and authority ${width}`,async({page,request,baseURL},info)=>{
@@ -19,7 +20,10 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
  await expect(stage.locator('.stage-mentions,.shared-stage-names')).toHaveCount(0);
  await expect(stage).not.toContainText(/Ana Pierr|Regina Carrot|Rita Denegri|Gisela Rosales/);
  await expect(stage).toContainText('no implica aval');
- await expect(stage.locator('figcaption')).toHaveText(['Orlando Denegri','Stefanny Berdejo','Wilfredo Guevara (WIGO Éxito)','Daniela Sarfati','Dr. Bayter','Héctor Raúl González','Jorge Loza']);
+ await expect(stage.locator('figcaption strong')).toHaveText(encounters.map(p=>p.name));
+ await expect(stage.locator('.stage-role')).toHaveText(encounters.map(p=>p.role));
+ await expect(stage.locator('.stage-context')).toHaveText(encounters.map(p=>p.context));
+ await expect(stage.locator('.stage-frame')).toHaveCount(10);
  const authority=stage.getByRole('region',{name:'Galería de encuentros'});
  const clip=authority.getByRole('link',{name:/Ver video de Libera tu Propósito/});
  await expect(clip).toHaveAttribute('href',/speakersLTP2026_raszyb\.mp4$/);
@@ -35,7 +39,7 @@ for(const width of [360,390,768,1024,1440])test(`Editorial experience and author
   expect(await image.getAttribute('loading')).toBe('lazy');
  }
  expect(authorityBytes).toBeLessThan(width<500?240000:690000);
- await info.attach('authority-image-budget',{body:JSON.stringify({width,authorityBytes,photoCount:7,videoPosters:1}),contentType:'application/json'});
+ await info.attach('authority-image-budget',{body:JSON.stringify({width,authorityBytes,photoCount:10,videoPosters:1}),contentType:'application/json'});
  await authority.evaluate(el=>{el.scrollLeft=0});
 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);await expect(page.locator('.home-stories video')).toHaveCount(5);await expect(page.locator('.home-stories video:visible')).toHaveCount(1);await expect(page.locator('video')).toHaveCount(5);await expect(page.locator('iframe')).toHaveCount(0);expect(failures).toEqual([]);expect(external).toEqual([]);
@@ -96,22 +100,23 @@ test('Mosaic previews, full-size images, keyboard and focus return', async ({pag
  await expect(enlarge).toBeFocused();
  await expect(page.locator('[data-reel-index]')).toHaveText('03');
  const gallery=page.getByRole('region',{name:'Galería de encuentros'});
- const controls=gallery.getByRole('button');
- await expect(controls).toHaveCount(7);
+ const controls=gallery.locator('.stage-select');
+ await expect(controls).toHaveCount(10);
  await controls.first().press('Enter');
  for(const [index,frame] of (await gallery.locator('.stage-frame').all()).entries()){
-  await expect(viewer).toContainText(await frame.locator('figcaption').innerText());
+  const {context:kind,name,role}=encounters[index];
+  await expect(viewer).toContainText([kind,name,role].join(' · '));
   await viewer.locator('img').evaluate((image:HTMLImageElement)=>image.decode());
   await expect(viewer.locator('img')).toHaveAttribute('alt',(await frame.locator('img').getAttribute('alt'))!);
   await expect(viewer.locator('img')).toHaveCSS('object-fit','contain');
   if(!index)await viewer.screenshot({path:info.outputPath('portrait-viewer.png')});
   await page.keyboard.press('ArrowRight');
  }
- await expect(viewer).toContainText('1 / 7');
+ await expect(viewer).toContainText('1 / 10');
  await page.keyboard.press('End');
- await expect(viewer).toContainText('7 / 7');
+ await expect(viewer).toContainText('10 / 10');
  await page.keyboard.press('Home');
- await expect(viewer).toContainText('1 / 7');
+ await expect(viewer).toContainText('1 / 10');
  await viewer.getByRole('button',{name:'Cerrar fotografía'}).click();
  await expect(controls.first()).toBeFocused();
 });
@@ -126,14 +131,14 @@ test('Swipe between portraits and access all names without scripts',async ({page
  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:340,y:360}]});
  for(let i=1;i<=8;i++)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:340-i*35,y:360}]});
  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- await expect(viewer).toContainText('2 / 7');
+ await expect(viewer).toContainText('2 / 10');
  await client.detach();
  const fallback=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});
  try {
   const staticPage=await fallback.newPage();
   await staticPage.goto(root);
   const grid=staticPage.getByRole('region',{name:'Galería de encuentros'});
-  await expect(grid.locator('figcaption:visible')).toHaveCount(7);
+  await expect(grid.locator('figcaption:visible')).toHaveCount(10);
   await expect(grid.getByRole('button')).toHaveCount(0);
   await expect(grid.getByRole('link',{name:/Ver video de Libera tu Propósito/})).toHaveAttribute('href',/speakersLTP2026_raszyb\.mp4$/);
   await expect(staticPage.locator('.shared-stage .presence-link')).toHaveAttribute('href',/https:\/\/wa.me\/51963335717/);

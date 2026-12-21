@@ -9,19 +9,33 @@ for (const width of [360,390,768,1024,1440]) {
     await page.setViewportSize({width,height:844});
     await page.goto(route);
     const visible=page.locator('[data-photo]:visible');
-    await expect(visible).toHaveCount(photos.length+encounters.length);
+    await expect(page.locator('[data-photo]')).toHaveCount(photos.length+encounters.length);
+    const personal=page.locator('[data-collection="retratos"]');
+    const events=page.locator('[data-collection="eventos"]');
+    await expect(personal).toHaveAttribute('aria-pressed','true');
+    await expect(visible).toHaveCount(photos.filter(p=>p.category==='retratos'||p.portrait).length);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(width===390||width===1440){
       await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:info.outputPath('galeria-'+width+'.jpg')});
       expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
     }
-    for(const group of new Set(photos.map(p=>p.category))){
+    await events.click();
+    await expect(page).toHaveURL(/#eventos$/);
+    const eventPhotos=photos.filter(p=>!p.category.startsWith('retratos'));
+    await expect(visible).toHaveCount(eventPhotos.length);
+    await expect(page.locator('[data-filter="encuentros"]')).toBeHidden();
+    if(width===390||width===1440){
+      await page.locator('#fotos').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+      await page.screenshot({path:info.outputPath('eventos-'+width+'.jpg')});
+    }
+    for(const group of new Set(eventPhotos.map(p=>p.category))){
       await page.locator('[data-filter="'+group+'"]').click();
       await expect(visible.first()).toBeVisible();
       await expect(page).toHaveURL(new RegExp('#'+group+'$'));
-      if(group!=='retratos')await expect(visible).toHaveCount(photos.filter(p=>p.category===group).length);
+      await expect(visible).toHaveCount(photos.filter(p=>p.category===group).length);
     }
+    await personal.click();
     await page.locator('[data-filter="encuentros"]').click();
     await expect(page).toHaveURL(/#encuentros$/);
     await expect(visible).toHaveCount(10);
@@ -52,6 +66,7 @@ for (const width of [360,390,768,1024,1440]) {
     await expect(trigger).toBeFocused();
     await page.goto(route+'#foto-en-escena');
     await expect(dialog.locator('img')).toHaveAttribute('src',/en-escena.jpg$/);
+    await expect(events).toHaveAttribute('aria-pressed','true');
     await dialog.getByRole('button',{name:'Cerrar'}).click();
     await expect(dialog).toBeHidden();
   });
