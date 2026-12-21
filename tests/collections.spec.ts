@@ -47,6 +47,28 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
+test('Los copos no ensanchan la página al balancearse', async ({page}) => {
+  await page.clock.setFixedTime(new Date(2026,11,24,12));
+  for (const width of [360,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto(base + 'libro-de-reclamaciones/');
+    const snow = page.locator('.seasonal-snow');
+    await expect(snow).toBeVisible();
+    const overflow = await snow.evaluate(el => {
+      const animations = el.getAnimations({subtree:true});
+      if (!animations.length) throw new Error('No hay copos animados');
+      return [0,900,1260,2340,2700].map(time => {
+        for (const animation of animations) {
+          animation.pause();
+          animation.currentTime = time;
+        }
+        return document.documentElement.scrollWidth - innerWidth;
+      });
+    });
+    expect(Math.max(...overflow)).toBe(0);
+  }
+});
+
 test('Adornos de temporada sin movimiento y con fin automático', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.setFixedTime(new Date(2026,11,24,12));
