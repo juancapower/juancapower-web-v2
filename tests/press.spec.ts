@@ -41,6 +41,19 @@ for (const width of [360,390,768,1024,1440]) {
     await expect(dialog).toBeHidden();
   });
 }
+test('El cierre pendiente no borra la siguiente foto',async({page})=>{
+  await page.goto(route);
+  await page.locator('[data-photo="perfil"] .view').click();
+  await page.evaluate(async()=>{
+    const modal=document.querySelector<HTMLDialogElement>('.press dialog')!;
+    const closed=new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}));
+    modal.close();
+    document.querySelector<HTMLAnchorElement>('[data-photo="en-escena"] .view')!.click();
+    await closed;
+  });
+  await expect(page.getByRole('dialog').locator('img')).toHaveAttribute('src',/en-escena.jpg$/);
+});
+
 test('Se pueden compartir el evento y la foto exacta',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto(route+'#caja-arequipa');

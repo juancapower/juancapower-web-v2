@@ -145,8 +145,10 @@ const dir = path()+'images/prensa/';
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}
   };
   modal.onclose=()=>{
+    // The queued close event may arrive after the next image has opened.
+    if(modal.open)return;
     image.removeAttribute('src');
-    if(location.hash.startsWith('#foto-'))history.replaceState(null,'',location.pathname+location.search+hashForGroup());
+    if(location.hash===photoHash())history.replaceState(null,'',location.pathname+location.search+hashForGroup());
   };
   for(const button of root.querySelectorAll<HTMLButtonElement>('[data-share]')){
     const notice=(button.closest('dialog')||root).querySelector<HTMLElement>('.notice')!;
