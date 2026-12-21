@@ -2,8 +2,11 @@
 import Arrow from './Arrow.astro';
 import { path } from '../../data/site';
 
-interface Props {
+interface Shelf {
   label: string;
+  section: string;
+}
+interface Opening {
   title: string;
   accent: string;
   intro: string;
@@ -12,32 +15,33 @@ interface Props {
   alt: string;
   width: number;
   height: number;
-  section: string;
   action: string;
   more: string;
   moreUrl: string;
 }
-const { label, title, accent, intro, photo, mobilePhoto, alt, width, height, section, action, more, moreUrl } = Astro.props;
+type Props = Shelf | (Shelf & Opening);
+const { label, section } = Astro.props;
+const opening = 'photo' in Astro.props ? Astro.props : null;
 ---
 <div class="collection">
-  <section class="opening" aria-labelledby="collection-title">
+  {opening ? <section class="opening" aria-labelledby="collection-title">
     <picture>
-      {mobilePhoto && <source media="(max-width: 700px)" srcset={path() + mobilePhoto} />}
-      <img src={path() + photo} alt={alt} width={width} height={height} fetchpriority="high" />
+      {opening.mobilePhoto && <source media="(max-width: 700px)" srcset={path() + opening.mobilePhoto} />}
+      <img src={path() + opening.photo} alt={opening.alt} width={opening.width} height={opening.height} fetchpriority="high" />
     </picture>
     <div class="presence-wrap">
       <p class="presence-kicker">{label}</p>
-      <h1 id="collection-title">{title}<br/><span>{accent}</span></h1>
-      <p class="intro">{intro}</p>
+      <h1 id="collection-title">{opening.title}<br/><span>{opening.accent}</span></h1>
+      <p class="intro">{opening.intro}</p>
       <div class="actions">
-        <a href={'#' + section} class="presence-button">{action}
+        <a href={'#' + section} class="presence-button">{opening.action}
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
         </a>
-        <a class="secondary" href={moreUrl}>{more} <Arrow /></a>
+        <a class="secondary" href={opening.moreUrl}>{opening.more} <Arrow /></a>
       </div>
     </div>
-  </section>
-  <section class="shelf" aria-label={label}>
+  </section> : <slot name="hero" />}
+  <section class:list={['shelf', { flush: !opening }]} aria-label={label}>
     <div class="presence-wrap" id={section} tabindex="-1">
       <slot />
     </div>
@@ -106,6 +110,7 @@ const { label, title, accent, intro, photo, mobilePhoto, alt, width, height, sec
     color-scheme: light;
     padding-bottom: clamp(52px, 6vw, 92px);
   }
+  .shelf.flush { background: var(--presence-paper); margin-top: 0; }
   .shelf .presence-wrap { scroll-margin-top: 28px; }
   .shelf :global(article) {
     background: white;

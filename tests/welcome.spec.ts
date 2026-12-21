@@ -77,7 +77,7 @@ test('The opening can be started with sound by choice', async ({page}) => {
 });
 
 test('Deep links, direct actions, legal documents and unavailable session storage remain accessible', async ({page}) => {
-  for (const route of ['#experiencia', 'agenda/', 'test-power4/', 'contacto/', 'libro-de-reclamaciones/', 'privacidad/']) {
+  for (const route of ['#experiencia', 'recursos/#crea-tu-2027', 'agenda/', 'test-power4/', 'contacto/', 'libro-de-reclamaciones/', 'privacidad/']) {
     await page.goto(root + route, {waitUntil:'domcontentloaded'});
     await expect(page.locator(film)).not.toBeVisible();
   }

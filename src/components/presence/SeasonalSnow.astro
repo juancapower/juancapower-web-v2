@@ -1,0 +1,50 @@
+<div class="seasonal-snow" aria-hidden="true" hidden>
+  {[0, 1].map(() => (
+    <svg width="40" height="96" viewBox="0 0 40 96" fill="none">
+      <path d="M20 0v30" stroke="currentColor" opacity=".45" />
+      <circle cx="20" cy="23" r="1.6" fill="currentColor" />
+      <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        {[0, 60, 120, 180, 240, 300].map(angle => (
+          <path transform={`rotate(${angle} 20 43)`} d="M20 43V30m-3.5 3 3.5 3.5 3.5-3.5M20 38l4.33 2.5" />
+        ))}
+      </g>
+      <path fill="currentColor" d="M8 59q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5M32 12q0 4 3 4-3 0-3 4 0-4-3-4 3 0 3-4"/>
+      <circle cx="28" cy="78" r="1.6" fill="white" opacity=".65"/>
+      <circle cx="7" cy="30" r="1" fill="white"/>
+    </svg>
+  ))}
+</div>
+
+<script>
+  // Las páginas son estáticas. La temporada vence en el navegador, sin recompilar.
+  const today = new Date();
+  if (today >= new Date(2026, 11, 1) && today < new Date(2027, 0, 7)) {
+    document.querySelector('.seasonal-snow')?.removeAttribute('hidden');
+  }
+</script>
+
+<style>
+  .seasonal-snow {
+    position: absolute; inset: 0 0 auto; z-index: 9; pointer-events: none; overflow: clip;
+    color: var(--presence-gold); opacity: .78;
+  }
+  .seasonal-snow:not([hidden]) { display: flex; justify-content: space-between; }
+  svg { display: block; width: 40px; height: auto; margin-inline: 6px; transform-origin: 50% 0; }
+  svg + svg { margin-top: -11px; }
+  @media (max-width: 1100px) { svg { width: 32px; margin-inline: 3px; } }
+  @media (max-width: 760px) { svg { width: 22px; margin-inline: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { animation: settle 3.6s ease-in-out; }
+    svg + svg { animation-direction: reverse; }
+    circle { animation: glint 3s ease-in-out; }
+  }
+  @keyframes settle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(6deg); }
+    65% { transform: rotate(-4deg); }
+  }
+  @keyframes glint {
+    50% { opacity: .3; transform: translateY(6px); }
+  }
+  @media print { .seasonal-snow:not([hidden]) { display: none; } }
+</style>
