@@ -70,6 +70,18 @@ for (const width of [320, 390, 768, 1440]) {
 }
 
 for (const width of [390, 1440]) {
+  test('Media Kit desde la portada de Speaker a ' + width, async ({page}, info) => {
+    await page.setViewportSize({width, height:900});
+    await page.goto('/juancapower-web-v2/speaker/');
+    await page.evaluate(() => document.fonts.ready);
+    const kit = page.getByRole('main').getByRole('link', {name:'Ver Media Kit'});
+    await expect(kit).toBeInViewport();
+    await page.screenshot({path:info.outputPath('speaker-kit-'+width+'.jpg')});
+    await kit.click();
+    await expect(page).toHaveURL(/\/juancapower-web-v2\/galeria\/$/);
+    await expect(page.getByRole('link', {name:/Descargar dossier/})).toBeVisible();
+  });
+
   test('Speaker request from the gallery at ' + width, async ({page}, info) => {
     await page.setViewportSize({width, height:900});
     const submissions: string[] = [];

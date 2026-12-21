@@ -1,6 +1,7 @@
 import {test,expect} from './returning';
 import AxeBuilder from '@axe-core/playwright';
 import photos from '../src/data/press-photos.json' with {type:'json'};
+import { encounters } from '../src/data/shared-stage';
 
 const route='/juancapower-web-v2/galeria/';
 for (const width of [360,390,768,1024,1440]) {
@@ -8,7 +9,7 @@ for (const width of [360,390,768,1024,1440]) {
     await page.setViewportSize({width,height:844});
     await page.goto(route);
     const visible=page.locator('[data-photo]:visible');
-    await expect(visible).toHaveCount(photos.length);
+    await expect(visible).toHaveCount(photos.length+encounters.length);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(width===390||width===1440){
       await page.evaluate(()=>document.fonts.ready);
@@ -21,6 +22,20 @@ for (const width of [360,390,768,1024,1440]) {
       await expect(page).toHaveURL(new RegExp('#'+group+'$'));
       if(group!=='retratos')await expect(visible).toHaveCount(photos.filter(p=>p.category===group).length);
     }
+    await page.locator('[data-filter="encuentros"]').click();
+    await expect(page).toHaveURL(/#encuentros$/);
+    await expect(visible).toHaveCount(10);
+    await expect(visible.locator('h3')).toHaveText(encounters.map(p=>p.name));
+    await expect(visible.locator('.details p')).toHaveText(encounters.map(p=>p.role));
+    await expect(visible.locator('.context').filter({hasText:/^Mentor$/})).toHaveCount(3);
+    if(width===390||width===1440){
+      await visible.locator('img').evaluateAll(items=>Promise.all(items.map(i=>(i as HTMLImageElement).decode())));
+      await page.locator('.press .grid').screenshot({path:info.outputPath('speaker-kit-encounters-'+width+'.jpg')});
+    }
+    await expect(visible.locator('[download]')).toHaveCount(0);
+    await visible.first().locator('.view').click();
+    await expect(page.getByRole('dialog').locator('.download')).toBeHidden();
+    await page.keyboard.press('Escape');
     await page.goto(route+'#retratos-ia');
     await expect(visible).toHaveCount(2);
     await expect(page.locator('.badge:visible')).toHaveCount(2);

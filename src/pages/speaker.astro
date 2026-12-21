@@ -20,6 +20,12 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
         <a href="#solicitud" class="presence-button">Solicita una conferencia o taller
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
         </a>
+        <a class="media-kit" href={path('galeria')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/>
+          </svg>
+          Ver Media Kit
+        </a>
         <a class="chat" href={speakerContact}>Consultar por WhatsApp <Arrow /></a>
       </div>
     </div>
@@ -126,7 +132,7 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
   h1 span, h2 span { color: var(--presence-gold); }
   .stage .lead, .encounter .bio { line-height: 1.6; text-wrap: pretty; font-size: clamp(1rem, 1.25vw, 1.125rem); }
   .stage .lead { max-width: min(49%, 505px); }
-  .actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .actions { margin-top: 30px; display: flex; flex-wrap: wrap; max-width: 520px; gap: 10px 14px; }
   .actions a {
     display: inline-flex;
     align-items: center;
@@ -137,6 +143,15 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
     text-decoration: none;
   }
   .actions .presence-button { border-radius: 8px; padding: 14px 20px; }
+  .actions .media-kit {
+    min-height: 52px;
+    padding: 12px 20px;
+    border: 1px solid var(--presence-gold);
+    border-radius: 8px;
+    background: #0b0d17d9;
+    color: var(--presence-gold);
+  }
+  .actions .media-kit:is(:hover,:focus-visible) { background: var(--presence-gold); color: var(--presence-ink); }
   .actions .chat { min-height: 48px; }
   .chat :global(svg) { color: var(--presence-gold); width: 17px; }
   .actions .chat:hover { color: var(--presence-gold); }
@@ -227,7 +242,7 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
     .stage .presence-wrap { padding-block: 44vw 62px; }
     .stage h1 { font-size: clamp(1.75rem, 8.45vw, 3.4rem); margin: 15px 0; }
     .stage .lead { max-width: 54ch; font-size: 15px; }
-    .actions { align-items: stretch; margin-top: 22px; gap: 4px; }
+    .actions { align-items: stretch; margin-top: 22px; }
     .actions .presence-button { padding-inline: 10px; }
     .offering .presence-wrap, .request .presence-wrap { width: calc(100% - 32px); }
     .formats { grid-template-columns: 1fr; padding: 0 20px; }
