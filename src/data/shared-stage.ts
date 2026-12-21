@@ -20,7 +20,8 @@ export const mentors = [
   { name: 'Jorge Serratos', role: 'Fundador de Sinergéticos', file: 'jorge-serratos', width: 900, height: 1599, focus: '50% 24%', alt: 'JuanCa Power junto a Jorge Serratos en el encuentro Libera tu Propósito.' },
   // https://pedrocastre.com/conoceme/
   { name: 'Pedro Castre', role: 'Coach financiero y empresario', file: 'pedro-castre', width: 960, height: 1280, focus: '50% 22%', alt: 'JuanCa Power y Pedro Castre sonríen en una sala de conferencias.' },
-  { name: 'Tiburón', role: 'Mentor de JuanCa Power', file: 'tiburon', width: 960, height: 1280, focus: '50% 20%', alt: 'JuanCa Power junto a Tiburón en una sala de eventos.' },
+  // https://eltiburondaniel.com/
+  { name: 'Daniel Iriarte', role: '«El Tiburón de las Ventas»', file: 'tiburon', width: 960, height: 1280, focus: '50% 20%', alt: 'JuanCa Power junto a Daniel Iriarte en una sala de eventos.' },
 ];
 
 export const encounters = [
