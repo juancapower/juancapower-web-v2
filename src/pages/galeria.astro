@@ -3,14 +3,17 @@ import MediaKit from '../components/MediaKit.astro';
 import Platform from '../layouts/Platform.astro';
 import {path} from '../data/site';
 import photos from '../data/press-photos.json';
+import { encounters } from '../data/shared-stage';
 
 const groups: Record<string,string> = {
-  todas: 'Todas', retratos: 'Retratos', 'libera-tu-proposito': 'Libera tu Propósito',
+  todas: 'Todas', retratos: 'Retratos', encuentros: 'Mentores y tarima',
+  'libera-tu-proposito': 'Libera tu Propósito',
   'despierta-tu-power': 'Despierta tu Power', 'caja-arequipa': 'Taller Caja Arequipa',
   'trascendiendo-el-duelo': 'Trascendiendo el Duelo', 'retratos-ia': 'Retratos con IA',
 };
 const portraits = ['perfil','perfil-en-vivo','sonrisa','cuerpo-entero'];
 const dir = path()+'images/prensa/';
+const shared = path('images/shared-stage');
 ---
 <Platform title="Media Kit oficial para prensa y eventos" description="Descarga fotos, logotipos y la ficha de conferencias de JuanCa Power. Copia su biografía y mira el video de presentación para preparar tu evento.">
   <MediaKit>
@@ -26,7 +29,7 @@ const dir = path()+'images/prensa/';
       <div>
         <p class="label">Selección de prensa</p>
         <h2 id="press-title">Galería de <span>fotos.</span></h2>
-        <p class="lead">Elige una foto para tu evento, amplíala y descarga el JPG en tamaño completo.</p>
+        <p class="lead">Amplía las fotos y descarga los JPG para tu evento. Las imágenes de encuentros son solo para consulta.</p>
       </div>
       <button class="share" data-share hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>Copiar enlace</button>
     </div>
@@ -34,7 +37,7 @@ const dir = path()+'images/prensa/';
       {Object.entries(groups).map(([key,label]) => (
         <button data-filter={key} aria-pressed={key==='todas'?'true':'false'}>{label}</button>
       ))}
-      <span class="total" role="status">{photos.length} fotos</span>
+      <span class="total" role="status">{photos.length + encounters.length} fotos</span>
     </div>
     <div class="grid">
       {photos.map(({id,category,width,height,alt,title})=>{
@@ -61,8 +64,18 @@ const dir = path()+'images/prensa/';
           </article>
         );
       })}
+      {encounters.map(({file,name,width,height,alt,focus,context,role})=>(
+        <article data-photo={file} data-category="encuentros" data-title={name} data-event={context}>
+          <a class="view" href={shared+file+'-720.webp'} aria-label={'Ampliar foto con '+name}>
+            <img src={shared+file+'-720.webp'} width={width} height={height} alt={alt}
+              style={{objectPosition:focus}} loading="lazy" decoding="async"/>
+            <span class="expand"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <div class="details"><div><span class="context">{context}</span><h3>{name}</h3><p>{role}</p></div></div>
+        </article>
+      ))}
     </div>
-    <p class="credit">Para piezas que anuncian la participación de JuanCa Power. <a href={path('contacto')}>Consultar otros usos</a></p>
+    <p class="credit">Los encuentros no implican aval ni alianza comercial. <a href={path('contacto')}>Consultar usos de imagen</a></p>
     <p class="notice" role="status"></p>
     <dialog aria-labelledby="caption">
       <div class="viewer">
@@ -105,6 +118,7 @@ const dir = path()+'images/prensa/';
       card.hidden=!(key==='todas'||card.dataset.category===key||(key==='retratos'&&card.dataset.portrait==='true'));
       return !card.hidden;
     });
+    root.classList.toggle('encounters',key==='encuentros');
     root.classList.toggle('single',visible.length===1);
     root.querySelector('.total')!.textContent=visible.length+(visible.length===1?' foto':' fotos');
   }
@@ -113,7 +127,11 @@ const dir = path()+'images/prensa/';
     const card=visible[current];
     const img=card.querySelector('img')!;
     image.alt=img.alt;
-    image.src=download.href=card.querySelector('a')!.href;
+    image.src=card.querySelector('a')!.href;
+    const jpg=card.querySelector<HTMLAnchorElement>('a[download]');
+    download.hidden=!jpg;
+    if(jpg)download.href=jpg.href;
+    else download.removeAttribute('href');
     modal.querySelector('#caption')!.textContent=card.dataset.title!;
     modal.querySelector('.info')!.textContent=card.dataset.event+' · '+card.querySelector('.details p')!.textContent;
     modal.querySelector('.position')!.textContent=(current+1)+' / '+visible.length;
@@ -172,7 +190,12 @@ const dir = path()+'images/prensa/';
   syncLink();
 </script>
 <style>
+  .context{display:block;color:var(--presence-gold);letter-spacing:.1em;text-transform:uppercase;font-size:10px;font-weight:700;margin-bottom:7px}
+  @media(min-width:1100px){
+    .press.encounters .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  }
   .symbols{position:absolute}
+  .press .download[hidden]{display:none}
   .press{padding-block:clamp(36px,5vw,76px) 64px}
   .press svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .press :is(a,button){touch-action:manipulation}
