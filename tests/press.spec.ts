@@ -10,10 +10,19 @@ for (const width of [360,390,768,1024,1440]) {
     await page.goto(route);
     const visible=page.locator('[data-photo]:visible');
     await expect(page.locator('[data-photo]')).toHaveCount(photos.length+encounters.length);
-    const personal=page.locator('[data-collection="retratos"]');
+    const personal=page.locator('[data-collection="todas"]');
     const events=page.locator('[data-collection="eventos"]');
     await expect(personal).toHaveAttribute('aria-pressed','true');
+    const all=page.getByRole('button',{name:'Todas las fotos',exact:true});
+    await expect(all).toHaveAttribute('aria-pressed','true');
+    await expect(visible).toHaveCount(photos.length+encounters.length);
+    await expect(visible.locator('a[download]')).toHaveCount(photos.length);
+    for(const img of await visible.locator('.fullFrame img').all())await expect(img).toHaveCSS('object-fit','contain');
+    await page.locator('[data-filter="retratos"]').click();
     await expect(visible).toHaveCount(photos.filter(p=>p.category==='retratos'||p.portrait).length);
+    await all.click();
+    await expect(page).toHaveURL(/#todas$/);
+    await expect(visible).toHaveCount(photos.length+encounters.length);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(width===390||width===1440){
       await page.evaluate(()=>document.fonts.ready);
@@ -36,6 +45,7 @@ for (const width of [360,390,768,1024,1440]) {
       await expect(visible).toHaveCount(photos.filter(p=>p.category===group).length);
     }
     await personal.click();
+    await expect(visible).toHaveCount(photos.length+encounters.length);
     await page.locator('[data-filter="encuentros"]').click();
     await expect(page).toHaveURL(/#encuentros$/);
     await expect(visible).toHaveCount(10);

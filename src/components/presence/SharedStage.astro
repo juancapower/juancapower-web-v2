@@ -44,7 +44,15 @@ const imageDirectory = path('images/shared-stage/');
     </div>
     <div class="stage-invite">
       <p class="stage-note">Compartir estos encuentros no implica aval de mis servicios ni una alianza comercial.</p>
-      <a class="presence-link" href={speakerContact}>Hablemos de tu próximo evento <span aria-hidden="true">↗</span></a>
+      <div class="stage-actions">
+        <a class="stage-kit" href={path('galeria')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/>
+          </svg>
+          Ver Media Kit
+        </a>
+        <a class="presence-link" href={speakerContact}>Hablemos de tu próximo evento <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
     <dialog class="clip-viewer" aria-label="Libera tu Propósito 2026">
       <form method="dialog"><button autofocus>Cerrar <span aria-hidden="true">×</span></button></form>
