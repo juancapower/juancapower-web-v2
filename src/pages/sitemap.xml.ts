@@ -3,7 +3,7 @@ import { path } from '../data/site';
 
 const routes = [
   '', 'agenda', 'coaching', 'speaker', 'test-power4', 'comunidad',
-  'conversaciones-que-despiertan', 'recursos', 'sobre-mi', 'contacto',
+  'conversaciones-que-despiertan', 'recursos', 'galeria', 'sobre-mi', 'contacto',
   'privacidad', 'cookies', 'terminos', 'aviso-legal', 'libro-de-reclamaciones',
 ];
 

@@ -1,0 +1,17 @@
+[
+  {"id":"perfil","title":"Retrato en traje","alt":"JuanCa Power sonríe con saco azul y camisa blanca.","category":"retratos","width":1024,"height":1024},
+  {"id":"en-escena","title":"En el escenario","alt":"JuanCa Power gesticula al hablar bajo las luces azules del escenario.","category":"libera-tu-proposito","width":2400,"height":1600},
+  {"id":"perfil-en-vivo","title":"De perfil","alt":"JuanCa Power con micrófono de diadema, de perfil.","category":"libera-tu-proposito","width":1600,"height":2400},
+  {"id":"trascendiendo-el-duelo","title":"Charla al aire libre","alt":"JuanCa Power habla con micrófono frente al público bajo un toldo.","category":"trascendiendo-el-duelo","width":1000,"height":1250},
+  {"id":"despierta-tu-power","title":"Creencias","alt":"JuanCa Power explica el papel de las creencias en Despierta tu Power.","category":"despierta-tu-power","width":1280,"height":720},
+  {"id":"taller-caja-arequipa","title":"Taller en Piura","alt":"JuanCa Power facilita un taller en las oficinas de Caja Arequipa.","category":"caja-arequipa","width":850,"height":1275},
+  {"id":"brazos-en-alto","title":"Brazos en alto","alt":"JuanCa Power de espaldas con las manos en alto y el águila dorada en la camiseta.","category":"libera-tu-proposito","width":2400,"height":1600},
+  {"id":"cuerpo-entero","title":"Cuerpo entero","alt":"JuanCa Power de cuerpo entero junto a la pantalla del escenario.","category":"libera-tu-proposito","width":940,"height":1610},
+  {"id":"despierta-habitos","title":"Hábitos","alt":"JuanCa Power sonríe junto a la proyección sobre hábitos.","category":"despierta-tu-power","width":1080,"height":1920},
+  {"id":"despierta-valores","title":"Valores","alt":"JuanCa Power presenta un ejercicio de valores junto a la pizarra.","category":"despierta-tu-power","width":1080,"height":1920},
+  {"id":"auditorio","title":"Vista del auditorio","alt":"JuanCa Power de pie frente al auditorio, con un reflector al fondo.","category":"libera-tu-proposito","width":2400,"height":1600},
+  {"id":"sonrisa","title":"Retrato con micrófono","alt":"JuanCa Power sonríe mientras habla en el escenario.","category":"libera-tu-proposito","width":980,"height":1430},
+  {"id":"retrato-ia-brazos-cruzados","title":"Brazos cruzados","alt":"Retrato con IA de JuanCa Power con los brazos cruzados y camiseta negra sobre fondo blanco.","category":"retratos-ia","width":880,"height":1168},
+  {"id":"vida-power","title":"Una vida Power","alt":"JuanCa Power frente a una pantalla con el mensaje «Construir una vida Power depende de ti».","category":"libera-tu-proposito","width":2400,"height":1350},
+  {"id":"retrato-ia-manos-abiertas","title":"Manos abiertas","alt":"Retrato con IA de JuanCa Power con los brazos abiertos sobre fondo blanco.","category":"retratos-ia","width":880,"height":1168}
+]

@@ -38,6 +38,10 @@ export const socialCards = [
     lines: ['Recursos', 'gratuitos'], caption: 'Mapa POWER 4 · Guías y herramientas',
   },
   {
+    route: 'galeria', photo: 'prensa/en-escena', width: 760, focus: 35,
+    lines: ['Galería', 'de fotos.'], caption: 'Retratos · Conferencias · Talleres',
+  },
+  {
     route: 'sobre-mi', photo: 'presence/juanca-perfil-1024', width: 635, focus: 25,
     lines: ['Hola, soy', 'JuanCa Power.'], caption: 'Ingeniero de sistemas · Speaker · Facilitador',
   },

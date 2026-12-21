@@ -1,0 +1,268 @@
+---
+import Platform from '../layouts/Platform.astro';
+import {path} from '../data/site';
+import photos from '../data/press-photos.json';
+
+const groups: Record<string,string> = {
+  todas: 'Todas', retratos: 'Retratos', 'libera-tu-proposito': 'Libera tu Propósito',
+  'despierta-tu-power': 'Despierta tu Power', 'caja-arequipa': 'Taller Caja Arequipa',
+  'trascendiendo-el-duelo': 'Trascendiendo el Duelo', 'retratos-ia': 'Retratos con IA',
+};
+const portraits = ['perfil','perfil-en-vivo','sonrisa','cuerpo-entero'];
+const dir = path()+'images/prensa/';
+---
+<Platform title="Galería de fotos para prensa y eventos" description="Elige y descarga retratos de JuanCa Power y fotos de conferencias y talleres para presentar a tu próximo speaker. Archivos JPG en tamaño completo.">
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <defs>
+      <path id="download" d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+      <path id="link" d="M10 13a5 5 0 0 0 7.2.2l3-3a5 5 0 0 0-7-7l-1.8 1.7M14 11a5 5 0 0 0-7.2-.2l-3 3a5 5 0 0 0 7 7l1.8-1.7"/>
+      <path id="expand" d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>
+    </defs>
+  </svg>
+  <section class="press presence-wrap" aria-labelledby="press-title">
+    <div class="intro">
+      <div>
+        <p class="label">JuanCa Power · Prensa y eventos</p>
+        <h1 id="press-title">Galería de <span>fotos.</span></h1>
+        <p class="lead">Elige una foto para tu evento, amplíala y descarga el JPG en tamaño completo.</p>
+      </div>
+      <button class="share" data-share hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>Copiar enlace</button>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar fotos" hidden>
+      {Object.entries(groups).map(([key,label]) => (
+        <button data-filter={key} aria-pressed={key==='todas'?'true':'false'}>{label}</button>
+      ))}
+      <span class="total" role="status">{photos.length} fotos</span>
+    </div>
+    <div class="grid">
+      {photos.map(({id,category,width,height,alt,title},i)=>{
+        const file=dir+'juanca-power-'+id+'.jpg';
+        const ai=category==='retratos-ia';
+        return (
+          <article class:list={{wide:width>height,ai}} data-photo={id} data-category={category}
+            data-portrait={portraits.includes(id)} data-title={title} data-event={groups[category]}>
+            <a class="view" href={file} aria-label={'Ampliar '+title+' · '+groups[category]}>
+              <img src={dir+id+'.webp'} width={width} height={height} alt={alt}
+                loading={i<3?'eager':'lazy'} decoding="async"/>
+              {ai && <span class="badge">Imagen con IA</span>}
+              <span class="expand"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expand"/></svg></span>
+            </a>
+            <div class="details">
+              <div>
+                <h2>{category==='retratos'||ai ? title : groups[category]}</h2>
+                <p>JPG · {width} × {height} px</p>
+              </div>
+              <a class="save" href={file} download aria-label={'Descargar '+title+' · '+groups[category]} title="Descargar JPG">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <p class="credit">Para piezas que anuncian la participación de JuanCa Power. <a href={path('contacto')}>Consultar otros usos</a></p>
+    <p class="notice" role="status"></p>
+    <dialog aria-labelledby="caption">
+      <div class="viewer">
+        <div class="top">
+          <span class="position"></span>
+          <button class="circle close" autofocus aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        </div>
+        <div class="frame">
+          <img alt="" />
+          <button class="circle prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button class="circle next" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="bottom">
+          <div aria-live="polite"><h2 id="caption"></h2><p class="info"></p></div>
+          <div class="actions">
+            <button class="circle" data-share aria-label="Copiar enlace de la foto" title="Copiar enlace de la foto"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg></button>
+            <a class="download" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>Descargar JPG</a>
+          </div>
+        </div>
+        <p class="notice" role="status"></p>
+      </div>
+    </dialog>
+  </section>
+</Platform>
+
+<script>
+  const root=document.querySelector<HTMLElement>('.press')!;
+  const cards=[...root.querySelectorAll<HTMLElement>('[data-photo]')];
+  const filters=[...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const modal=root.querySelector('dialog')!;
+  const image=modal.querySelector('img')!;
+  const download=modal.querySelector('a')!;
+  let visible=cards, current=0, active='todas';
+
+  function filter(key:string) {
+    active=key;
+    for(const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter===key));
+    visible=cards.filter(card=>{
+      card.hidden=!(key==='todas'||card.dataset.category===key||(key==='retratos'&&card.dataset.portrait==='true'));
+      return !card.hidden;
+    });
+    root.classList.toggle('single',visible.length===1);
+    root.querySelector('.total')!.textContent=visible.length+(visible.length===1?' foto':' fotos');
+  }
+  function show(index:number) {
+    current=(index+visible.length)%visible.length;
+    const card=visible[current];
+    const img=card.querySelector('img')!;
+    image.alt=img.alt;
+    image.src=download.href=card.querySelector('a')!.href;
+    modal.querySelector('#caption')!.textContent=card.dataset.title!;
+    modal.querySelector('.info')!.textContent=card.dataset.event+' · '+card.querySelector('.details p')!.textContent;
+    modal.querySelector('.position')!.textContent=(current+1)+' / '+visible.length;
+    modal.querySelectorAll<HTMLButtonElement>('.frame button').forEach(btn=>btn.hidden=visible.length<2);
+    if(!modal.open)modal.showModal();
+    if(location.hash.startsWith('#foto-'))history.replaceState(null,'',location.pathname+location.search+photoHash());
+  }
+  const hashForGroup=()=>active==='todas'?'':'#'+active;
+  const photoHash=()=>'#foto-'+visible[current].dataset.photo;
+  function syncLink(){
+    const hash=location.hash.slice(1);
+    const target=cards.findIndex(c=>hash==='foto-'+c.dataset.photo);
+    if(target>=0){filter('todas');show(target);return}
+    if(modal.open)modal.close();
+    filter(filters.some(b=>b.dataset.filter===hash)?hash:'todas');
+  }
+  root.querySelector<HTMLElement>('.filters')!.hidden=false;
+  root.querySelector<HTMLButtonElement>('.share')!.hidden=false;
+  filters.forEach(button=>button.onclick=()=>{
+    filter(button.dataset.filter!);
+    history.replaceState(null,'',location.pathname+location.search+hashForGroup());
+  });
+  for(const card of cards)card.querySelector('a')!.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    e.preventDefault();
+    show(visible.indexOf(card));
+  };
+  modal.querySelector<HTMLButtonElement>('.close')!.onclick=()=>modal.close();
+  modal.querySelector<HTMLButtonElement>('.prev')!.onclick=()=>show(current-1);
+  modal.querySelector<HTMLButtonElement>('.next')!.onclick=()=>show(current+1);
+  modal.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}
+  };
+  modal.onclose=()=>{
+    // The queued close event may arrive after the next image has opened.
+    if(modal.open)return;
+    image.removeAttribute('src');
+    if(location.hash===photoHash())history.replaceState(null,'',location.pathname+location.search+hashForGroup());
+  };
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-share]')){
+    const notice=(button.closest('dialog')||root).querySelector<HTMLElement>('.notice')!;
+    let timer:number;
+    button.onclick=async()=>{
+      const url=location.origin+location.pathname+(modal.open?photoHash():hashForGroup());
+      try{
+        await navigator.clipboard.writeText(url);
+        notice.textContent='Enlace copiado';
+        clearTimeout(timer);
+        timer=window.setTimeout(()=>notice.textContent='',2200);
+      }catch{window.prompt('Copia este enlace',url)}
+    };
+  }
+  window.addEventListener('hashchange',syncLink);
+  syncLink();
+</script>
+<style>
+  .symbols{position:absolute}
+  .press{padding-block:clamp(36px,5vw,76px) 64px}
+  .press svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .press :is(a,button){touch-action:manipulation}
+  .press button,.press .download,.press .save,.expand{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;gap:10px;background:none;color:inherit;border:1px solid #41495c;border-radius:50%;min-height:44px;padding:0;font:inherit;font-weight:650;text-decoration:none}
+  .press :is(button,a):focus-visible{outline:3px solid var(--presence-gold);outline-offset:3px}
+  .intro{display:flex;gap:24px;justify-content:space-between;align-items:end}
+  .press .label{display:flex;align-items:center;gap:13px;color:var(--presence-gold);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:750}
+  .label::before{content:"";width:35px;height:2px;background:var(--presence-blue)}
+  .press h1{margin:20px 0 16px;font-size:clamp(3rem,6.1vw,5.75rem);letter-spacing:-.065em;line-height:1.06}
+  h1 span{color:var(--presence-gold)}
+  .lead,.credit,.info,.details p{color:var(--presence-muted);line-height:1.6}
+  .press .share,.press .download{background:var(--presence-blue);color:white;padding:0 21px;border:0;border-radius:7px;min-height:48px;font-size:14px;flex:none}
+  .filters{display:flex;align-items:center;flex-wrap:wrap;margin:34px 0 24px;padding-top:20px;border-top:1px solid var(--presence-line);gap:4px 10px}
+  .filters button{padding:0 14px;font-size:13px;border-color:transparent;border-radius:100px;color:#cbd2e0}
+  .filters [aria-pressed=true]{color:#0b0d17;background:var(--presence-paper)}
+  .total,.position{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--presence-gold)}
+  .grid{--gap:clamp(16px,1.6vw,28px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px var(--gap);grid-auto-flow:dense}
+  .single .grid{grid-template-columns:minmax(0,480px)}
+  .single .view{aspect-ratio:auto}
+  .single .view img{height:auto}
+  article{min-width:0;display:flex;flex-direction:column}
+  article.wide{grid-column:span 2}
+  .view{position:relative;display:block;overflow:hidden;border-radius:10px;aspect-ratio:4/5;background:#151a2a;cursor:zoom-in}
+  .wide .view{aspect-ratio:1.66}
+  .press .view img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+  .press .ai img,.press [data-photo="cuerpo-entero"] img{object-fit:contain}
+  .ai .view{background:white}
+  .badge{position:absolute;bottom:12px;left:12px;background:#0b0d17ef;padding:6px 10px;border-radius:4px;font-size:11px;font-weight:650}
+  .expand{position:absolute;top:14px;right:14px;background:#0b0d17bb;color:white;border-color:#ffffff50;min-height:36px;width:36px;pointer-events:none}
+  .expand svg{width:16px;height:16px}
+  .details{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:14px}
+  .details h2{font-size:clamp(.95rem,1.24vw,1.16rem);letter-spacing:-.035em;line-height:1.28}
+  .details p,.info{font-size:12px;font-variant-numeric:tabular-nums;margin-top:5px}
+  .press .save,.press .circle{width:44px;flex:none}
+  .press .credit{border-top:1px solid var(--presence-line);padding-top:24px;margin-top:48px;font-size:14px}
+  .credit a{display:inline-block;padding:12px 0;color:var(--presence-gold)}
+  .press dialog{padding:0;background:var(--presence-bg);color:white;border:none;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+  :global(html:has(.press dialog[open])){overflow:hidden}
+  .viewer{display:flex;flex-direction:column;margin:auto;max-width:1400px;padding:12px 32px 24px;height:100%;min-height:330px}
+  .top,.bottom,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .top{padding-bottom:12px}
+  .position{margin:0;font-size:15px}
+  .frame{position:relative;min-height:0;flex:1}
+  .viewer .frame img{object-fit:contain;width:100%;height:100%}
+  .frame .circle{position:absolute;top:50%;transform:translateY(-50%);background:#0b0d17db;border-color:#ffffff60}
+  .prev{left:10px}.next{right:10px}
+  .bottom{padding-top:18px}
+  .bottom h2{font-size:1.4rem;letter-spacing:-.035em}
+  .notice:not(:empty){position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--presence-paper);color:#0b0d17;padding:12px 20px;border-radius:8px;font-weight:700;z-index:10;font-size:14px}
+  @media(hover:hover){
+    .view:hover .expand,.press .save:hover,.press .circle:hover{color:#0b0d17;background:var(--presence-gold)}
+    .press .share:hover,.press .download:hover{background:#3450da}
+    .filters [aria-pressed=false]:hover{border-color:#757e93;color:white}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .view img{transition:transform .4s ease}
+    .view:not(:active):hover img{transform:scale(1.025)}
+    .press :is(button,.download,.save,.expand){transition:background .2s,color .2s,border-color .2s}
+  }
+  @media(max-width:1060px){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .intro{align-items:start;flex-direction:column}
+    .total{margin-left:8px}
+  }
+  @media(max-width:800px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+    .filters{gap:4px;margin-top:26px}
+    .filters button{padding:0 10px;font-size:12px}
+    .viewer{padding:10px 14px max(18px,env(safe-area-inset-bottom))}
+    .bottom{flex-direction:column;align-items:stretch;gap:16px}
+    .actions .download{flex:1}
+  }
+  @media(max-width:560px){
+    .press.presence-wrap{width:calc(100% - 36px)}
+    .intro{gap:18px}
+    .press h1{font-size:clamp(2.15rem,10vw,3.4rem);margin:14px 0 12px}
+    .lead{font-size:14px}
+    .filters{margin:22px 0 20px;padding-top:14px}
+    .filters button{border-color:#393f50;padding:0 11px}
+    .total{font-size:12px}
+    .grid{gap:24px 12px}
+    .details{display:block;margin-top:10px}
+    .wide .details{display:flex}
+    .details h2{font-size:14px}
+    .details p{font-size:11px;margin-top:3px}
+    .press .save{border-radius:6px;margin-top:9px;width:100%;font-size:12px;gap:6px}
+    .save svg{width:16px}
+    .save::after{content:'Descargar'}
+    .wide .save{margin-top:0;width:auto;padding:0 10px}
+    .expand{top:7px;right:7px;min-height:29px;width:29px}
+    .badge{font-size:10px;left:6px;bottom:6px}
+  }
+  @media(max-height:500px){
+    .viewer{padding:4px 10px 8px}
+    .top{padding:0}.bottom{flex-direction:row;align-items:center;padding-top:6px}
+    .bottom h2{font-size:16px}.info{margin:0}
+  }
+</style>
