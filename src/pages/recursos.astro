@@ -5,7 +5,10 @@ import Collection from '../components/presence/Collection.astro';
 import Architecture from '../components/presence/Architecture.astro';
 import Arrow from '../components/presence/Arrow.astro';
 import { featuredGuide, resources } from '../data/resources';
-import { path } from '../data/site';
+import { path, socialProfiles } from '../data/site';
+import { socialIcons } from '../data/social-icons';
+
+const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || icon === 'tiktok');
 ---
 <Platform title="Crea tu 2027 y más recursos gratuitos" description="Descarga Crea tu 2027 sin registro. Explora el Mapa POWER 4 y otras guías sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
   <Collection label="Recursos gratuitos" section="biblioteca">
@@ -24,6 +27,17 @@ import { path } from '../data/site';
             <a href="#biblioteca">Ver los recursos <span aria-hidden="true">↓</span></a>
           </div>
           <p id="guide-details">{featuredGuide.details}</p>
+          <nav class="guide-social" aria-label="Sigue a JuanCa Power">
+            <span>Sígueme en</span>
+            {guideProfiles.map(({ icon, href, label }) => (
+              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (abre en otra pestaña)'}>
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d={socialIcons[icon]} />
+                </svg>
+                {icon === 'instagram' ? 'Instagram' : 'TikTok'}
+              </a>
+            ))}
+          </nav>
         </div>
         <div class="cover">
           <img src={path() + featuredGuide.cover} alt="Portada de Crea tu 2027 con un camino dorado hacia la cima de una montaña"
@@ -95,6 +109,21 @@ import { path } from '../data/site';
   .guide-actions a + a, .library-heading a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9rem; font-weight: 600; }
   .guide-actions a + a:hover { color: var(--presence-gold); }
   #guide-details { color: var(--presence-muted); font-size: .83rem; margin-top: 15px; }
+  .guide-social {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-top: 24px; font-size: .875rem;
+  }
+  .guide-social span { color: var(--presence-muted); margin-right: 6px; }
+  .guide-social a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 15px;
+    background: #ffffff08; border: 1px solid #ffffff40; border-radius: 99px;
+    font-weight: 600; text-decoration: none;
+  }
+  .guide-social svg { color: var(--presence-gold); }
+  .guide-social a:is(:hover,:focus-visible) { background: #f1e5ac12; border-color: var(--presence-gold); }
+  @media (prefers-reduced-motion: no-preference) {
+    .guide-social a { transition: background-color .18s, border-color .18s; }
+  }
   .cover { width: clamp(218px, 22vw, 336px); justify-self: center; perspective: 1050px; }
   .cover img {
     width: 100%; border-radius: 3px 6px 6px 3px; transform: rotateY(-13deg) rotateZ(4deg);
@@ -116,7 +145,24 @@ import { path } from '../data/site';
     .guide-actions { flex-direction: column; }
     .guide-actions .presence-button { justify-content: center; width: min(100%, 320px); font-size: 1rem; }
     #guide-details { margin-top: 4px; font-size: .78rem; }
+    .guide-social { justify-content: center; margin-top: 18px; font-size: .8125rem; }
+    .guide-social a { padding-inline: 12px; gap: 6px; }
     .library-heading { padding-block: 28px 16px; }
+  }
+  @media (max-width: 370px) {
+    .guide-social span { width: 100%; margin: 0; }
+  }
+  @media (max-width: 700px) and (max-height: 750px) {
+    .featured .presence-wrap { padding-top: 20px; gap: 20px; }
+    .cover { width: 16svh; }
+    .guide-social { margin-top: 12px; }
+  }
+  @media (max-width: 700px) and (max-height: 700px) {
+    .featured .presence-wrap { padding-top: 12px; gap: 14px; }
+    .cover { width: max(84px, 14svh); }
+    .guide-copy h1 { margin: 6px 0 10px; }
+    .guide-actions { margin-top: 12px; }
+    .guide-social span { display: none; }
   }
   .library { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 1.8vw, 30px); }
   .library article { display: flex; flex-direction: column; scroll-margin-top: 24px; }
