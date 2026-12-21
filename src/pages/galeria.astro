@@ -4,14 +4,8 @@ import Platform from '../layouts/Platform.astro';
 import {path} from '../data/site';
 import photos from '../data/press-photos.json';
 import { encounters } from '../data/shared-stage';
+import { collections, events, groups } from '../data/press-collections';
 
-const groups: Record<string,string> = {
-  todas: 'Todas', retratos: 'Retratos', encuentros: 'Mentores y tarima',
-  'libera-tu-proposito': 'Libera tu Propósito',
-  'despierta-tu-power': 'Despierta tu Power', 'caja-arequipa': 'Taller Caja Arequipa',
-  'trascendiendo-el-duelo': 'Trascendiendo el Duelo', 'retratos-ia': 'Retratos con IA',
-};
-const portraits = ['perfil','perfil-en-vivo','sonrisa','cuerpo-entero'];
 const dir = path()+'images/prensa/';
 const shared = path('images/shared-stage');
 ---
@@ -33,19 +27,24 @@ const shared = path('images/shared-stage');
       </div>
       <button class="share" data-share hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>Copiar enlace</button>
     </div>
-    <div class="filters" role="group" aria-label="Filtrar fotos" hidden>
-      {Object.entries(groups).map(([key,label]) => (
-        <button data-filter={key} aria-pressed={key==='todas'?'true':'false'}>{label}</button>
+    <div class="collections" role="group" aria-label="Colecciones de fotos" hidden>
+      {collections.map(({label,initial})=>(
+        <button data-collection={initial}>{label}</button>
       ))}
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar fotos" hidden>
+      {collections.map(({filters,initial})=>Object.entries(filters).map(([key,label]) => (
+        <button data-filter={key} data-parent={initial}>{label}</button>
+      )))}
       <span class="total" role="status">{photos.length + encounters.length} fotos</span>
     </div>
     <div class="grid">
-      {photos.map(({id,category,width,height,alt,title})=>{
+      {photos.map(({id,category,width,height,alt,title,portrait})=>{
         const file=dir+'juanca-power-'+id+'.jpg';
         const ai=category==='retratos-ia';
         return (
           <article class:list={{wide:width>height,ai}} data-photo={id} data-category={category}
-            data-portrait={portraits.includes(id)} data-title={title} data-event={groups[category]}>
+            data-portrait={portrait} data-event-photo={category in events} data-title={title} data-event={groups[category]}>
             <a class="view" href={file} aria-label={'Ampliar '+title+' · '+groups[category]}>
               <img src={dir+id+'.webp'} width={width} height={height} alt={alt}
                 loading="lazy" decoding="async"/>
@@ -106,16 +105,24 @@ const shared = path('images/shared-stage');
   const root=document.querySelector<HTMLElement>('.press')!;
   const cards=[...root.querySelectorAll<HTMLElement>('[data-photo]')];
   const filters=[...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const collections=[...root.querySelectorAll<HTMLButtonElement>('[data-collection]')];
   const modal=root.querySelector('dialog')!;
   const image=modal.querySelector('img')!;
   const download=modal.querySelector('a')!;
-  let visible=cards, current=0, active='todas';
+  let visible=cards, current=0, active='retratos';
 
   function filter(key:string) {
     active=key;
-    for(const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter===key));
+    const parent=filters.find(b=>b.dataset.filter===key)!.dataset.parent;
+    for(const button of collections)button.setAttribute('aria-pressed', String(button.dataset.collection===parent));
+    for(const button of filters){
+      button.hidden=button.dataset.parent!==parent;
+      button.setAttribute('aria-pressed', String(button.dataset.filter===key));
+    }
     visible=cards.filter(card=>{
-      card.hidden=!(key==='todas'||card.dataset.category===key||(key==='retratos'&&card.dataset.portrait==='true'));
+      const event=key==='eventos' && card.dataset.eventPhoto==='true';
+      const portrait=key==='retratos' && card.dataset.portrait==='true';
+      card.hidden=!(event || portrait || card.dataset.category===key);
       return !card.hidden;
     });
     root.classList.toggle('encounters',key==='encuentros');
@@ -139,21 +146,27 @@ const shared = path('images/shared-stage');
     if(!modal.open)modal.showModal();
     if(location.hash.startsWith('#foto-'))history.replaceState(null,'',location.pathname+location.search+photoHash());
   }
-  const hashForGroup=()=>active==='todas'?'':'#'+active;
+  const hashForGroup=()=>'#'+active;
   const photoHash=()=>'#foto-'+visible[current].dataset.photo;
   function syncLink(){
     const hash=location.hash.slice(1);
-    const target=cards.findIndex(c=>hash==='foto-'+c.dataset.photo);
-    if(target>=0){filter('todas');show(target);return}
+    const target=cards.find(c=>hash==='foto-'+c.dataset.photo);
+    if(target){
+      filter(target.dataset.category!);
+      root.scrollIntoView({behavior:'instant'});
+      show(visible.indexOf(target));
+      return;
+    }
     if(modal.open)modal.close();
     const isGroup=filters.some(b=>b.dataset.filter===hash);
-    filter(isGroup?hash:'todas');
+    filter(isGroup?hash:'retratos');
     if(isGroup)root.scrollIntoView({behavior:'instant'});
   }
+  root.querySelector<HTMLElement>('.collections')!.hidden=false;
   root.querySelector<HTMLElement>('.filters')!.hidden=false;
   root.querySelector<HTMLButtonElement>('.share')!.hidden=false;
-  filters.forEach(button=>button.onclick=()=>{
-    filter(button.dataset.filter!);
+  [...collections,...filters].forEach(button=>button.onclick=()=>{
+    filter(button.dataset.filter??button.dataset.collection!);
     history.replaceState(null,'',location.pathname+location.search+hashForGroup());
   });
   for(const card of cards)card.querySelector('a')!.onclick=e=>{
@@ -195,7 +208,6 @@ const shared = path('images/shared-stage');
     .press.encounters .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   }
   .symbols{position:absolute}
-  .press .download[hidden]{display:none}
   .press{padding-block:clamp(36px,5vw,76px) 64px}
   .press svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .press :is(a,button){touch-action:manipulation}
@@ -208,7 +220,12 @@ const shared = path('images/shared-stage');
   #press-title span{color:var(--presence-gold)}
   .lead,.credit,.info,.details p{color:var(--presence-muted);line-height:1.6}
   .press .share,.press .download{background:var(--presence-blue);color:white;padding:0 21px;border:0;border-radius:7px;min-height:48px;font-size:14px;flex:none}
-  .filters{display:flex;align-items:center;flex-wrap:wrap;margin:34px 0 24px;padding-top:20px;border-top:1px solid var(--presence-line);gap:4px 10px}
+  .collections{display:flex;margin-top:28px;gap:clamp(16px,3vw,44px);border-bottom:1px solid var(--presence-line)}
+  .collections button{font-size:clamp(.9rem,1.65vw,1.35rem);letter-spacing:-.035em;color:var(--presence-muted);border:none;border-radius:0;padding:12px 0 16px;border-bottom:2px solid transparent}
+  .collections button:hover{color:var(--presence-white)}
+  .collections button[aria-pressed=true]{color:var(--presence-gold);border-bottom-color:currentColor}
+  .filters{display:flex;align-items:center;flex-wrap:wrap;margin:20px 0 24px;gap:4px 10px}
+  .press [hidden]{display:none}
   .filters button{padding:0 14px;font-size:13px;border-color:transparent;border-radius:100px;color:#cbd2e0}
   .filters [aria-pressed=true]{color:#0b0d17;background:var(--presence-paper)}
   .total,.position{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--presence-gold)}
@@ -262,7 +279,7 @@ const shared = path('images/shared-stage');
   }
   @media(max-width:800px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
-    .filters{gap:4px;margin-top:26px}
+    .filters{gap:6px;margin-top:16px}
     .filters button{padding:0 10px;font-size:12px}
     .viewer{padding:10px 14px max(18px,env(safe-area-inset-bottom))}
     .bottom{flex-direction:column;align-items:stretch;gap:16px}
@@ -273,7 +290,7 @@ const shared = path('images/shared-stage');
     .intro{gap:18px}
     #press-title{font-size:clamp(2.15rem,10vw,3.4rem);margin:14px 0 12px}
     .lead{font-size:14px}
-    .filters{margin:22px 0 20px;padding-top:14px}
+    .filters{margin:16px 0 20px}
     .filters button{border-color:#393f50;padding:0 11px}
     .total{font-size:12px}
     .grid{gap:24px 12px}

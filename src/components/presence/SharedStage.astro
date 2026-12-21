@@ -1,30 +1,17 @@
 ---
 import { path, speakerContact } from '../../data/site';
 
-import { photographs } from '../../data/shared-stage';
+import { encounters } from '../../data/shared-stage';
 
 const imageDirectory = path('images/shared-stage/');
 ---
 <section class="shared-stage" id="escenarios-compartidos" aria-labelledby="shared-stage-title">
-  <div class="presence-wrap">
+  <div class="presence-wrap" role="region" aria-label="Galería de encuentros">
     <header class="stage-heading">
-      <p class="presence-kicker">MI RECORRIDO COMO SPEAKER</p>
-      <h2 id="shared-stage-title">Encuentros dentro y fuera <span>del escenario.</span></h2>
-    </header>
-    <div class="stage-gallery" role="region" aria-label="Galería de encuentros">
-      {photographs.map(({ name, file, width, height, focus, alt }) => (
-        <figure class="stage-frame">
-          <img src={`${imageDirectory}${file}-720.webp`}
-            srcset={`${imageDirectory}${file}-360.webp 360w, ${imageDirectory}${file}-720.webp ${Math.min(width, 720)}w`}
-            sizes="(max-width: 700px) 45vw, (max-width: 1440px) 23vw, 320px"
-            style={`object-position: ${focus}`} width={width} height={height}
-            alt={alt} loading="lazy" decoding="async" />
-          <figcaption>{name}</figcaption>
-          <button class="stage-select" type="button" hidden aria-haspopup="dialog" aria-label={`Ampliar foto con ${name}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-          </button>
-        </figure>
-      ))}
+      <div>
+        <p class="presence-kicker">MENTORES Y TARIMA</p>
+        <h2 id="shared-stage-title">Encuentros dentro y fuera <span>del escenario.</span></h2>
+      </div>
       <a class="stage-clip" href="https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797439451/speakersLTP2026_raszyb.mp4">
         <img src={imageDirectory + 'ltp-2026.webp'} width="432" height="768" alt="" loading="lazy" decoding="async" />
         <span class="clip-play" aria-hidden="true">
@@ -33,9 +20,30 @@ const imageDirectory = path('images/shared-stage/');
         </span>
         <span class="clip-caption"><span class="clip-action">Ver video de </span>Libera tu Propósito · 2026</span>
       </a>
+    </header>
+    <div class="stage-gallery">
+      {encounters.map(({ name, role, context, file, width, height, focus, alt }) => (
+        <figure class="stage-frame">
+          <div class="stage-portrait">
+            <img src={`${imageDirectory}${file}-720.webp`}
+              srcset={`${imageDirectory}${file}-240.webp 240w, ${imageDirectory}${file}-360.webp 360w, ${imageDirectory}${file}-720.webp ${Math.min(width, 720)}w`}
+              sizes="(max-width: 899px) 45vw, (max-width: 1440px) 18vw, 250px"
+              style={`object-position: ${focus}`} width={width} height={height}
+              alt={alt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>
+            <span class="stage-context">{context}</span>
+            <strong>{name}</strong>
+            <span class="stage-role">{role}</span>
+          </figcaption>
+          <button class="stage-select" type="button" hidden aria-haspopup="dialog" aria-label={`Ampliar foto con ${name}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+          </button>
+        </figure>
+      ))}
     </div>
     <div class="stage-invite">
-      <p class="stage-note">Compartir escenario no implica aval de mis servicios ni una alianza comercial.</p>
+      <p class="stage-note">Compartir estos encuentros no implica aval de mis servicios ni una alianza comercial.</p>
       <a class="presence-link" href={speakerContact}>Hablemos de tu próximo evento <span aria-hidden="true">↗</span></a>
     </div>
     <dialog class="clip-viewer" aria-label="Libera tu Propósito 2026">

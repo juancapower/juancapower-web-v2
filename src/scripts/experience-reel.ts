@@ -84,8 +84,9 @@ if (root) {
     const source = frame.querySelector('img')!;
     image.src = source.dataset.large || source.src;
     image.alt = source.alt;
-    const name = frame.querySelector('h3') || frame.querySelector('figcaption')!;
-    status.textContent = `${current + 1} / ${collection.length} · ${name.textContent}`;
+    const caption = frame.querySelector('h3')?.textContent ??
+      [...frame.querySelectorAll('figcaption > *')].map(part => part.textContent).join(' · ');
+    status.textContent = `${current + 1} / ${collection.length} · ${caption}`;
     if (collection === slides) move(current, false);
   }
   function open(frames: HTMLElement[], index: number) {
