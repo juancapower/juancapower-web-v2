@@ -12,6 +12,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const { route, lines, caption, photo, width, focus } of socialCards) {
+    if (process.argv[2] && route !== process.argv[2]) continue;
     const photoUrl = asset(`public/images/${photo}.webp`, 'image/webp');
     await page.setContent(`<!doctype html><html lang="es"><style>
       @font-face { font-family: Jakarta; src: url(${font}); font-weight: 200 800; }

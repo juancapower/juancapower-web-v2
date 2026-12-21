@@ -39,7 +39,7 @@ export const socialCards = [
   },
   {
     route: 'galeria', photo: 'prensa/en-escena', width: 760, focus: 35,
-    lines: ['Galería', 'de fotos.'], caption: 'Retratos · Conferencias · Talleres',
+    lines: ['Media Kit', 'oficial.'], caption: 'Biografía · Fotos · Logos · Conferencias',
   },
   {
     route: 'sobre-mi', photo: 'presence/juanca-perfil-1024', width: 635, focus: 25,
@@ -47,4 +47,4 @@ export const socialCards = [
   },
 ];
 
-export const cardFile = (route: string) => `images/social/${route || 'juanca-power'}-v1.jpg`;
+export const cardFile = (route: string) => `images/social/${route || 'juanca-power'}-v${route === 'galeria' ? 2 : 1}.jpg`;

@@ -1,4 +1,5 @@
 ---
+import MediaKit from '../components/MediaKit.astro';
 import Platform from '../layouts/Platform.astro';
 import {path} from '../data/site';
 import photos from '../data/press-photos.json';
@@ -11,7 +12,8 @@ const groups: Record<string,string> = {
 const portraits = ['perfil','perfil-en-vivo','sonrisa','cuerpo-entero'];
 const dir = path()+'images/prensa/';
 ---
-<Platform title="Galería de fotos para prensa y eventos" description="Elige y descarga retratos de JuanCa Power y fotos de conferencias y talleres para presentar a tu próximo speaker. Archivos JPG en tamaño completo.">
+<Platform title="Media Kit oficial para prensa y eventos" description="Descarga fotos, logotipos y la ficha de conferencias de JuanCa Power. Copia su biografía y mira el video de presentación para preparar tu evento.">
+  <MediaKit>
   <svg class="symbols" aria-hidden="true" width="0" height="0">
     <defs>
       <path id="download" d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
@@ -19,11 +21,11 @@ const dir = path()+'images/prensa/';
       <path id="expand" d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>
     </defs>
   </svg>
-  <section class="press presence-wrap" aria-labelledby="press-title">
+  <section id="fotos" class="press presence-wrap" aria-labelledby="press-title">
     <div class="intro">
       <div>
-        <p class="label">JuanCa Power · Prensa y eventos</p>
-        <h1 id="press-title">Galería de <span>fotos.</span></h1>
+        <p class="label">Selección de prensa</p>
+        <h2 id="press-title">Galería de <span>fotos.</span></h2>
         <p class="lead">Elige una foto para tu evento, amplíala y descarga el JPG en tamaño completo.</p>
       </div>
       <button class="share" data-share hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>Copiar enlace</button>
@@ -35,7 +37,7 @@ const dir = path()+'images/prensa/';
       <span class="total" role="status">{photos.length} fotos</span>
     </div>
     <div class="grid">
-      {photos.map(({id,category,width,height,alt,title},i)=>{
+      {photos.map(({id,category,width,height,alt,title})=>{
         const file=dir+'juanca-power-'+id+'.jpg';
         const ai=category==='retratos-ia';
         return (
@@ -43,13 +45,13 @@ const dir = path()+'images/prensa/';
             data-portrait={portraits.includes(id)} data-title={title} data-event={groups[category]}>
             <a class="view" href={file} aria-label={'Ampliar '+title+' · '+groups[category]}>
               <img src={dir+id+'.webp'} width={width} height={height} alt={alt}
-                loading={i<3?'eager':'lazy'} decoding="async"/>
+                loading="lazy" decoding="async"/>
               {ai && <span class="badge">Imagen con IA</span>}
               <span class="expand"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expand"/></svg></span>
             </a>
             <div class="details">
               <div>
-                <h2>{category==='retratos'||ai ? title : groups[category]}</h2>
+                <h3>{category==='retratos'||ai ? title : groups[category]}</h3>
                 <p>JPG · {width} × {height} px</p>
               </div>
               <a class="save" href={file} download aria-label={'Descargar '+title+' · '+groups[category]} title="Descargar JPG">
@@ -84,6 +86,7 @@ const dir = path()+'images/prensa/';
       </div>
     </dialog>
   </section>
+  </MediaKit>
 </Platform>
 
 <script>
@@ -125,7 +128,9 @@ const dir = path()+'images/prensa/';
     const target=cards.findIndex(c=>hash==='foto-'+c.dataset.photo);
     if(target>=0){filter('todas');show(target);return}
     if(modal.open)modal.close();
-    filter(filters.some(b=>b.dataset.filter===hash)?hash:'todas');
+    const isGroup=filters.some(b=>b.dataset.filter===hash);
+    filter(isGroup?hash:'todas');
+    if(isGroup)root.scrollIntoView({behavior:'instant'});
   }
   root.querySelector<HTMLElement>('.filters')!.hidden=false;
   root.querySelector<HTMLButtonElement>('.share')!.hidden=false;
@@ -176,8 +181,8 @@ const dir = path()+'images/prensa/';
   .intro{display:flex;gap:24px;justify-content:space-between;align-items:end}
   .press .label{display:flex;align-items:center;gap:13px;color:var(--presence-gold);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:750}
   .label::before{content:"";width:35px;height:2px;background:var(--presence-blue)}
-  .press h1{margin:20px 0 16px;font-size:clamp(3rem,6.1vw,5.75rem);letter-spacing:-.065em;line-height:1.06}
-  h1 span{color:var(--presence-gold)}
+  #press-title{margin:20px 0 16px;font-size:clamp(3rem,4.5vw,4.5rem);letter-spacing:-.065em;line-height:1.06}
+  #press-title span{color:var(--presence-gold)}
   .lead,.credit,.info,.details p{color:var(--presence-muted);line-height:1.6}
   .press .share,.press .download{background:var(--presence-blue);color:white;padding:0 21px;border:0;border-radius:7px;min-height:48px;font-size:14px;flex:none}
   .filters{display:flex;align-items:center;flex-wrap:wrap;margin:34px 0 24px;padding-top:20px;border-top:1px solid var(--presence-line);gap:4px 10px}
@@ -199,7 +204,7 @@ const dir = path()+'images/prensa/';
   .expand{position:absolute;top:14px;right:14px;background:#0b0d17bb;color:white;border-color:#ffffff50;min-height:36px;width:36px;pointer-events:none}
   .expand svg{width:16px;height:16px}
   .details{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:14px}
-  .details h2{font-size:clamp(.95rem,1.24vw,1.16rem);letter-spacing:-.035em;line-height:1.28}
+  .details h3{font-size:clamp(.95rem,1.24vw,1.16rem);letter-spacing:-.035em;line-height:1.28}
   .details p,.info{font-size:12px;font-variant-numeric:tabular-nums;margin-top:5px}
   .press .save,.press .circle{width:44px;flex:none}
   .press .credit{border-top:1px solid var(--presence-line);padding-top:24px;margin-top:48px;font-size:14px}
@@ -243,7 +248,7 @@ const dir = path()+'images/prensa/';
   @media(max-width:560px){
     .press.presence-wrap{width:calc(100% - 36px)}
     .intro{gap:18px}
-    .press h1{font-size:clamp(2.15rem,10vw,3.4rem);margin:14px 0 12px}
+    #press-title{font-size:clamp(2.15rem,10vw,3.4rem);margin:14px 0 12px}
     .lead{font-size:14px}
     .filters{margin:22px 0 20px;padding-top:14px}
     .filters button{border-color:#393f50;padding:0 11px}
@@ -251,7 +256,7 @@ const dir = path()+'images/prensa/';
     .grid{gap:24px 12px}
     .details{display:block;margin-top:10px}
     .wide .details{display:flex}
-    .details h2{font-size:14px}
+    .details h3{font-size:14px}
     .details p{font-size:11px;margin-top:3px}
     .press .save{border-radius:6px;margin-top:9px;width:100%;font-size:12px;gap:6px}
     .save svg{width:16px}
