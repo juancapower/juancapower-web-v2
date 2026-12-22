@@ -5,7 +5,7 @@ import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
 import mapNotice from '../src/data/map-delivery.json' with {type:'json'};
 import library from '../src/data/library.json' with {type:'json'};
 import {libraryReader, libraryOwner} from './library-email.mjs';
-import {readAttachment} from './library-assets.mjs';
+import {readAttachment, readDocument} from './library-assets.mjs';
 import {countFailure, verifyForm} from './form-verification.mjs';
 
 const owner = 'hola@juancapower.com';
@@ -27,7 +27,7 @@ function valid(data, notice, book) {
     (book || (Array.isArray(data.totals) && data.totals.length===4 && data.totals.every(n=>Number.isInteger(n)&&n>=3&&n<=15)));
 }
 
-export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
+export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {direct,now=Date.now()}={}) {
   const book = resource && library.items[resource];
   const notice = book ? {version:library.version,consent:library.consent,resource} : mapNotice;
   const prefix = book ? 'RESOURCES_' : 'MAP_';
@@ -44,11 +44,26 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
       (!book && env.BREVO_LIST_ID!=='15') ||
       !Number.isInteger(days) || days<1 || days>3650)
     return reply(503,{error:'NOT_CONFIGURED'});
+  const directOnly=book?.emailFrom && now<Date.parse(book.emailFrom);
+  if (direct) {
+    if (request.method!=='POST') return reply(405,{error:'METHOD'});
+    if ((request.body && request.headers.get('Content-Length')!=='0') || new URL(request.url).search) return reply(400,{error:'INVALID'});
+    if (gate.CONTROLLED_TEST_ONLY!=='false') return reply(403,{error:'CONTROLLED_ONLY'});
+    if (!directOnly) return reply(410,{error:'EMAIL_ONLY'});
+    const pdf=await readDocument(env,resource).catch(()=>null);
+    if (!pdf) return reply(503,{error:'NOT_CONFIGURED'});
+    const notice=notifyDownload(request,env,fetcher,hmac,book).catch(()=>countFailure(env,'resource_pdf','direct-notice'));
+    if (direct.ctx) direct.ctx.waitUntil(notice);
+    else await notice;
+    return new Response(pdf,{headers:{...direct.headers,'Content-Type':'application/pdf',
+      'Content-Disposition':'attachment; filename="'+book.file+'"'}});
+  }
   if (request.method==='GET' && gate.CONTROLLED_TEST_ONLY==='false') {
-    if (book && !await readAttachment(env,resource).catch(()=>null)) return reply(503,{error:'NOT_CONFIGURED'});
+    if (book && !await readDocument(env,resource).catch(()=>null)) return reply(503,{error:'NOT_CONFIGURED'});
     return reply(200,{status:'READY',version:notice.version,resource});
   }
   if (request.method!=='POST') return reply(405,{error:'METHOD'});
+  if (directOnly) return reply(409,{error:'DIRECT_ONLY'});
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')) return reply(415,{error:'JSON_REQUIRED'});
   const length=Number(request.headers.get('Content-Length'));
   if (!(length>0 && length<=4096)) return reply(413,{error:'SIZE'});
@@ -56,7 +71,7 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
   if (!valid(data,notice,!!book)) return reply(400,{error:'INVALID'});
   const name=data.name.trim().normalize('NFC'), email=data.email.toLowerCase();
   if (!recipientAllowed(gate,email)) return reply(403,{error:'CONTROLLED_ONLY'});
-  const now=Date.now(), db=env.DB, provider=new BrevoAdapter(env,fetcher);
+  const db=env.DB, provider=new BrevoAdapter(env,fetcher);
   const namespace=book?'resource:'+resource+':':'map:';
   const hash=value=>hmac(namespace+JSON.stringify(value),env.HMAC_SECRET);
   const send=async (to,message,attachment)=>{
@@ -127,4 +142,23 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource) {
     if (phase!=='verify') await countFailure(env,action,phase);
     return reply(503,{error:'UNAVAILABLE'});
   }
+}
+
+// A duplicate click or a mail outage must never prevent a direct download.
+async function notifyDownload(request,env,fetcher,hmac,book) {
+  const now=Date.now();
+  const ip=request.headers.get('CF-Connecting-IP');
+  if (!ip) return;
+  async function count(scope,window) {
+    const key=await hmac(JSON.stringify(['direct',book.file,scope,Math.floor(now/window)]),env.HMAC_SECRET);
+    const row=await env.DB.prepare('INSERT INTO limits(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count')
+      .bind(key,now+window).first();
+    return row.count;
+  }
+  if (await count(ip,minute)>1 || await count('global',minute)>10 || await count('global',60*minute)>60) return;
+  const receipt=await new BrevoAdapter(env,fetcher).post('smtp/email',{
+    sender,to:[{email:owner}],subject:'Descarga solicitada · '+book.title,
+    textContent:'Alguien solicitó la descarga directa de «'+book.title+'» en Recursos. El sitio respondió con el PDF. No se pidió nombre ni correo y no se puede confirmar si se guardó el archivo.'
+  });
+  if (!receipt?.messageId) throw Error('Unconfirmed');
 }

@@ -44,7 +44,8 @@ createServer(async(req,res)=>{
       for await(const part of req)parts.push(part);
       const body=Buffer.concat(parts);
       if(!/@example\.invalid$/i.test(JSON.parse(body).email))return res.writeHead(400).end('{"error":"INVALID"}');
-      const handle=createHandler({fetcher:async(url,opts)=>{
+      // Rehearse the email phase without relying on the workstation date.
+      const handle=createHandler({clock:()=>Math.max(Date.now(),Date.parse(library.items.crea2027.emailFrom)),fetcher:async(url,opts)=>{
         if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')
           return Response.json({success:true,action:resource?'resource_pdf':'map_pdf',hostname:'127.0.0.1'});
         if(!resource && url==='https://api.brevo.com/v3/contacts')return Response.json({id:123});

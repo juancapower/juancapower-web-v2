@@ -10,7 +10,7 @@ import { socialIcons } from '../data/social-icons';
 
 const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || icon === 'tiktok');
 ---
-<Platform title="Crea tu 2027 y más recursos gratuitos" description="Descarga Crea tu 2027 sin registro. Explora el Mapa POWER 4 y otras guías sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
+<Platform title="Crea tu 2027 y más recursos gratuitos" description="Consigue gratis Crea tu 2027. Explora el Mapa POWER 4 y otras guías sobre objetivos SMART, abundancia, marca personal y creación de contenido.">
   <Collection label="Recursos gratuitos" section="biblioteca">
     <section slot="hero" id="crea-tu-2027" class="featured" aria-labelledby="guide-title">
       <div class="presence-wrap">
@@ -19,14 +19,18 @@ const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || 
           <h1 id="guide-title">Crea tu <em>2027</em></h1>
           <p class="summary">{featuredGuide.description}</p>
           <div class="guide-actions">
-            <a class="presence-button" href={path() + featuredGuide.pdf} download="Crea-tu-2027.pdf"
-              aria-label={'Descargar guía gratis · ' + featuredGuide.title} aria-describedby="guide-details">
+            <button class="presence-button" type="button" id="direct-guide" hidden
+              data-until={featuredGuide.emailFrom} data-file={featuredGuide.file} aria-describedby="guide-details">
               Descargar guía gratis
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-            </a>
+            </button>
+            <button class="presence-button" type="button" aria-haspopup="dialog" aria-controls="pdf-crea2027" aria-describedby="guide-details">
+              Recibir guía gratis <Arrow />
+            </button>
             <a href="#biblioteca">Ver los recursos <span aria-hidden="true">↓</span></a>
           </div>
-          <p id="guide-details">{featuredGuide.details}</p>
+          <p id="guide-details">{featuredGuide.details} · <span>Por correo</span></p>
+          <p id="guide-status" role="status"></p>
           <nav class="guide-social" aria-label="Sigue a JuanCa Power">
             <span>Sígueme en</span>
             {guideProfiles.map(({ icon, href, label }) => (
@@ -89,6 +93,59 @@ const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || 
   <LibraryDelivery />
 </Platform>
 
+<script>
+  const direct = document.querySelector<HTMLButtonElement>('#direct-guide')!;
+  const mail = document.querySelector<HTMLButtonElement>('[aria-controls="pdf-crea2027"]')!;
+  const modal = document.querySelector<HTMLDialogElement>('#pdf-crea2027')!;
+  const status = document.querySelector<HTMLElement>('#guide-status')!;
+  const cutoff = Date.parse(direct.dataset.until!);
+  function switchToMail() {
+    const focused = document.activeElement === direct;
+    direct.hidden = true;
+    mail.hidden = false;
+    document.querySelector('#guide-details span')!.textContent = 'Por correo';
+    status.textContent = '';
+    if (focused) mail.focus();
+  }
+  if (Date.now() < cutoff) {
+    mail.hidden = true;
+    direct.hidden = false;
+    document.querySelector('#guide-details span')!.textContent = 'Sin registro';
+    // Recheck on return from the back/forward cache and when an open tab crosses midnight.
+    const check = () => { if (Date.now() >= cutoff) switchToMail(); };
+    window.addEventListener('pageshow', check);
+    document.addEventListener('visibilitychange', check);
+    if (cutoff - Date.now() < 2147483647) setTimeout(switchToMail, cutoff - Date.now() + 1);
+  }
+  direct.addEventListener('click', async () => {
+    if (direct.disabled) return;
+    direct.disabled = true;
+    status.textContent = 'Preparando el PDF…';
+    try {
+      const res = await fetch(modal.dataset.endpoint + '/download', {
+        method:'POST', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(30000)
+      });
+      if (res.status === 410) {
+        switchToMail();
+        mail.focus();
+        mail.click();
+        return;
+      }
+      if (!res.ok || res.headers.get('Content-Type') !== 'application/pdf') throw Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await res.blob());
+      link.download = direct.dataset.file!;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      status.textContent = 'Descarga iniciada. Revisa tus descargas.';
+    } catch {
+      status.textContent = 'No pudimos iniciar la descarga. Vuelve a intentarlo o escribe a hola@juancapower.com.';
+    } finally {
+      direct.disabled = false;
+    }
+  });
+</script>
+
 <style>
   .featured {
     scroll-margin-top: 160px;
@@ -106,8 +163,12 @@ const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || 
   .guide-actions { margin-top: 30px; }
   .guide-actions .presence-button { padding: 15px 22px; border-radius: 8px; font-size: .98rem; font-weight: 700; background: #3753de; }
   .guide-actions .presence-button:hover { background: #2845c7; }
-  .guide-actions a + a, .library-heading a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9rem; font-weight: 600; }
-  .guide-actions a + a:hover { color: var(--presence-gold); }
+  .guide-actions [hidden], #guide-status:empty { display: none; }
+  .guide-actions button { cursor: pointer; border: 0; }
+  .guide-actions button:disabled { cursor: wait; }
+  #guide-status { color: var(--presence-gold); font-size: .875rem; margin: 8px 0; }
+  .guide-actions a, .library-heading a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9rem; font-weight: 600; }
+  .guide-actions a:hover { color: var(--presence-gold); }
   #guide-details { color: var(--presence-muted); font-size: .83rem; margin-top: 15px; }
   .guide-social {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
