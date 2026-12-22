@@ -34,7 +34,7 @@ function fixture(){
 }
 
 test('Crea tu 2027: avisos anónimos, sin duplicar ni impedir la descarga, hasta las 00:00 de Lima',async t=>{
-  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-28T04:59:59Z')});
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T04:59:59Z')});
   const {direct,sql,calls,mock,env,call}=fixture();
   assert.equal((await call('crea2027',form())).error,'DIRECT_ONLY');
   assert.equal((await direct('GET')).status,405);
@@ -68,7 +68,7 @@ test('Crea tu 2027: avisos anónimos, sin duplicar ni impedir la descarga, hasta
 });
 
 for (const [key, book] of Object.entries(library.items)) test(key+' delivers once, separately, without CRM writes',async t=>{
-  if(book.emailFrom)t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-28T05:00:00Z')});
+  if(book.emailFrom)t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T05:00:00Z')});
   const {call,sql,env,calls}=fixture();
   const input=form();
   assert.deepEqual(await call(key),{status:'READY',version:library.version,resource:key,http:200});

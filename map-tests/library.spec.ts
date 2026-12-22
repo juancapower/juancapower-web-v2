@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 for (const width of [390,1440]) test('Entrega privada de recursos '+width,async({page},info)=>{
   await page.setViewportSize({width,height:844});
-  await page.clock.setFixedTime(new Date('2026-12-28T05:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-12-23T05:00:00Z'));
   await page.goto('/recursos/#biblioteca');
   for (const key of ['crea2027','smart','abundancia','kit','guia']) {
     const card=page.locator(key==='crea2027'?'#crea-tu-2027':'#'+key);
