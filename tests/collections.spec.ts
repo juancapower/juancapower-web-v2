@@ -1,5 +1,4 @@
 import { expect, test } from './returning';
-import { readFile } from 'node:fs/promises';
 
 const base = '/juancapower-web-v2/';
 for (const width of [320, 390, 768, 1440]) {
@@ -19,15 +18,21 @@ for (const width of [320, 390, 768, 1440]) {
     await main.getByRole('link', {name:/Ver los lives/}).click();
     await expect(page).toHaveURL(base + 'conversaciones-que-despiertan/');
 
+    await page.clock.setFixedTime(new Date('2026-12-28T04:00:00Z'));
+    await page.route('**/v1/resources/crea2027/download', async route => {
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().postData()).toBeNull();
+      await route.fulfill({contentType:'application/pdf',body:'%PDF-1.7 test-only'});
+    });
     await page.goto(base + 'recursos/');
     await expect(main.getByRole('heading', {level:1, name:'Crea tu 2027'})).toBeVisible();
-    const guide = main.getByRole('link', {name:/Descargar guía gratis/});
+    const guide = main.getByRole('button', {name:/Descargar guía gratis/});
     await expect(guide).toBeInViewport();
-    await expect(guide).toHaveAttribute('href', base + 'recursos/crea-tu-2027.pdf');
-    await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(1);
+    await expect(main.locator('a[download],a[href*=".pdf"],a[href*="kit-marca/"]')).toHaveCount(0);
     const [file] = await Promise.all([page.waitForEvent('download'), guide.press('Enter')]);
     expect(file.suggestedFilename()).toBe('Crea-tu-2027.pdf');
-    expect((await readFile(await file.path())).equals(await readFile('public/recursos/crea-tu-2027.pdf'))).toBe(true);
+    expect(await file.failure()).toBeNull();
+    await expect(main.locator('#guide-status')).toContainText('Descarga iniciada');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(main.getByRole('link', {name:'Ver los recursos'})).toBeInViewport();
     await expect(main.getByRole('link', {name:'Explorar Mapa POWER 4'})).toHaveAttribute('href',base + 'test-power4/');
@@ -53,7 +58,7 @@ for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], 
     await page.goto(base + 'recursos/#crea-tu-2027');
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator('#crea-tu-2027');
-    await expect(hero.locator('a[download]')).toBeInViewport({ratio:1});
+    await expect(hero.locator('.presence-button:visible')).toBeInViewport({ratio:1});
     for (const [name, url] of [
       ['Instagram', 'https://www.instagram.com/soyjuancapower/'],
       ['TikTok', 'https://www.tiktok.com/@soyjuancapower'],
@@ -71,6 +76,25 @@ for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], 
     }
   });
 }
+
+test('Crea tu 2027 cambia a correo a medianoche de Lima en una pestaña abierta', async ({page}) => {
+  await page.clock.install({time:new Date('2026-12-28T04:59:00Z')});
+  await page.goto(base+'recursos/');
+  await expect(page.locator('#direct-guide')).toBeVisible();
+  await page.clock.fastForward(61000);
+  await expect(page.locator('#direct-guide')).toBeHidden();
+  await page.locator('[aria-controls="pdf-crea2027"]').click();
+  await expect(page.getByRole('dialog').getByRole('checkbox')).not.toBeChecked();
+});
+
+test('El servidor protege la fecha incluso con un reloj atrasado', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-27T18:00:00Z'));
+  await page.route('**/v1/resources/crea2027/download',route=>route.fulfill({status:410}));
+  await page.goto(base+'recursos/');
+  await page.locator('#direct-guide').click();
+  await expect(page.locator('#pdf-crea2027')).toBeVisible();
+  await expect(page.locator('#direct-guide')).toBeHidden();
+});
 
 test('Los copos no ensanchan la página al balancearse', async ({page}) => {
   await page.clock.setFixedTime(new Date(2026,11,24,12));
@@ -105,5 +129,5 @@ test('Adornos de temporada sin movimiento y con fin automático', async ({page})
   await page.clock.setFixedTime(new Date(2027,0,7,12));
   await page.goto(base + 'recursos/');
   await expect(snow).toBeHidden();
-  await expect(page.getByRole('link',{name:/Descargar guía gratis/})).toBeVisible();
+  await expect(page.locator('[aria-controls="pdf-crea2027"]')).toBeVisible();
 });

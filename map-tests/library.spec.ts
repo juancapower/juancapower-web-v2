@@ -3,9 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 for (const width of [390,1440]) test('Entrega privada de recursos '+width,async({page},info)=>{
   await page.setViewportSize({width,height:844});
+  await page.clock.setFixedTime(new Date('2026-12-28T05:00:00Z'));
   await page.goto('/recursos/#biblioteca');
-  for (const key of ['smart','abundancia','kit','guia']) {
-    const trigger=page.locator('#'+key+' button');
+  for (const key of ['crea2027','smart','abundancia','kit','guia']) {
+    const card=page.locator(key==='crea2027'?'#crea-tu-2027':'#'+key);
+    const trigger=card.locator('[aria-controls="pdf-'+key+'"]');
     await trigger.click();
     const modal=page.getByRole('dialog');
     await expect(modal).toBeVisible();
@@ -13,8 +15,8 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     await expect(modal.locator('.permission')).not.toContainText(/Brevo|Cloudflare|@/i);
     await expect(modal.locator('.permission')).toContainText('Sin publicidad');
     await expect(modal.getByRole('checkbox')).not.toBeChecked();
-    await expect(modal.locator('.art strong')).toHaveText(await page.locator('#'+key+' h2').innerText());
-    const cover=page.locator('#'+key+' img');
+    await expect(modal.locator('.art strong')).toHaveText(await card.locator('h1,h2').innerText());
+    const cover=card.locator('img');
     const src=await cover.evaluate(async (img:HTMLImageElement)=>{
       await img.decode();
       return img.src;

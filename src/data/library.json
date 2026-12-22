@@ -2,6 +2,15 @@
   "version": "biblioteca-v1",
   "consent": "Autorizo a JuanCa Power a usar mi nombre y correo para enviarme este PDF mediante Brevo y avisar de mi solicitud a hola@juancapower.com. No me suscribe a publicidad.",
   "items": {
+    "crea2027": {
+      "title": "Crea tu 2027",
+      "author": "JuanCa Power",
+      "file": "Crea-tu-2027.pdf",
+      "pages": 11,
+      "cover": "recursos/crea-tu-2027.webp",
+      "exercise": "Elige una meta para 2027 y reserva en tu calendario un momento para dar el primer paso.",
+      "emailFrom": "2026-12-28T00:00:00-05:00"
+    },
     "smart": {
       "title": "Objetivos SMART",
       "author": "JuanCa Power",

@@ -146,6 +146,7 @@ const live = leanRelease && !leanRehearsal;
           status.textContent = 'Revisa tu bandeja, Promociones y Spam antes de repetir la solicitud. Si necesitas ayuda, escribe a hola@juancapower.com.';
         } else {
           const errors:Record<string,string> = {
+            DIRECT_ONLY:'La descarga aún es directa. Revisa la fecha de tu dispositivo y vuelve a cargar Recursos.',
             INVALID:'Revisa tu nombre y correo electrónico.',
             RATE:'Alcanzaste el límite de solicitudes. Inténtalo más tarde.',
             PROCESSING:'Ya estamos preparando tu envío. Espera un momento.'

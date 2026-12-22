@@ -22,7 +22,7 @@ function validate(d,env,consentHash){
  if(d.consent.shareScores){if(!strictKeys(d.scores,['spirit','mind','body','emotion'])||Object.keys(d.scores).length!==4||!Object.values(d.scores).every(v=>Number.isInteger(v)&&v>=4&&v<=20))return false;}else if(d.scores!==undefined)return false;
  return true;
 }
-export function createHandler({fetcher=fetch,synthetic=false}={}){return async function handle(request,env){
+export function createHandler({fetcher=fetch,synthetic=false,clock=()=>Date.now()}={}){return async function handle(request,env,ctx){
  const url=new URL(request.url);const origin=request.headers.get('Origin');const allowed=(env.ALLOWED_ORIGINS||'').split(',');const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
  if(origin&&allowed.includes(origin))headers['Access-Control-Allow-Origin']=origin;
  const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers});
@@ -31,8 +31,9 @@ export function createHandler({fetcher=fetch,synthetic=false}={}){return async f
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'}});
  if(['/v1/speaker','/v1/orientation','/v1/contact'].includes(url.pathname))return speakerRequest(request,env,fetcher,reply,hmac);
  if(url.pathname==='/v1/map/report')return pdfRequest(request,env,fetcher,reply,hmac);
+ if(url.pathname==='/v1/resources/crea2027/download')return pdfRequest(request,env,fetcher,reply,hmac,'crea2027',{direct:{headers,ctx},now:clock()});
  const resource=Object.keys(library.items).find(key=>url.pathname==='/v1/resources/'+key);
- if(resource)return pdfRequest(request,env,fetcher,reply,hmac,resource);
+ if(resource)return pdfRequest(request,env,fetcher,reply,hmac,resource,{now:clock()});
  if(url.pathname.startsWith('/v1/resources/'))return reply(404,{error:'RESOURCE'});
  const local=synthetic&&fetcher!==globalThis.fetch&&env.TEST_MODE==='local'&&['127.0.0.1','localhost'].includes(url.hostname);
  if(env.CAPTURE_ENABLED!=='true'||env.PRIVACY_APPROVED!=='true'||(!local&&env.LIVE_SENDS_ENABLED!=='true'))return reply(503,{error:'DISABLED'});

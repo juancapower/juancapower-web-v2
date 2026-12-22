@@ -27,10 +27,48 @@ function fixture(){
       method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body||''))},body}),env);
     return {...await res.json(),http:res.status};
   }
-  return {call,sql,env,calls,mock};
+  const direct=(method='POST',ip='192.0.2.1',origin=env.ALLOWED_ORIGINS,body=null)=>
+    handler(new Request('https://worker.invalid/v1/resources/crea2027/download',{
+      method,headers:{Origin:origin,'CF-Connecting-IP':ip},body}),env);
+  return {call,sql,env,calls,mock,direct};
 }
 
-for (const [key, book] of Object.entries(library.items)) test(key+' delivers once, separately, without CRM writes',async()=>{
+test('Crea tu 2027: avisos anónimos, sin duplicar ni impedir la descarga, hasta las 00:00 de Lima',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-28T04:59:59Z')});
+  const {direct,sql,calls,mock,env,call}=fixture();
+  assert.equal((await call('crea2027',form())).error,'DIRECT_ONLY');
+  assert.equal((await direct('GET')).status,405);
+  assert.equal((await direct('POST',undefined,'https://other.invalid')).status,403);
+  assert.equal((await direct('POST',undefined,undefined,'nombre')).status,400);
+  env.LIVE_SENDS_ENABLED='false';
+  assert.equal((await direct()).status,503);
+  env.LIVE_SENDS_ENABLED='true';
+  assert.equal(calls.length,0);
+  for(let i=0;i<2;i++){
+    const response=await direct();
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('Content-Type'),'application/pdf');
+    assert.equal(response.headers.get('Cache-Control'),'no-store');
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'),env.ALLOWED_ORIGINS);
+    assert.equal(await response.text(),atob(env.RESOURCE_FILES.crea2027));
+  }
+  assert.equal(calls.length,1);
+  assert.deepEqual(calls[0].to,[{email:owner}]);
+  assert.equal(calls[0].url,'https://api.brevo.com/v3/smtp/email');
+  assert.equal(calls[0].attachment,undefined);
+  assert.match(calls[0].subject,/Crea tu 2027/);
+  assert.doesNotMatch(JSON.stringify([calls,sql.prepare('SELECT * FROM limits').all()]),/192\.0\.2/);
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM requests').get().n,0);
+  mock.timeout=true;
+  assert.equal((await direct('POST','192.0.2.2')).status,200);
+  assert.equal(calls.length,2);
+  t.mock.timers.tick(1000);
+  assert.equal((await direct()).status,410);
+  assert.equal(calls.length,2);
+});
+
+for (const [key, book] of Object.entries(library.items)) test(key+' delivers once, separately, without CRM writes',async t=>{
+  if(book.emailFrom)t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-28T05:00:00Z')});
   const {call,sql,env,calls}=fixture();
   const input=form();
   assert.deepEqual(await call(key),{status:'READY',version:library.version,resource:key,http:200});
