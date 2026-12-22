@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-for (const route of ['', 'sobre-mi/']) {
-  test(`Presentation opens on demand and returns focus (${route || 'home'})`, async ({page, request}) => {
+for (const [route, christmas] of [['', true], ['sobre-mi/', true], ['sobre-mi/', false]] as const) {
+  test(`Presentation opens on demand and returns focus (${route || 'home'} · ${christmas ? 'Navidad' : 'enero'})`, async ({page, request}) => {
+    await page.clock.setFixedTime(christmas ? new Date(2026, 11, 24, 12) : new Date(2027, 0, 7, 12));
     await page.setViewportSize({width: route ? 1440 : 390, height: 844});
     const requests: string[] = [];
     await page.route('https://res.cloudinary.com/**', async request => {
@@ -9,9 +10,14 @@ for (const route of ['', 'sobre-mi/']) {
       await request.abort();
     });
     await page.goto('/juancapower-web-v2/' + route);
-    await page.locator('jc-film .continue').click();
     const open = page.locator('jc-film').getByRole('link', {name: /Ver video/i});
     const modal = page.getByRole('dialog', {name: 'Presentación de JuanCa Power'});
+    if (route && christmas) {
+      await expect(page.locator('.sleigh-flight img')).toBeAttached();
+      await expect(modal).not.toBeVisible();
+    } else {
+      await page.locator('jc-film .continue').click();
+    }
     await expect(open).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(open).toHaveAttribute('href', /^https:\/\/res\.cloudinary\.com\/ddn6qh7ve\/video\/upload\/.+\.mp4$/);
     await expect(page.locator('jc-film video')).toHaveCount(0);
