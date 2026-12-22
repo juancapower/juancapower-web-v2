@@ -1,3 +1,6 @@
+---
+import { path } from '../../data/site';
+---
 <div class="seasonal-snow" aria-hidden="true" hidden>
   {[0, 1].map(() => (
     <svg width="40" height="96" viewBox="0 0 40 96" fill="none">
@@ -14,12 +17,45 @@
     </svg>
   ))}
 </div>
+<div class="sleigh-flight" data-src={path() + 'images/trineo-2026.svg'} aria-hidden="true"></div>
 
 <script>
-  // Las páginas son estáticas. La temporada vence en el navegador, sin recompilar.
-  const today = new Date();
-  if (today >= new Date(2026, 11, 1) && today < new Date(2027, 0, 7)) {
-    document.querySelector('.seasonal-snow')?.removeAttribute('hidden');
+  import { holidayInterior, holidaySeason } from '../../scripts/holiday';
+  if (holidaySeason) document.querySelector('.seasonal-snow')?.removeAttribute('hidden');
+
+  async function flyOnce() {
+    const track = document.querySelector<HTMLElement>('.sleigh-flight');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!track?.dataset.src || motion.matches || window.top !== window) return;
+
+    const key = 'juancapower.sleigh.2026';
+    const sleigh = new Image();
+    sleigh.alt = '';
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sleigh.src = track.dataset.src;
+      await sleigh.decode();
+      if (motion.matches || document.hidden || !track.isConnected) return;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      // Si la imagen o el almacenamiento no están disponibles, se omite el adorno.
+      return;
+    }
+
+    const finish = () => {
+      track.remove();
+      window.removeEventListener('pagehide', finish);
+      motion.removeEventListener('change', finish);
+    };
+    sleigh.addEventListener('animationend', finish, { once: true });
+    window.addEventListener('pagehide', finish, { once: true });
+    motion.addEventListener('change', finish, { once: true });
+    track.append(sleigh);
+  }
+
+  if (holidayInterior) {
+    if (document.hidden) document.addEventListener('visibilitychange', flyOnce, { once: true });
+    else void flyOnce();
   }
 </script>
 
@@ -47,4 +83,29 @@
     50% { opacity: .3; transform: translateY(6px); }
   }
   @media print { .seasonal-snow:not([hidden]) { display: none; } }
+  .sleigh-flight {
+    position: fixed; inset: clamp(84px, 15vh, 140px) 0 auto; z-index: 8;
+    pointer-events: none; overflow: clip; user-select: none;
+  }
+  .sleigh-flight:empty { display: none; }
+  @media (max-width: 700px) { .sleigh-flight { top: 56px; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .sleigh-flight :global(img) {
+      width: clamp(208px, 32vw, 430px); height: auto; margin-block: 32px 16px;
+      filter: drop-shadow(0 2px 3px #07112788);
+      animation: flight 4.9s linear both;
+    }
+    @keyframes flight {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(100vw); }
+    }
+    .sleigh-flight { animation: arc 4.9s ease-in-out both; }
+    @keyframes arc {
+      0%, 100% { transform: translateY(0); }
+      37% { transform: translateY(-28px); }
+      66% { transform: translateY(-9px); }
+      87% { transform: translateY(-24px); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce), print { .sleigh-flight { display: none; } }
 </style>

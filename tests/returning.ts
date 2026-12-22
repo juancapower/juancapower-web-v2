@@ -7,6 +7,7 @@ const test = base.extend({
     await page.addInitScript(origin => {
       if (location.origin === origin && window === window.top) {
         sessionStorage.setItem('juancapower.welcome.v1', '1');
+        sessionStorage.setItem('juancapower.sleigh.2026', '1');
       }
     }, new URL(baseURL!).origin);
     await use(page);
