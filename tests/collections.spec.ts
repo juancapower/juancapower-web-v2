@@ -18,7 +18,7 @@ for (const width of [320, 390, 768, 1440]) {
     await main.getByRole('link', {name:/Ver los lives/}).click();
     await expect(page).toHaveURL(base + 'conversaciones-que-despiertan/');
 
-    await page.clock.setFixedTime(new Date('2026-12-28T04:00:00Z'));
+    await page.clock.setFixedTime(new Date('2026-12-23T04:00:00Z'));
     await page.route('**/v1/resources/crea2027/download', async route => {
       expect(route.request().method()).toBe('POST');
       expect(route.request().postData()).toBeNull();
@@ -78,7 +78,7 @@ for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], 
 }
 
 test('Crea tu 2027 cambia a correo a medianoche de Lima en una pestaña abierta', async ({page}) => {
-  await page.clock.install({time:new Date('2026-12-28T04:59:00Z')});
+  await page.clock.install({time:new Date('2026-12-23T04:59:00Z')});
   await page.goto(base+'recursos/');
   await expect(page.locator('#direct-guide')).toBeVisible();
   await page.clock.fastForward(61000);
@@ -88,7 +88,7 @@ test('Crea tu 2027 cambia a correo a medianoche de Lima en una pestaña abierta'
 });
 
 test('El servidor protege la fecha incluso con un reloj atrasado', async ({page}) => {
-  await page.clock.setFixedTime(new Date('2026-12-27T18:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
   await page.route('**/v1/resources/crea2027/download',route=>route.fulfill({status:410}));
   await page.goto(base+'recursos/');
   await page.locator('#direct-guide').click();
