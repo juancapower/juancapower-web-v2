@@ -43,6 +43,7 @@ const media = path() + 'media/juancapower/presentacion-v4';
 </jc-film>
 
 <script>
+  import { holidayInterior } from '../../scripts/holiday';
   const seen = 'juancapower.welcome.v1';
 
   function firstVisit() {
@@ -139,7 +140,7 @@ const media = path() + 'media/juancapower/presentacion-v4';
           cleanup();
         }
       });
-      if (firstVisit()) open(true);
+      if (!holidayInterior && firstVisit()) open(true);
     }
   }
   customElements.define('jc-film', JcFilm);

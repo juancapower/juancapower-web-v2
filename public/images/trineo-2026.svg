@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="144" viewBox="0 0 500 144">
+  <defs>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff5940"/><stop offset=".5" stop-color="#d91e32"/><stop offset="1" stop-color="#820d2b"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".2" y2="1">
+      <stop stop-color="#fffad2"/><stop offset=".45" stop-color="#ffcf66"/><stop offset="1" stop-color="#b96923"/>
+    </linearGradient>
+    <linearGradient id="fur" x2=".2" y2="1">
+      <stop stop-color="#ffdb89"/><stop offset=".45" stop-color="#cd7840"/><stop offset="1" stop-color="#84402b"/>
+    </linearGradient>
+    <linearGradient id="trail">
+      <stop stop-color="#fff2bc" stop-opacity="0"/><stop offset="1" stop-color="#ffe098"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff9c3"/><stop offset=".3" stop-color="#ffbb60" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a31" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-7Q.7-.8 5 0Q.7.8 0 7Q-.7.8-5 0Q-.7-.8 0-7" fill="#fff8bc"/>
+    <g id="deer">
+      <!-- Far legs, tail and haunches -->
+      <g fill="#713925">
+        <path class="back" d="M31 55L21 69 5 81 1 86l5 1 8-8 15-5 11-13Z"/>
+        <path class="front" d="M60 60L80 61 88 74l5-3-10-15-18-5Z"/>
+      </g>
+      <path fill="#fbeccb" d="M27 54Q11 56 10 42q8 5 15 4Z"/>
+      <path fill="url(#fur)" d="M23 64C12 52 26 39 42 43Q61 49 68 36L79 21 88 30C76 42 77 65 57 66L39 63Q31 71 23 64Z"/>
+      <path fill="#ffefc5" d="M87 31Q82 40 81 48l-3-2q1 8-3 14l-1-4q-6 9-15 9 8-8 10-20Z"/>
+      <path class="back" fill="#bd6730" d="M37 59Q31 78 17 73L5 72 1 69l3-3 13 2 10-12Z"/>
+      <path class="front" fill="#ca773c" d="M55 57Q60 69 71 62L87 52l16 5 2-5-20-6-16 7Z"/>
+      <path fill="none" stroke="#ab1f28" stroke-width="4.5" d="M64 40l15 9"/>
+      <circle cx="76" cy="51" r="3.5" fill="#ffdb74"/>
+      <path fill="none" stroke="#ffda86" stroke-width="2.7" stroke-linecap="round" d="M81 25Q65 19 64 4m5 14L55 13l-4-6m11 8-3-8m15 14-1-11 5-6m-5 8-4-8"/>
+      <path fill="url(#fur)" d="M75 32Q61 32 59 23q9-1 16 3 11-14 21-3l15 1q-1 15-23 13Z"/>
+      <path fill="#ffecc0" d="M90 33l18-5q-3 10-22 9Z"/>
+      <circle cx="89" cy="26" r="2.3" fill="#231626"/>
+      <circle cx="109" cy="24" r="3.8" fill="#311e24"/>
+    </g>
+    <style>
+      .back{transform-origin:30px 58px;animation:gallop .8s ease-in-out alternate infinite}
+      .front{transform-origin:60px 57px;animation:gallop .8s ease-in-out alternate-reverse infinite}
+      .wave{transform-origin:163px 65px;animation:wave .55s ease-in-out alternate infinite}
+      .spark{animation:spark .83s ease-in-out alternate infinite}
+      @keyframes gallop{from{transform:rotate(-16deg)}to{transform:rotate(13deg)}}
+      @keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(15deg)}}
+      @keyframes spark{to{opacity:.25}}
+      @media(prefers-reduced-motion:reduce){.wave,.front,.back,.spark{animation:none}}
+    </style>
+  </defs>
+  <!-- Stardust and traces -->
+  <g fill="none" stroke="url(#trail)" stroke-linecap="round">
+    <path d="M3 108Q55 118 131 116" stroke-width="2"/>
+    <path d="M19 97Q70 102 117 114M16 139Q79 120 139 123"/>
+  </g>
+  <g fill="#fff4b5">
+    <use xlink:href="#star" x="48" y="89"/><use xlink:href="#star" x="91" y="119"/>
+    <circle cx="36" cy="114" r="2"/><circle cx="104" cy="101" r="2"/><circle cx="60" cy="131" r="1.6"/>
+    <g class="spark">
+      <use xlink:href="#star" x="18" y="121"/><use xlink:href="#star" x="70" y="107"/>
+      <use xlink:href="#star" x="106" y="86"/><use xlink:href="#star" x="57" y="119"/>
+      <circle cx="83" cy="92" r="1.8"/><circle cx="29" cy="94" r="1.5"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#ffda80" stroke-width="1.8">
+    <path d="M201 73Q258 112 327 75Q381 74 450 50M202 75Q265 124 330 78Q389 87 450 52"/>
+  </g>
+  <use xlink:href="#deer" transform="translate(259 34) scale(.94)"/>
+  <use xlink:href="#deer" transform="translate(373 7) rotate(-4 55 44)"/>
+  <circle cx="481" cy="27" r="13" fill="url(#glow)"/>
+  <circle cx="481" cy="27" r="4" fill="#ff4836"/>
+  <g transform="rotate(-4 167 92)">
+    <!-- Parcels -->
+    <path fill="#a61932" d="M100 86Q88 51 121 50L112 36l18 3 10-4-6 17q24 14 9 42Z"/>
+    <g transform="translate(90 50) rotate(-13)">
+      <rect y="2" width="32" height="32" rx="2" fill="#274de3"/>
+      <path fill="none" stroke="#ffdc83" stroke-width="3" d="M16 2V34M0 11H32M16 2Q-2-9 10-10q6 0 6 12Q23-15 28-6q2 7-12 8Z"/>
+    </g>
+    <g transform="translate(117 61) rotate(12)">
+      <rect width="26" height="26" fill="#098774"/>
+      <path stroke="#fff2af" stroke-width="3" d="M12 0v26M0 7h26"/>
+    </g>
+    <!-- Santa -->
+    <path fill="url(#red)" d="M135 88q-1-39 32-39t33 44Z"/>
+    <g class="wave">
+      <path fill="#b3162b" d="M169 63q-13-3-25-24l-12 7q8 28 26 34Z"/>
+      <path fill="#e32534" d="M134 44q-16-13-8-19 7-4 12 8 4-5 7 0l-2 10Z"/>
+      <path d="M131 46l14-7" stroke="white" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <path fill="#fff5db" d="M154 35q-12 4-6 18t15 6l15-20Z"/>
+    <circle cx="174" cy="40" r="18" fill="#ffc18a"/>
+    <path fill="url(#red)" d="M152 35q-6-9-16-13Q166-9 189 29Z"/>
+    <circle cx="137" cy="22" r="7" fill="white"/>
+    <path d="M152 36q16-11 36-7" stroke="#fff9e9" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path fill="#fff" d="M159 41q4 9 17 8l11 3q13 1 9 15l-5-1q-1 8-10 10l1-4q-23 1-26-19Z"/>
+    <circle cx="182" cy="38" r="2" fill="#272035"/>
+    <ellipse cx="190" cy="44" rx="5" ry="4" fill="#ff8960"/>
+    <path d="M188 46q-10-5-17 4 8 5 17-1 6 4 10 0l-5-4Z" fill="#fff5e0"/>
+    <path stroke="#d0242c" stroke-width="14" stroke-linecap="round" fill="none" d="M152 64q10 21 47 9"/>
+    <circle cx="205" cy="72" r="7" fill="#771732"/>
+    <path stroke="white" stroke-width="8" stroke-linecap="round" d="M195 68l3 11"/>
+    <!-- Sleigh and curved runners -->
+    <path d="M140 109l-9 14m63-15 9 15M111 123h111q27 0 20-15-4-7-9 0" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+    <path fill="url(#red)" stroke="#ffda7b" stroke-width="3" d="M95 72q20 7 53 9l17 12h35q10 0 16-10l13-1q-2 27-31 30h-61Q108 109 95 72Z"/>
+    <path fill="none" stroke="#fbb841" stroke-width="2" d="M118 96q15 18 36 5m39 4q16 0 25-11"/>
+    <use xlink:href="#star" x="137" y="95"/>
+    <circle cx="96" cy="72" r="5" fill="url(#gold)"/><circle cx="229" cy="82" r="5" fill="url(#gold)"/>
+  </g>
+</svg>
