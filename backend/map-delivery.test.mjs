@@ -91,7 +91,7 @@ test('Sin código, acepta 3–15, minimiza CRM y entrega dos adjuntos idénticos
   for(const s of ['0 %','100 %','42 %','75 %','Para Lucía'])assert.ok(pdf.includes('<'+Buffer.from(s,'latin1').toString('hex')+'>'));
   assert.ok(!pdf.includes(contact.email));
   const entry=sql.prepare('SELECT * FROM requests').get();
-  assert.equal(entry.state,'done');assert.equal(entry.payload,null);
+  assert.equal(entry.state,'reader_sent|owner_sent');assert.equal(entry.payload,null);
   assert.doesNotMatch(JSON.stringify(entry),/persona@example|Lucía|\[3,15,8,12\]/);
 });
 test('Limita por destino y no admite la ruta de código anterior',async()=>{
@@ -126,20 +126,23 @@ test('Privacidad del Mapa: no hay reenvío sin permiso y la limpieza solo purga 
   assert.equal(receipt.get(original.id),undefined);
   assert.equal(calls.length,delivered);
 });
-test('Si Brevo rechaza la copia, reintentar no duplica el PDF de la persona',async()=>{
-  const {call,issue,calls,mock}=fixture();const data=await issue();
+test('El rechazo de la copia no cambia el éxito del mapa ni duplica sus envíos',async()=>{
+  const {call,issue,calls,mock,sql}=fixture();const data=await issue();
   mock.reject=owner;
-  assert.equal((await call('report',data)).error,'RETRY');
+  assert.equal((await call('report',data)).status,'ACCEPTED');
+  assert.equal(sql.prepare('SELECT state FROM requests').get().state,'reader_sent|rejected_owner');
   mock.reject=null;
   assert.equal((await call('report',data)).status,'ACCEPTED');
   assert.equal(calls.filter(c=>c.body.attachment&&c.body.to[0].email===contact.email).length,1);
+  assert.equal(calls.length,3);
 });
 test('No duplica el envío cuando el proveedor no confirma la entrega',async()=>{
   const {call,issue,calls,mock}=fixture();const data=await issue();
   mock.timeout=contact.email;
   assert.equal((await call('report',data)).error,'REVIEW');
   assert.equal((await call('report',data)).error,'REVIEW');
-  assert.equal(calls.length,2);
+  assert.equal(calls.length,3);
+  assert.deepEqual(calls[2].body.to,[{email:owner}]);
 });
 test('La prueba controlada exige ambos destinatarios y expira sin tocar los demás formularios',async()=>{
   const {env,call,calls,issue}=fixture();

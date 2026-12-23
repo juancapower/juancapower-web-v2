@@ -1,6 +1,20 @@
 import {test,expect} from '../tests/returning';
 import AxeBuilder from '@axe-core/playwright';
 
+test('Si Brevo pierde la confirmación, explica qué revisar sin invitar a duplicar el envío',async({page})=>{
+  await page.route('**/v1/resources/abundancia',r=>r.fulfill({status:503,json:{error:'REVIEW'}}));
+  await page.goto('/recursos/#abundancia');
+  await page.locator('#abundancia button').click();
+  const dialog=page.getByRole('dialog');
+  await dialog.locator('[name=name]').fill('Prueba');
+  await dialog.locator('[name=email]').fill('prueba@example.invalid');
+  await dialog.getByRole('checkbox').check();
+  await dialog.locator('[type=submit]').click();
+  await expect(dialog.getByRole('heading')).toHaveText('Revisa tu correo');
+  await expect(dialog.getByRole('status')).toContainText('Promociones y Spam');
+  await expect(dialog.locator('form')).toBeHidden();
+});
+
 for (const width of [390,1440]) test('Entrega privada de recursos '+width,async({page},info)=>{
   await page.setViewportSize({width,height:844});
   await page.clock.setFixedTime(new Date('2026-12-23T05:00:00Z'));

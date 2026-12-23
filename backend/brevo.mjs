@@ -4,9 +4,9 @@ export class BrevoAdapter {
   // Cloudflare Workers rejects a native fetch called with the adapter as "this".
   this.fetcher=(url,options)=>fetcher(url,options);
  }
- async post(path,body){
-  const r=await this.fetcher('https://api.brevo.com/v3/'+path,{method:'POST',headers:{'api-key':this.env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
-  if(!r.ok)throw Object.assign(new Error('PROVIDER_REJECTED'),{providerStatus:r.status});
+ async post(path,body,timeout=8000){
+  const r=await this.fetcher('https://api.brevo.com/v3/'+path,{method:'POST',headers:{'api-key':this.env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});
+  if(!r.ok)throw Object.assign(new Error('PROVIDER_REJECTED'),{providerStatus:r.status,retryAfter:r.headers?.get('Retry-After')});
   return r.status===204?null:r.json();
  }
  async contact(data,id,at){return this.post('contacts',{email:data.contact.email,attributes:{POWER4_NAME:data.contact.name,...(data.contact.phone?{POWER4_PHONE:data.contact.phone}:{}),POWER4_SOURCE:'POWER4_WEB',POWER4_REQUEST_ID:id,POWER4_CONTACT_CONSENT:true,POWER4_PRIVACY_VERSION:data.consent.version,POWER4_CONTACT_AT:at},listIds:[Number(this.env.BREVO_LIST_ID)],updateEnabled:true,forceMerge:false});}
