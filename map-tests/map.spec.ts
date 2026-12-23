@@ -1,6 +1,25 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('Una confirmación incierta del mapa conserva la agenda y orienta sin reenviar',async({page})=>{
+  await page.route('**/v1/map/report',r=>r.fulfill({status:503,json:{error:'REVIEW'}}));
+  await page.goto('/test-power4/');
+  await page.locator('#start-map').click();
+  for(let i=0;i<12;i++){
+    await expect(page.locator('#step-label')).toContainText('Pregunta '+(i+1)+' de 12');
+    await page.locator('.power-step:visible .choice').nth(2).click();
+  }
+  const panel=page.locator('#map-delivery');
+  await panel.locator('[name=name]').fill('Prueba');
+  await panel.locator('[name=email]').fill('prueba@example.invalid');
+  await panel.getByRole('checkbox').check();
+  await panel.locator('[type=submit]').click();
+  await expect(panel.locator('h2')).toHaveText('Revisa tu correo');
+  await expect(panel.locator('#delivery-intro')).toContainText('Promociones y Spam');
+  await expect(panel.locator('form')).toBeHidden();
+  await expect(panel.locator('.agenda')).toHaveAttribute('href','/agenda/');
+});
+
 for(const width of [390,1440])test('Entrega privada sin código a '+width+' px',async({page},info)=>{
   const calls:Record<string,unknown>[]=[];
   const errors:string[]=[];

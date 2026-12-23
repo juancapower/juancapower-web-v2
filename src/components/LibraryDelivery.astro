@@ -133,17 +133,17 @@ const live = leanRelease && !leanRehearsal;
       try {
         const response = await fetch(modal.dataset.endpoint!,{
           method:'POST',headers:{'Content-Type':'application/json'},body,
-          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(32000)
+          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(45000)
         });
         const result = await response.json();
         if (response.ok && result.status === 'ACCEPTED') {
-          title.textContent = preview ? 'Simulación completada.' : 'Revisa tu correo.';
+          title.textContent = preview ? 'Simulación completada.' : '¡Tu PDF está en camino!';
           status.textContent = preview ? 'Probamos la solicitud sin enviar correos reales.' :
-            'Tu PDF está en camino.';
+            'Lo enviamos a ' + email + '.';
           modal.querySelector<HTMLElement>('.delivery-hint')!.hidden = false;
         } else if (result.error === 'REVIEW') {
-          title.textContent = 'Envío por confirmar';
-          status.textContent = 'Revisa tu bandeja, Promociones y Spam antes de repetir la solicitud. Si necesitas ayuda, escribe a hola@juancapower.com.';
+          title.textContent = 'Revisa tu correo';
+          status.textContent = 'Tu PDF podría estar en camino. Revisa también Promociones y Spam. Si en unos minutos no llega, escríbenos a hola@juancapower.com.';
         } else {
           const errors:Record<string,string> = {
             DIRECT_ONLY:'La descarga aún es directa. Revisa la fecha de tu dispositivo y vuelve a cargar Recursos.',
@@ -157,7 +157,7 @@ const live = leanRelease && !leanRehearsal;
         form.hidden = true; form.reset(); identity = '';
         if (modal.open) title.focus();
       } catch {
-        status.textContent = 'No pudimos confirmar el envío. Revisa tu correo antes de reintentarlo.';
+        status.textContent = 'Se interrumpió la conexión. Revisa tu correo, Promociones y Spam antes de volver a intentarlo.';
       } finally {
         busy = false;
         form.querySelectorAll('input').forEach(input => input.disabled = false);

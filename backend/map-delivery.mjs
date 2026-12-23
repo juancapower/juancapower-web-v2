@@ -27,7 +27,7 @@ function valid(data, notice, book) {
     (book || (Array.isArray(data.totals) && data.totals.length===4 && data.totals.every(n=>Number.isInteger(n)&&n>=3&&n<=15)));
 }
 
-export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {direct,now=Date.now()}={}) {
+export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {direct,ctx,now=Date.now()}={}) {
   const book = resource && library.items[resource];
   const notice = book ? {version:library.version,consent:library.consent,resource} : mapNotice;
   const prefix = book ? 'RESOURCES_' : 'MAP_';
@@ -75,7 +75,7 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {
   const namespace=book?'resource:'+resource+':':'map:';
   const hash=value=>hmac(namespace+JSON.stringify(value),env.HMAC_SECRET);
   const send=async (to,message,attachment)=>{
-    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],...message,attachment});
+    const receipt=await provider.post('smtp/email',{sender,to:[{email:to}],...message,attachment},to===owner?10000:16000);
     if (!receipt?.messageId) throw Error('Unconfirmed');
   };
   async function limited(key,window,max) {
@@ -106,38 +106,84 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {
       if (!inserted.meta.changes) return reply(409,{error:'PROCESSING'});
     } else {
       if (existing.fingerprint!==fingerprint || now-existing.created>10*minute) return reply(409,{error:'CONFLICT'});
-      if (existing.state==='done') return reply(200,{status:'ACCEPTED'});
+      const reader=existing.state.split('|')[0];
+      // Includes pre-upgrade receipts where only the owner step was outstanding.
+      if (['done','reader_sent','sending_owner','review_owner'].includes(reader)) return reply(200,{status:'ACCEPTED'});
+      if (reader==='review_reader') return reply(503,{error:'REVIEW'});
+      if (reader.startsWith('sending_')) return reply(409,{error:'PROCESSING'});
     }
     const since=existing?.created??now;
     phase='pdf';
     const pdf=book ? [{name:book.file,content}] :
       [{name:'Mapa-POWER-4.pdf',content:mapPdf(name,data.totals,since)}];
-    const tasks=book ? [
-      ['reader','owner',()=>send(email,libraryReader(name,book),pdf)],
-      ['owner','done',()=>send(owner,libraryOwner(name,email,book,id))]
-    ] : [
-      ['lead','reader',()=>provider.post('contacts',{email,attributes:{POWER4_NAME:name},listIds:[15],updateEnabled:true,forceMerge:false})],
-      ['reader','owner',()=>send(email,{subject:'Tu Mapa POWER 4 en PDF',...readerEmail(name)},pdf)],
-      ['owner','done',()=>send(owner,{subject:'Copia privada · Mapa POWER 4',...ownerEmail(name,email)},pdf)]
-    ];
     let state=existing?.state??firstStep;
     phase='delivery-state';
-    for (const [step,next,run] of tasks) {
-      if (state!==step) continue;
-      const lease=await db.prepare('UPDATE requests SET state=? WHERE id=? AND state=?').bind('sending_'+step,id,step).run();
-      if (!lease.meta.changes) return reply(409,{error:'PROCESSING'});
-      try { await run(); }
-      catch (err) {
-        await countFailure(env,action,step+'-'+(err.providerStatus || 'unknown'));
-        // Never repeat a mail after an ambiguous provider timeout.
-        const safeToRetry=step==='lead'||err.message==='PROVIDER_REJECTED';
-        await db.prepare('UPDATE requests SET state=? WHERE id=?').bind(safeToRetry?step:'review_'+step,id).run();
-        return reply(503,{error:safeToRetry?'RETRY':'REVIEW'});
+    const claim=async (from,to)=>(await db.prepare('UPDATE requests SET state=? WHERE id=? AND state=?')
+      .bind(to,id,from).run()).meta.changes;
+    if (state==='lead' && !book) {
+      if (!await claim('lead','sending_lead')) return reply(409,{error:'PROCESSING'});
+      try {
+        await provider.post('contacts',{email,attributes:{POWER4_NAME:name},listIds:[15],updateEnabled:true,forceMerge:false});
+      } catch (err) {
+        await claim('sending_lead','lead');
+        await countFailure(env,action,'lead-'+(err.providerStatus || 'unknown'));
+        return reply(503,{error:'RETRY'});
       }
-      await db.prepare('UPDATE requests SET state=? WHERE id=?').bind(next,id).run();
-      state=next;
+      state='sending_lead';
     }
-    return state==='done'?reply(200,{status:'ACCEPTED'}):reply(409,{error:'REVIEW'});
+
+    // Claim both sends once. Each completion changes only its own marker, even
+    // when a retry of a rejected reader mail races the background notification.
+    const retry=state.startsWith('retry_reader|');
+    const legacyOwner=state==='owner';
+    if (!retry && !legacyOwner && state!=='reader' && state!=='sending_lead') return reply(409,{error:'REVIEW'});
+    const pending=retry?state.replace('retry_reader','sending_reader'):
+      (legacyOwner?'reader_sent':'sending_reader')+'|sending_owner';
+    if (!await claim(state,pending)) return reply(409,{error:'PROCESSING'});
+    async function record(step,result) {
+      try {
+        await db.prepare('UPDATE requests SET state=replace(state,?,?) WHERE id=?')
+          .bind('sending_'+step,result,id).run();
+      } catch { await countFailure(env,action,step+'-ledger'); }
+    }
+    async function deliver(step) {
+      const internal=step==='owner';
+      for (let attempt=0;;attempt++) {
+        try {
+          if (internal) {
+            if (book) await send(owner,libraryOwner(name,email,book,id));
+            else await send(owner,{subject:'Copia privada · Mapa POWER 4',...ownerEmail(name,email)},pdf);
+          } else {
+            await send(email,book?libraryReader(name,book):{subject:'Tu Mapa POWER 4 en PDF',...readerEmail(name)},pdf);
+          }
+          await record(step,step+'_sent');
+          return 'ACCEPTED';
+        } catch (err) {
+          const code=err.providerStatus;
+          // Only a definite rate-limit rejection is automatically retried.
+          // Never replay an ambiguous timeout, 5xx or missing messageId.
+          if (internal && !attempt && code===429) {
+            const seconds=Number(err.retryAfter??1);
+            if (seconds>=0 && seconds<=5) {
+              await new Promise(resolve=>setTimeout(resolve,seconds*1000));
+              continue;
+            }
+          }
+          const rejected=code>=400 && code<500 && code!==408;
+          await record(step,rejected?(internal?'rejected_owner':'retry_reader'):'review_'+step);
+          await countFailure(env,action,step+'-'+(code || 'unknown'));
+          return rejected?'RETRY':'REVIEW';
+        }
+      }
+    }
+    const reader=legacyOwner?Promise.resolve('ACCEPTED'):deliver('reader');
+    if (!retry) {
+      const notification=deliver('owner');
+      if (ctx) ctx.waitUntil(notification);
+      else await notification;
+    }
+    const outcome=await reader;
+    return outcome==='ACCEPTED'?reply(200,{status:outcome}):reply(503,{error:outcome});
   } catch {
     if (phase!=='verify') await countFailure(env,action,phase);
     return reply(503,{error:'UNAVAILABLE'});

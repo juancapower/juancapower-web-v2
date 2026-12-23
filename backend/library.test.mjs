@@ -18,13 +18,18 @@ function fixture(){
     const body=JSON.parse(opts.body);
     calls.push({url,...body});
     if(mock.reject===body.to[0].email)return new Response(null,{status:403});
-    if(mock.timeout)throw Error('timeout');
+    if(mock.timeout===body.to[0].email)throw Error('timeout');
+    if(mock.throttle && body.to[0].email===owner){
+      mock.throttle--;
+      return new Response(null,{status:429,headers:{'Retry-After':'0'}});
+    }
+    if(mock.delay && body.to[0].email===owner)await mock.delay;
     return Response.json({messageId:'mock'});
   }});
-  async function call(key,data,origin=env.ALLOWED_ORIGINS){
+  async function call(key,data,origin=env.ALLOWED_ORIGINS,ctx){
     const body=JSON.stringify(data);
     const res=await handler(new Request('https://worker.invalid/v1/resources/'+key,{
-      method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body||''))},body}),env);
+      method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body||''))},body}),env,ctx);
     return {...await res.json(),http:res.status};
   }
   const direct=(method='POST',ip='192.0.2.1',origin=env.ALLOWED_ORIGINS,body=null)=>
@@ -86,7 +91,7 @@ for (const [key, book] of Object.entries(library.items)) test(key+' delivers onc
   assert.ok(notice.textContent.includes(input.name)&&notice.subject.includes(book.title));
   assert.equal(notice.attachment,undefined);
   const row=sql.prepare('SELECT * FROM requests').get();
-  assert.equal(row.state,'done');
+  assert.equal(row.state,'reader_sent|owner_sent');
   assert.equal(JSON.parse(row.consent).resource,key);
   assert.doesNotMatch(JSON.stringify(row),/Lucía|lucia@example|JVBER/);
 });
@@ -136,11 +141,11 @@ test('controlled scope, recipient limit, retries and uncertain results',async()=
   env.RESOURCES_TEST_UNTIL=new Date(Date.now()+60000).toISOString();
   assert.equal((await call('kit',{...form(),email:'otra@example.invalid'})).http,403);
   mock.reject=owner;
-  assert.equal((await call('kit',data)).error,'RETRY');
+  assert.equal((await call('kit',data)).status,'ACCEPTED');
   mock.reject=null;
   assert.equal((await call('kit',data)).status,'ACCEPTED');
-  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner,owner]);
-  mock.timeout=true;
+  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner]);
+  mock.timeout=data.email;
   const second=form();
   assert.equal((await call('kit',second)).error,'REVIEW');
   assert.equal((await call('kit',second)).error,'REVIEW');
@@ -148,4 +153,44 @@ test('controlled scope, recipient limit, retries and uncertain results',async()=
   mock.timeout=false;
   assert.equal((await call('kit',form())).status,'ACCEPTED');
   assert.equal((await call('kit',form())).http,429);
+});
+
+test('Una respuesta perdida del lector no cancela el aviso ni reenvía el PDF',async()=>{
+  const {call,calls,mock,sql}=fixture();
+  const data=form();
+  mock.timeout=data.email;
+  for(let i=0;i<2;i++)assert.equal((await call('abundancia',data)).error,'REVIEW');
+  assert.equal(sql.prepare('SELECT state FROM requests').get().state,'review_reader|owner_sent');
+  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner]);
+  mock.timeout=owner;
+  const other=form();
+  for(let i=0;i<2;i++)assert.equal((await call('abundancia',other)).status,'ACCEPTED');
+  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner,data.email,owner]);
+  assert.equal(sql.prepare('SELECT state FROM requests WHERE id=?').get('resource:abundancia:'+other.id).state,'reader_sent|review_owner');
+});
+
+test('Un límite temporal del aviso se reintenta una vez sin duplicar el PDF',async()=>{
+  const {call,calls,mock,sql}=fixture();
+  mock.throttle=1;
+  const data=form();
+  assert.equal((await call('abundancia',data)).status,'ACCEPTED');
+  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner,owner]);
+  assert.equal(sql.prepare('SELECT state FROM requests').get().state,'reader_sent|owner_sent');
+});
+
+test('Reintentar solo el PDF rechazado mientras el aviso sigue en segundo plano',async()=>{
+  const {call,calls,mock,sql}=fixture();
+  const data=form();
+  const pending=[];
+  const ctx={waitUntil(p){pending.push(p)}};
+  let finish;
+  mock.delay=new Promise(r=>{finish=r});
+  mock.reject=data.email;
+  assert.equal((await call('abundancia',data,undefined,ctx)).error,'RETRY');
+  mock.reject=null;
+  assert.equal((await call('abundancia',data,undefined,ctx)).status,'ACCEPTED');
+  assert.equal(sql.prepare('SELECT state FROM requests').get().state,'reader_sent|sending_owner');
+  finish();await Promise.all(pending);
+  assert.equal(sql.prepare('SELECT state FROM requests').get().state,'reader_sent|owner_sent');
+  assert.deepEqual(calls.map(c=>c.to[0].email),[data.email,owner,data.email]);
 });

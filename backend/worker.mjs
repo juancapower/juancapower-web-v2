@@ -30,10 +30,10 @@ export function createHandler({fetcher=fetch,synthetic=false,clock=()=>Date.now(
  if(!origin||!allowed.includes(origin))return reply(403,{error:'ORIGIN'});
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'}});
  if(['/v1/speaker','/v1/orientation','/v1/contact'].includes(url.pathname))return speakerRequest(request,env,fetcher,reply,hmac);
- if(url.pathname==='/v1/map/report')return pdfRequest(request,env,fetcher,reply,hmac);
+ if(url.pathname==='/v1/map/report')return pdfRequest(request,env,fetcher,reply,hmac,undefined,{ctx,now:clock()});
  if(url.pathname==='/v1/resources/crea2027/download')return pdfRequest(request,env,fetcher,reply,hmac,'crea2027',{direct:{headers,ctx},now:clock()});
  const resource=Object.keys(library.items).find(key=>url.pathname==='/v1/resources/'+key);
- if(resource)return pdfRequest(request,env,fetcher,reply,hmac,resource,{now:clock()});
+ if(resource)return pdfRequest(request,env,fetcher,reply,hmac,resource,{ctx,now:clock()});
  if(url.pathname.startsWith('/v1/resources/'))return reply(404,{error:'RESOURCE'});
  const local=synthetic&&fetcher!==globalThis.fetch&&env.TEST_MODE==='local'&&['127.0.0.1','localhost'].includes(url.hostname);
  if(env.CAPTURE_ENABLED!=='true'||env.PRIVACY_APPROVED!=='true'||(!local&&env.LIVE_SENDS_ENABLED!=='true'))return reply(503,{error:'DISABLED'});

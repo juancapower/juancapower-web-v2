@@ -99,13 +99,16 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
       try {
         const res=await fetch(panel.dataset.endpoint+'/report',{
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
-          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(32000)
+          referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(45000)
         });
         const result=await res.json();
         if(!res.ok){
           if (result.error==='REVIEW') {
-            status.textContent='No pudimos confirmar el envío. Revisa tu bandeja, Promociones y Spam antes de repetirlo o escribe a hola@juancapower.com.';
-            form.hidden=true;return;
+            title.textContent='Revisa tu correo';
+            intro.textContent='Tu mapa podría estar en camino. Revisa también Promociones y Spam. Si en unos minutos no llega, escríbenos a hola@juancapower.com.';
+            status.textContent='';form.hidden=true;form.reset();totals=[];
+            panel.querySelector('.agenda')!.textContent='Agenda tu sesión POWER 4';
+            panel.focus();return;
           }
           const messages:Record<string,string>={
             INVALID:'Revisa tu nombre y correo electrónico.',
@@ -115,9 +118,9 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
           throw new Error(messages[result.error]||'No pudimos completar el envío. Vuelve a intentarlo.');
         }
         if(result.status==='ACCEPTED'){
-          title.textContent=preview?'Simulación completada.':'Revisa tu correo.';
+          title.textContent=preview?'Simulación completada.':'¡Tu mapa está en camino!';
           intro.textContent=preview?'Se generó tu PDF de prueba. No enviamos correos ni registramos contactos.':
-            'Tu informe está en camino a '+email+'.';
+            'Enviamos tu PDF a '+email+'.';
           panel.querySelector<HTMLElement>('.delivery-hint')!.hidden=false;
           form.reset();form.hidden=true;totals=[];status.textContent='';
           panel.querySelector('.agenda')!.textContent='Agenda tu sesión POWER 4';
@@ -125,7 +128,7 @@ const endpoint = mapPreview ? '/v1/map' : new URL('/v1/map',services.power4.api)
         }else throw new Error('No pudimos confirmar la solicitud.');
       }catch(error){
         status.textContent=error instanceof Error && error.constructor===Error ? error.message :
-          'No pudimos conectar. Tus respuestas siguen aquí. Inténtalo de nuevo.';
+          'Se interrumpió la conexión. Revisa tu correo, Promociones y Spam antes de volver a intentarlo.';
         status.focus();
       }finally{
         busy=false;change.disabled=false;
