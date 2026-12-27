@@ -1,0 +1,85 @@
+---
+import { path } from '../../data/site';
+import Arrow from './Arrow.astro';
+---
+<aside class="resource-invite" aria-label="Biblioteca gratuita" hidden>
+  <a href={path('recursos')}>
+    <span class="books" aria-hidden="true">
+      {['smart','guia','abundancia'].map(book => (
+        <img src={path()+'images/invite-'+book+'.webp'} alt="" width="44" height="66" decoding="async" fetchpriority="low" />
+      ))}
+    </span>
+    <span class="copy"><small>Biblioteca Power</small><strong>Ver recursos gratis <Arrow /></strong></span>
+  </a>
+  <button type="button" aria-label="Cerrar aviso de recursos">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="m6 6 12 12M6 18 18 6"/></svg>
+  </button>
+</aside>
+<script>
+  const invite = document.querySelector<HTMLElement>('.resource-invite');
+  if (invite) {
+    const key = 'juancapower.resources.dismissed';
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(key) === '1'; } catch { /* Storage is optional. */ }
+    const remember = () => {
+      try { sessionStorage.setItem(key,'1'); } catch { /* Close on this visit only. */ }
+    };
+    const close = () => {
+      remember();
+      if (invite.contains(document.activeElement)) document.querySelector<HTMLElement>('.stage-hero .presence-link')?.focus({preventScroll:true});
+      invite.hidden = true;
+    };
+    invite.querySelector('button')!.addEventListener('click', close);
+    invite.querySelector('a')!.addEventListener('click', remember);
+    invite.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    if (!dismissed) invite.hidden = false;
+  }
+</script>
+<style>
+  .resource-invite {
+    position:absolute; right:max(5%, 50% - 660px); top:24px;
+    max-width:calc(100% - 32px); border:1px solid #ffffff36; border-radius:16px;
+    box-shadow:0 12px 38px #05061052; color:white;
+    background:linear-gradient(110deg,#253160fa,#0b0d17f7 66%);
+  }
+  .resource-invite:not([hidden]) {display:flex;align-items:center}
+  :global(body:has(dialog[open], #consent-banner:not([hidden]), .presence-menu[open])) .resource-invite { display:none; }
+  a {display:flex;gap:16px;align-items:center;color:inherit;text-decoration:none;padding:14px 0 14px 15px;border-radius:14px;}
+  .books {position:relative;display:block;width:76px;height:65px;flex:none;}
+  img {position:absolute;left:16px;top:0;box-shadow:1px 3px 8px #0007;border-radius:2px;object-fit:cover;}
+  img:first-child {transform:translateX(-14px) rotate(-14deg) scale(.89)}
+  img:nth-child(2) {transform:translateX(14px) rotate(14deg) scale(.89)}
+  .copy {display:grid;gap:5px;}
+  small {font-weight:750;font-size:.625rem;text-transform:uppercase;letter-spacing:.14em;color:#F1E5AC;}
+  strong {display:flex;align-items:center;gap:8px;font-size:1.02rem;line-height:1.35;letter-spacing:-.03em;}
+  strong :global(svg) {width:16px;height:16px;flex:none;}
+  button {cursor:pointer;align-self:flex-start;display:grid;place-items:center;background:none;border:none;color:#d2d7e6;border-radius:50%;width:44px;height:44px;padding:0;flex:none;}
+  button:hover {background:#ffffff18;color:white;}
+  a:hover strong {color:#f1e5ac;}
+  :focus-visible {outline:3px solid #f1e5ac;outline-offset:2px;}
+  @media (max-width:1100px) {
+    .resource-invite {top:20px;right:20px;}
+    a {padding:10px 0 10px 12px;gap:10px;}
+    .books {width:58px;height:52px;}
+    img {width:34px;height:51px;left:12px;}
+    strong {font-size:.91rem;}
+  }
+  @media (max-width:700px) {
+    .resource-invite {top:10px;right:12px;border-radius:12px;}
+    a {padding:6px 0 6px 14px;min-height:46px;}
+    .books {width:44px;height:34px;}
+    img {width:22px;height:33px;left:10px;}
+    img:first-child {transform:translateX(-10px) rotate(-14deg) scale(.89)}
+    img:nth-child(2) {transform:translateX(10px) rotate(14deg) scale(.89)}
+    small {display:none;}
+    strong {font-size:.85rem;}
+    :global(.stage-hero:has(.resource-invite:not([hidden])) figcaption) {visibility:hidden;}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .resource-invite {animation:invite-in .5s .65s cubic-bezier(.2,.75,.2,1) backwards;}
+    .resource-invite:focus-within {animation:none;}
+    img {transition:translate .25s ease;}
+    a:hover img:last-child {translate:0 -4px;}
+    @keyframes invite-in {from {opacity:0;transform:translateX(36px)}}
+  }
+</style>

@@ -34,6 +34,22 @@ function fixture(){
   const issue=fixtureData;
   return {call,issue,sql,env,calls,mock};
 }
+test('El Mapa no comparte puntajes ni nombre con la lista semanal y no duplica la confirmación',async()=>{
+  const {call,env,calls}=fixture();
+  Object.assign(env,{BREVO_MARKETING_LIST_ID:'16',DOI_REDIRECT_URL:'https://www.juancapower.com/'});
+  const data={...fixtureData(),weekly:'semanal-v1'};
+  assert.equal((await call('report',{...data,permission:false})).http,400);
+  assert.equal((await call('report',data)).weekly,'requested');
+  assert.equal((await call('report',data)).weekly,'requested');
+  assert.deepEqual(calls.filter(c=>c.path.endsWith('doubleOptinConfirmation')).map(c=>c.body),[
+    {email:data.email,includeListIds:[16],templateId:7,redirectionUrl:env.DOI_REDIRECT_URL}
+  ]);
+  env.BREVO_MARKETING_LIST_ID='15';
+  const fallback=await call('report',{...fixtureData(),weekly:data.weekly});
+  assert.equal(fallback.status,'ACCEPTED');
+  assert.equal(fallback.weekly,'unavailable');
+  assert.equal(calls.filter(c=>c.path.endsWith('doubleOptinConfirmation')).length,1);
+});
 test('Mapa con captura antigua desactivada y protección independiente por entorno',async()=>{
   const {call,calls,env}=fixture();
   assert.equal((await call('report')).status,'READY');

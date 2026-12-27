@@ -25,6 +25,7 @@ for(const key of Object.keys(library.items)){
 }
 if(originals.size && originals.size!==Object.keys(library.items).length)throw Error('Biblioteca local incompleta');
 const env={...testEnv(db),ALLOWED_ORIGINS:origin,MAP_CONTROLLED_TEST_ONLY:'false',
+  BREVO_MARKETING_LIST_ID:'16',BREVO_DOI_TEMPLATE_ID:'1',DOI_REDIRECT_URL:'https://www.juancapower.com/recursos/',
   ...(originals.size ? {LIBRARY:{fetch:async url=>new Response(originals.get(new URL(url).pathname))}} : {RESOURCE_FILES:files}),
   RESOURCES_PDF_ENABLED:'true',RESOURCES_CONTROLLED_TEST_ONLY:'false',
   RESOURCES_PRIVACY_VERSION:library.version,RESOURCES_LEDGER_DAYS:'1',
@@ -49,6 +50,7 @@ createServer(async(req,res)=>{
         if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')
           return Response.json({success:true,action:resource?'resource_pdf':'map_pdf',hostname:'127.0.0.1'});
         if(!resource && url==='https://api.brevo.com/v3/contacts')return Response.json({id:123});
+        if(url==='https://api.brevo.com/v3/contacts/doubleOptinConfirmation')return new Response(null,{status:204});
         if(url!=='https://api.brevo.com/v3/smtp/email')throw Error('No external network');
         if(resource){
           const message=JSON.parse(opts.body);

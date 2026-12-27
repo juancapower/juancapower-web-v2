@@ -1,0 +1,13 @@
+---
+import weekly from '../data/weekly.json';
+---
+<label class="weekly">
+  <input type="checkbox" name="weekly" value={weekly.version} autocomplete="off" />
+  <span><strong>Opcional</strong> · {weekly.text}</span>
+</label>
+<style>
+  .weekly { display:flex; gap:9px; align-items:flex-start; font-size:.8rem; font-weight:500; line-height:1.5; color:#3c455e; cursor:pointer; }
+  strong { color:#2e46b5; font-weight:750; }
+  input { color-scheme:light; flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:#314ac4; cursor:pointer; }
+  input:focus-visible { outline:3px solid #4361ee; outline-offset:3px; }
+</style>

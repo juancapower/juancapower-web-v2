@@ -44,7 +44,7 @@ for (const width of [320, 390, 768, 1440]) {
       await button.press('Enter');
       const modal = page.getByRole('dialog');
       await expect(modal).toBeVisible();
-      await expect(modal.getByRole('checkbox')).not.toBeChecked();
+      await expect(modal.getByRole('checkbox',{name:/Autorizo/})).not.toBeChecked();
       await expect(modal.locator('button[type=submit]')).toBeDisabled();
       await page.keyboard.press('Escape');
       await expect(button).toBeFocused();
@@ -84,7 +84,7 @@ test('Crea tu 2027 cambia a correo a medianoche de Lima en una pestaña abierta'
   await page.clock.fastForward(61000);
   await expect(page.locator('#direct-guide')).toBeHidden();
   await page.locator('[aria-controls="pdf-crea2027"]').click();
-  await expect(page.getByRole('dialog').getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByRole('dialog').getByRole('checkbox',{name:/Autorizo/})).not.toBeChecked();
 });
 
 test('El servidor protege la fecha incluso con un reloj atrasado', async ({page}) => {

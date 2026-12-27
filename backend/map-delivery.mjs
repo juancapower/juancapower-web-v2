@@ -4,6 +4,7 @@ import { readerEmail, ownerEmail } from './map-email.mjs';
 import { releaseAvailable, recipientAllowed } from './release-gate.mjs';
 import mapNotice from '../src/data/map-delivery.json' with {type:'json'};
 import library from '../src/data/library.json' with {type:'json'};
+import weekly from '../src/data/weekly.json' with {type:'json'};
 import {libraryReader, libraryOwner} from './library-email.mjs';
 import {readAttachment, readDocument} from './library-assets.mjs';
 import {countFailure, verifyForm} from './form-verification.mjs';
@@ -14,10 +15,11 @@ const minute = 60_000;
 const day = 1440 * minute;
 
 function valid(data, notice, book) {
-  const keys = ['name','email','permission','version','token','id'];
+  const keys = ['name','email','permission','version','token','id','weekly'];
   if (!book) keys.push('totals');
   if (!data || typeof data!=='object' || Object.keys(data).some(k=>!keys.includes(k)) ||
       data.permission!==true || data.version!==notice.version ||
+      (data.weekly!==undefined && data.weekly!==weekly.version) ||
       typeof data.name!=='string' || data.name.length>70 || !/^[\p{L}][\p{L}\p{M} .’'\-]{1,69}$/u.test(data.name.trim()) ||
       typeof data.email!=='string' || data.email.length>254 ||
       !/^[a-z0-9_+.'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,63}$/i.test(data.email) ||
@@ -97,18 +99,21 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {
     await db.prepare("DELETE FROM requests WHERE ledger_expires<? AND id LIKE ?").bind(now,namespace+'%').run();
     const id=namespace+data.id;
     const firstStep=book?'reader':'lead';
-    const fingerprint=await hash([id,name,email,data.totals,notice]);
-    const existing=await db.prepare('SELECT fingerprint,state,created FROM requests WHERE id=?').bind(id).first();
+    // Preserve the previous fingerprint when no weekly opt-in was supplied.
+    const consent=data.weekly ? {...notice,weekly:{...weekly,state:'pending'}} : notice;
+    const fingerprint=await hash([id,name,email,data.totals,consent]);
+    const existing=await db.prepare('SELECT fingerprint,state,created,consent FROM requests WHERE id=?').bind(id).first();
     if (!existing) {
       if (await limited(['email',email],day,3)) return reply(429,{error:'RATE'});
       const inserted=await db.prepare('INSERT OR IGNORE INTO requests(id,fingerprint,email_hash,consent,payload,state,created,payload_expires,ledger_expires) VALUES(?,?,?,?,NULL,?,?,?,?)')
-        .bind(id,fingerprint,await hash(email),JSON.stringify({...notice,at:new Date(now).toISOString()}),firstStep,now,now,now+days*day).run();
+        .bind(id,fingerprint,await hash(email),JSON.stringify({...consent,at:new Date(now).toISOString()}),firstStep,now,now,now+days*day).run();
       if (!inserted.meta.changes) return reply(409,{error:'PROCESSING'});
     } else {
       if (existing.fingerprint!==fingerprint || now-existing.created>10*minute) return reply(409,{error:'CONFLICT'});
       const reader=existing.state.split('|')[0];
       // Includes pre-upgrade receipts where only the owner step was outstanding.
-      if (['done','reader_sent','sending_owner','review_owner'].includes(reader)) return reply(200,{status:'ACCEPTED'});
+      if (['done','reader_sent','sending_owner','review_owner'].includes(reader))
+        return reply(200,{status:'ACCEPTED',weekly:data.weekly ? JSON.parse(existing.consent).weekly?.state : undefined});
       if (reader==='review_reader') return reply(503,{error:'REVIEW'});
       if (reader.startsWith('sending_')) return reply(409,{error:'PROCESSING'});
     }
@@ -183,7 +188,25 @@ export async function pdfRequest(request, env, fetcher, reply, hmac, resource, {
       else await notification;
     }
     const outcome=await reader;
-    return outcome==='ACCEPTED'?reply(200,{status:outcome}):reply(503,{error:outcome});
+    if (outcome!=='ACCEPTED') return reply(503,{error:outcome});
+    if (!data.weekly) return reply(200,{status:outcome});
+
+    // Only the request that won the reader claim can initiate double opt-in.
+    // Never send the report, scores, resource or name to the marketing endpoint.
+    let result='unavailable';
+    try {
+      if (String(env.BREVO_MARKETING_LIST_ID)!=='16' || !/^[1-9]\d*$/.test(env.BREVO_DOI_TEMPLATE_ID) ||
+          !/^https:\/\/www\.juancapower\.com\//.test(env.DOI_REDIRECT_URL)) throw Error('Weekly not configured');
+      await provider.marketing({contact:{email},consent:{marketing:true}});
+      result='requested';
+    } catch {
+      await countFailure(env,action,'weekly');
+    }
+    try {
+      await db.prepare("UPDATE requests SET consent=json_set(consent,'$.weekly.state',?) WHERE id=?")
+        .bind(result,id).run();
+    } catch { await countFailure(env,action,'weekly-ledger'); }
+    return reply(200,{status:outcome,weekly:result});
   } catch {
     if (phase!=='verify') await countFailure(env,action,phase);
     return reply(503,{error:'UNAVAILABLE'});
