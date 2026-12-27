@@ -17,6 +17,7 @@ function fixture(){
     if(url.endsWith('siteverify'))return Response.json({success:true,action:mock.action,hostname:mock.hostname});
     const body=JSON.parse(opts.body);
     calls.push({url,...body});
+    if(url.endsWith('/contacts/doubleOptinConfirmation')) return new Response(null,{status:mock.doiError ? 400 : 204});
     if(mock.reject===body.to[0].email)return new Response(null,{status:403});
     if(mock.timeout===body.to[0].email)throw Error('timeout');
     if(mock.throttle && body.to[0].email===owner){
@@ -37,6 +38,31 @@ function fixture(){
       method,headers:{Origin:origin,'CF-Connecting-IP':ip},body}),env);
   return {call,sql,env,calls,mock,direct};
 }
+
+test('El correo semanal requiere una solicitud explícita y separada por guía',async()=>{
+  const {call,sql,env,calls,mock}=fixture();
+  Object.assign(env,{BREVO_MARKETING_LIST_ID:'16',DOI_REDIRECT_URL:'https://www.juancapower.com/recursos/'});
+  const data={...form(),weekly:'semanal-v1'};
+  for(const weekly of [true,'false','',null,'semanal-v0']) assert.equal((await call('smart',{...data,weekly})).http,400);
+  assert.equal((await call('smart',{...data,permission:false})).http,400);
+  assert.equal(calls.length,0);
+  for(let i=0;i<2;i++)assert.equal((await call('smart',data)).weekly,'requested');
+  assert.equal(calls.length,3);
+  const doi=calls.find(c=>c.url.endsWith('/doubleOptinConfirmation'));
+  assert.deepEqual(doi,{url:'https://api.brevo.com/v3/contacts/doubleOptinConfirmation',email:data.email,includeListIds:[16],templateId:7,redirectionUrl:env.DOI_REDIRECT_URL});
+  const record=JSON.parse(sql.prepare('SELECT consent FROM requests').get().consent);
+  assert.equal(record.weekly.version,data.weekly);
+  assert.match(record.weekly.text,/cada semana/);
+  assert.equal(record.weekly.state,'requested');
+  assert.equal((await call('smart',{...data,weekly:undefined})).http,409);
+  mock.doiError=true;
+  const rejected=await call('kit',{...form(),weekly:data.weekly});
+  assert.equal(rejected.status,'ACCEPTED');
+  assert.equal(rejected.weekly,'unavailable');
+  delete env.BREVO_DOI_TEMPLATE_ID;
+  assert.equal((await call('guia',{...form(),weekly:data.weekly})).status,'ACCEPTED');
+  assert.equal(calls.filter(c=>c.url.endsWith('doubleOptinConfirmation')).length,2);
+});
 
 test('Crea tu 2027: avisos anónimos, sin duplicar ni impedir la descarga, hasta las 00:00 de Lima',async t=>{
   t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T04:59:59Z')});

@@ -11,7 +11,7 @@
     {"name":"POWER4_PRIVACY_VERSION","type":"text"},
     {"name":"POWER4_CONTACT_AT","type":"text"}
   ],
-  "doiTemplateId": null,
+  "doiTemplateId": 1,
   "privacyApproved": false,
   "liveSendsEnabled": false
 }

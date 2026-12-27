@@ -24,7 +24,9 @@
     "RATE_MAX": "30",
     "CONTROLLED_TEST_ONLY": "true",
     "BREVO_LIST_ID": "15",
-    "BREVO_MARKETING_LIST_ID": "16"
+    "BREVO_MARKETING_LIST_ID": "16",
+    "BREVO_DOI_TEMPLATE_ID": "1",
+    "DOI_REDIRECT_URL": "https://www.juancapower.com/recursos/"
   },
   "observability": {
     "enabled": false

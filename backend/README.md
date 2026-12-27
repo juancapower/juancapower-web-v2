@@ -29,7 +29,7 @@ Origin exacto obligatorio. CORS no sustituye antispam. Siteverify exige hostname
 
 Ambos Workers: TURNSTILE_SECRET propio, HMAC_SECRET aleatorio >=32 bytes, ENCRYPTION_KEY de 32 bytes en 64 hex y BREVO_API_KEY para correos. En el Libro, la credencial Brevo y LIVE_SENDS_ENABLED controlan solo el correo. D1 conserva el registro y la constancia aunque el envío no esté disponible. Introducir exclusivamente como Secret en el panel Cloudflare, nunca Git/frontend/chat/logs. Cada Worker debe tener claves de HMAC/cifrado independientes; conservar acceso seguro para recuperación y rotación.
 
-POWER 4 no secretas: BREVO_LIST_ID=15, BREVO_MARKETING_LIST_ID=16, BREVO_DOI_TEMPLATE_ID pendiente, DOI_REDIRECT_URL HTTPS aprobado, PRIVACY_VERSION aprobado (no PENDING/DRAFT/TEST), LEDGER_RETENTION_DAYS aprobado, ALLOWED_ORIGINS, RATE_MAX/EMAIL_RATE_MAX. Todas las flags reales false. La configuración de conservación del Libro requiere COMPLAINTS_RETENTION_APPROVED exactamente true; la cadena false ya no cuenta como aprobación. Identidad: PROVIDER_LEGAL_NAME, PROVIDER_RUC y PROVIDER_ADDRESS, coincidentes con src/data/legal.ts; dirección solo en Privacidad y Libro.
+POWER 4 no secretas: BREVO_LIST_ID=15, BREVO_MARKETING_LIST_ID=16, BREVO_DOI_TEMPLATE_ID=1 (validar antes del despliegue), DOI_REDIRECT_URL=https://www.juancapower.com/recursos/, PRIVACY_VERSION aprobado (no PENDING/DRAFT/TEST), LEDGER_RETENTION_DAYS aprobado, ALLOWED_ORIGINS, RATE_MAX/EMAIL_RATE_MAX. Todas las flags reales false. La configuración de conservación del Libro requiere COMPLAINTS_RETENTION_APPROVED exactamente true; la cadena false ya no cuenta como aprobación. Identidad: PROVIDER_LEGAL_NAME, PROVIDER_RUC y PROVIDER_ADDRESS, coincidentes con src/data/legal.ts; dirección solo en Privacidad y Libro.
 
 Prueba controlada: CONTROLLED_TEST_ONLY=true, CONTROLLED_TEST_FROM / CONTROLLED_TEST_UNTIL ISO UTC a futuro máximo una hora y CONTROLLED_TEST_EMAILS como Secret con los únicos buzones del propietario autorizados. Falta/expiración de ventana detiene antes de DB/red. Correos ajenos se rechazan antes de Siteverify/CRM/registro. Las flags principales también deben estar autorizadas; esta configuración no las sustituye. Apertura pública futura requiere decisión explícita CONTROLLED_TEST_ONLY=false y aprobación aparte.
 
@@ -49,7 +49,9 @@ Configuración verificada de listas y esquema preparado en backend/brevo-setup.j
 | POWER4_PRIVACY_VERSION | Texto |
 | POWER4_CONTACT_AT | Texto ISO con hora |
 
-Email estándar identifica contacto. No crear atributos de puntajes ni reutilizar consentimientos/eventos. DOI requiere plantilla específica revisada; no asumir que la plantilla predeterminada #1 sea válida para POWER 4.
+Email estándar identifica contacto. No crear atributos de puntajes ni reutilizar consentimientos/eventos. La plantilla de doble confirmación #1 figura activa en Brevo. Antes de publicar, comprobar en el entorno de destino el enlace de confirmación, el remitente y la redirección. Probar con un contacto autorizado que solo entra en la lista #16 tras confirmar y que puede darse de baja.
+
+En Recursos y Mapa, solo la casilla opcional marcada añade `weekly: "semanal-v1"`. El registro de la solicitud guarda la versión y el texto aceptados. Tras aceptar el PDF, se pide la confirmación a Brevo usando solo el correo. `requested` indica solicitud, no alta. Con `unavailable` se avisa al lector sin repetir ni bloquear su PDF. Publicar primero el Worker con estas variables y comprobarlo antes de publicar la web.
 
 ## Pruebas reproducibles (sin proveedores)
 

@@ -1,6 +1,7 @@
 ---
 import Arrow from './Arrow.astro';
 import Presentacion from './Presentacion.astro';
+import ResourceInvite from './ResourceInvite.astro';
 import { path, booking } from '../../data/site';
 const { live = false } = Astro.props;
 ---
@@ -15,6 +16,7 @@ const { live = false } = Astro.props;
         {!live && <p class="presence-disclosure">Elige un horario disponible en la agenda.</p>}
       </div>
       {live && <Presentacion />}
+      {live && <ResourceInvite />}
       <a class="stage-explore" href="#caminos"><span>DESCUBRE TU SIGUIENTE PASO</span><svg aria-hidden="true" width="18" height="28" viewBox="0 0 18 28"><path d="M9 1v24m-6-6 6 6 6-6" fill="none" stroke="currentColor" /></svg></a>
     </section>
 

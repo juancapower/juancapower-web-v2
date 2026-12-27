@@ -8,7 +8,7 @@ test('Si Brevo pierde la confirmación, explica qué revisar sin invitar a dupli
   const dialog=page.getByRole('dialog');
   await dialog.locator('[name=name]').fill('Prueba');
   await dialog.locator('[name=email]').fill('prueba@example.invalid');
-  await dialog.getByRole('checkbox').check();
+  await dialog.getByRole('checkbox',{name:/Autorizo/}).check();
   await dialog.locator('[type=submit]').click();
   await expect(dialog.getByRole('heading')).toHaveText('Revisa tu correo');
   await expect(dialog.getByRole('status')).toContainText('Promociones y Spam');
@@ -28,7 +28,16 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     await expect(modal).toHaveAttribute('data-endpoint','/v1/resources/'+key);
     await expect(modal.locator('.permission')).not.toContainText(/Brevo|Cloudflare|@/i);
     await expect(modal.locator('.permission')).toContainText('Sin publicidad');
-    await expect(modal.getByRole('checkbox')).not.toBeChecked();
+    await expect(modal.getByRole('checkbox',{name:/Autorizo/})).not.toBeChecked();
+    const weekly=modal.getByRole('checkbox',{name:/Quiero recibir cada semana/});
+    await expect(weekly).not.toBeChecked();
+    await expect(weekly).not.toHaveAttribute('required');
+    if (key==='smart') {
+      await weekly.check();
+      await modal.getByRole('button',{name:'Cerrar'}).click();
+      await trigger.click();
+      await expect(weekly).not.toBeChecked();
+    }
     await expect(modal.locator('.art strong')).toHaveText(await card.locator('h1,h2').innerText());
     const cover=card.locator('img');
     const src=await cover.evaluate(async (img:HTMLImageElement)=>{
@@ -43,12 +52,16 @@ for (const width of [390,1440]) test('Entrega privada de recursos '+width,async(
     await modal.getByRole('textbox',{name:'Nombre'}).fill('Lucía');
     await modal.getByLabel('Correo electrónico').fill('prueba'+width+'@example.invalid');
     const send=modal.getByRole('button',{name:'Enviarme el PDF'});
+    if(width===1440)await weekly.check();
     await send.click();
-    await expect(modal.getByRole('checkbox')).toBeFocused();
-    await modal.getByRole('checkbox').check();
+    await expect(modal.getByRole('checkbox',{name:/Autorizo/})).toBeFocused();
+    await modal.getByRole('checkbox',{name:/Autorizo/}).check();
     const pending=page.waitForResponse(r=>r.url().endsWith('/v1/resources/'+key));
     await send.click();
-    expect((await pending).status()).toBe(200);
+    const response=await pending;
+    expect(response.status()).toBe(200);
+    expect(response.request().postDataJSON().weekly).toBe(width===1440?'semanal-v1':undefined);
+    expect((await response.json()).weekly).toBe(width===1440?'requested':undefined);
     await expect(modal.getByRole('heading')).toHaveText('Simulación completada.');
     await expect(modal.getByText(/revisa Promociones y Spam/)).toBeVisible();
     await modal.getByRole('button',{name:'Cerrar'}).click();
