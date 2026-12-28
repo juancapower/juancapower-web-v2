@@ -15,13 +15,13 @@ const links = [{name:'Coaching POWER 4',url:live ? path('coaching') : path('conc
         {links.map(link => <a href={link.url}>{link.name}<Arrow /></a>)}
       </div>
       {live && <div class="menu-directory">
-        {[['test-power4','Mapa POWER 4'],['comunidad','Comunidad'],['recursos','Recursos'],['sobre-mi','Sobre mí'],['contacto','Contactar']].map(([route,name]) => <a href={path(route)}>{name}</a>)}
+        {[['test-power4','Mapa POWER 4'],['comunidad','Comunidad'],['recursos','Recursos'],['media-kit','Media Kit'],['sobre-mi','Sobre mí'],['contacto','Contactar']].map(([route,name]) => <a href={path(route)}>{name}</a>)}
       </div>}
     </nav>
   </details>
 </header>
 
-{live && <nav class="explore-nav presence-wrap" aria-label="Más de JuanCa Power">{['test-power4','comunidad','recursos','sobre-mi','contacto'].map((route,i)=><a href={path(route)}>{['Mapa POWER 4','Comunidad','Recursos','Sobre mí','Contactar'][i]}</a>)}</nav>}
+{live && <nav class="explore-nav presence-wrap" aria-label="Más de JuanCa Power">{['test-power4','comunidad','recursos','media-kit','sobre-mi','contacto'].map((route,i)=><a href={path(route)}>{['Mapa POWER 4','Comunidad','Recursos','Media Kit','Sobre mí','Contactar'][i]}</a>)}</nav>}
 
 <style>
   @media (max-width:900px) {

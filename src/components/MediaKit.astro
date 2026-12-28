@@ -1,40 +1,85 @@
 ---
 import { path } from '../data/site';
-import { logos, movie, sheet, shortBio, longBio } from '../data/media-kit';
+import { logos, movie, sheet, shortBio, longBio, speakerTracks } from '../data/media-kit';
 
 const media = path() + 'media/juancapower/';
+const press = path('images/prensa');
 const bios = [
   { label: 'Biografía corta', paragraphs: [shortBio] },
   { label: 'Biografía larga', paragraphs: longBio },
 ];
 ---
 <header class="kit">
-  <div class="presence-wrap masthead">
-    <div>
-      <p class="eyebrow">Prensa y organizadores</p>
-      <h1>Media Kit<span>.</span> <span>JuanCa Power</span></h1>
-      <p class="summary">Fotos, biografías y material oficial para presentar a JuanCa en tu próximo evento.</p>
-      <a class="action" href={media + 'juanca-power-dossier.pdf'} download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>
-        Descargar dossier <small>PDF · 704 kB</small>
+  <div class="stage">
+    <img class="stage-photo" src={press+'en-escena.webp'} alt="JuanCa Power en el escenario de Libera tu Propósito" fetchpriority="high" width="2400" height="1600" />
+    <div class="presence-wrap masthead">
+      <div>
+        <p class="eyebrow">Para prensa y organizadores</p>
+        <h1>JuanCa Power<span>.</span><span>Speaker &amp; Media Kit</span></h1>
+        <p class="positioning">Tecnología para transformar.<br/>Mentalidad para crear resultados.</p>
+        <p class="summary">Elige el tema para tu audiencia o descarga el material oficial para presentar a JuanCa.</p>
+        <div class="track-jumps" role="group" aria-label="Líneas de conferencias">
+          <a href="#tecnologia">TI, IA y marketing <span aria-hidden="true">↓</span></a>
+          <a href="#coaching">Coaching y desarrollo humano <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="downloads">
+          <a class="action" href={media + 'juanca-power-dossier.pdf'} download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>
+            Descargar dossier <small>PDF</small>
+          </a>
+          <a class="sheet" href={media + sheet} download>Ficha de conferencias (PDF)</a>
+        </div>
+      </div>
+      <a href={movie} id="video" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span>
+        Ver presentación
       </a>
-      <a class="sheet" href={media + sheet} download>Descargar ficha de conferencias (PDF)</a>
     </div>
-    <figure id="video">
+  </div>
+  <dialog aria-label="Video de presentación">
+      <form method="dialog"><button type="submit">Cerrar ×</button></form>
       <video controls playsinline preload="none" width="1280" height="720" poster={media+'presentacion-v4.webp'} aria-label="Presentación de JuanCa Power">
         <source src={movie} type="video/mp4"/>
         <track kind="captions" src={media+'presentacion-v4.es.vtt'} srclang="es" label="Español" default/>
       </video>
-      <figcaption>Video de presentación <a href={movie} target="_blank" rel="noopener noreferrer">Abrir video ↗</a></figcaption>
-    </figure>
-  </div>
+      <a class="external" href={movie} target="_blank" rel="noopener noreferrer">Abrir video en otra pestaña ↗</a>
+  </dialog>
   <nav class="presence-wrap" aria-label="Contenido del Media Kit">
-    <a href="#fotos">Fotografías</a>
+    <a href="#fotos">En escena</a>
     <a href="#biografia">Biografías</a>
     <a href="#logos">Logos</a>
     <a href={path('speaker')}>Conferencias</a>
   </nav>
 </header>
+<section class="tracks" aria-labelledby="tracks-title">
+  <div class="presence-wrap">
+    <p class="eyebrow">Conferencias y talleres</p>
+    <h2 id="tracks-title">¿Qué mueve a <span>tu audiencia?</span></h2>
+    <p class="tracks-intro">Elige una línea de conferencia. Ajustamos el enfoque y los ejemplos a los retos de tu equipo.</p>
+    <div class="track-grid">
+      {speakerTracks.map(track => (
+        <article id={track.id} class="track" aria-labelledby={track.id+'-title'}>
+          <div class="track-cover">
+            <img src={press + track.photo + '.webp'} width="800" height="480" loading="lazy" alt="" />
+            <div class="track-top"><span class="track-number" aria-hidden="true">{track.number}</span><p>{track.label}</p></div>
+            <h3 id={track.id+'-title'}>{track.title}</h3>
+          </div>
+          <p class="track-summary">{track.summary}</p>
+          <p class="credential">{track.credential}</p>
+          <div class="track-topics">
+            <h4>Temas de conferencia</h4>
+            <ul>
+              {track.topics.map(([title, description]) => <li><strong>{title}</strong><span>{description}</span></li>)}
+            </ul>
+          </div>
+          <p class="audience"><strong>Público</strong> · {track.audience}</p>
+          <p class="track-experience">{track.experience}</p>
+          <a href={path('speaker')+'#solicitud'} class="track-cta" aria-label={'Invítame a tu evento: '+track.title}>Invítame a tu evento <span aria-hidden="true">↗</span></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
 <slot/>
 <section id="biografia" aria-labelledby="bio-title">
   <div class="presence-wrap bio">
@@ -72,11 +117,30 @@ const bios = [
   </div>
   <div class="booking">
     <h2>¿Organizas un evento?</h2>
-    <a href={path('speaker')}>Ver conferencias y talleres →</a>
+    <a href={path('speaker')+'#solicitud'}>Invítame a tu evento →</a>
   </div>
 </section>
 
 <script>
+  const play = document.querySelector<HTMLAnchorElement>('.kit #video')!;
+  const viewer = document.querySelector<HTMLDialogElement>('.kit dialog')!;
+  const video = viewer.querySelector('video')!;
+  if (typeof viewer.showModal === 'function') {
+    play.setAttribute('aria-haspopup', 'dialog');
+    play.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      viewer.showModal();
+      // Leave focus on the dialog controls if playback needs a manual retry.
+      video.play().catch(() => {});
+    });
+    viewer.addEventListener('close', () => {
+      if (viewer.open) return;
+      video.pause();
+      play.focus({ preventScroll: true });
+    });
+  }
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('#biografia [data-copy]')) {
     if (!navigator.clipboard) continue;
     button.hidden = false;
@@ -94,17 +158,35 @@ const bios = [
   }
 </script>
 <style>
-  .kit{background:radial-gradient(ellipse at 84% 20%,#182a52 0%,transparent 62%);border-bottom:1px solid var(--presence-line)}
-  .masthead,.bio{display:grid;align-items:center;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,88px)}
+  .kit{border-bottom:1px solid var(--presence-line)}
+  .stage{position:relative;isolation:isolate;background:var(--presence-bg)}
+  .stage-photo,.stage:after{position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:cover;object-position:52% 39%;z-index:-2}
+  .stage:after{content:'';z-index:-1;background:linear-gradient(90deg,#0b0d17 0%,rgba(11,13,23,.76) 18%,transparent 55%),linear-gradient(0deg,#0b0d17,transparent 36%)}
+  .downloads{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+  #video{display:flex;align-items:center;gap:14px;align-self:end;justify-self:end;min-height:58px;text-decoration:none;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
+  #video span{display:grid;place-items:center;border-radius:50%;width:56px;height:56px;border:1px solid var(--presence-gold);background:#0b0d17a8;color:var(--presence-gold);transition:color .2s,background .2s}
+  #video:is(:hover,:focus-visible) span{background:var(--presence-gold);color:var(--presence-ink)}
+  dialog{background:#0b0d17;color:white;padding:0 16px;border:1px solid var(--presence-line);margin:auto;width:min(96vw,1100px);border-radius:12px}
+  dialog::backdrop{background:#060916eb}
+  dialog form{text-align:right}
+  .kit dialog button{margin:4px 0;padding:0 10px}
+  dialog video{max-height:calc(100dvh - 140px)}
+  .external{display:inline-flex;font-size:14px;padding:16px 0;text-underline-offset:4px}
+  .masthead,.bio{display:grid;align-items:center;grid-template-columns:minmax(0,1.4fr) 1fr;gap:clamp(32px,5vw,88px)}
   .masthead,.bio,#logos{padding-block:clamp(44px,5.8vw,92px)}
   .eyebrow{display:flex;align-items:center;gap:12px;color:var(--presence-gold);text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:.16em}
   .eyebrow:before{content:'';width:32px;height:2px;background:var(--presence-blue)}
   .kit h1,.bio h2,#logos h2{margin-top:22px;letter-spacing:-.065em;line-height:1.06;font-weight:750}
-  .kit h1{font-size:clamp(3.8rem,6.7vw,7.25rem)}
+  .kit h1{font-size:clamp(3.6rem,6.3vw,7rem)}
   h1 span,h2 span,.booking a{color:var(--presence-gold)}
-  h1 span:last-child{display:block;font-size:.69em;letter-spacing:-.055em;margin-top:.1em}
+  h1 span:last-child{display:block;font-size:.52em;letter-spacing:-.045em;margin-top:.28em;color:var(--presence-white)}
   .summary,.intro{color:#d7ddeb;line-height:1.6}
-  .kit .summary{max-width:44ch;margin:22px 0 28px;font-size:clamp(1rem,1.22vw,1.2rem)}
+  .kit .summary{max-width:44ch;margin:12px 0 18px;font-size:clamp(1rem,1.22vw,1.2rem)}
+  .positioning{color:var(--presence-gold);font-size:clamp(1.2rem,1.75vw,1.65rem);line-height:1.4;font-weight:700;margin-top:24px;letter-spacing:-.035em}
+  .track-jumps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .track-jumps a{display:inline-flex;align-items:center;min-height:44px;gap:8px;border:1px solid #8992a9;background:#0b0d17a6;padding:8px 12px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:650}
+  .track-jumps a span{color:var(--presence-gold)}
+  .track-jumps a:hover{border-color:var(--presence-gold);color:var(--presence-gold)}
   .kit .action,button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;font:inherit;gap:12px;min-height:54px;background:var(--presence-blue);padding:0 22px;border-radius:7px;text-decoration:none;color:white;font-size:15px;font-weight:750;transition:background-color .2s}
   .action:hover{background:#324ed7}
   .kit .sheet{display:block;width:fit-content;padding:14px 0;font-weight:600;font-size:14px;text-underline-offset:5px}
@@ -112,16 +194,42 @@ const bios = [
   .action small{letter-spacing:.08em;border-left:1px solid #ffffff80;padding-left:12px;font-size:11px}
   svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;flex:none;stroke-linecap:round;stroke-linejoin:round}
   video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:black}
-  figcaption,.marks span,.booking{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  figcaption{font-size:14px;font-weight:650;padding-top:6px}
-  figcaption a,.booking a{padding-block:14px;text-underline-offset:5px}
-  figcaption a{font-weight:500;color:var(--presence-muted)}
+  .marks span,.booking{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .booking a{padding-block:14px;text-underline-offset:5px}
   .kit nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--presence-line)}
   nav a{display:flex;align-items:center;justify-content:space-between;padding:24px 12%;font-size:clamp(.875rem,1.22vw,1.125rem);text-decoration:none;letter-spacing:-.02em;font-weight:650}
   nav a:after{content:'↓';color:var(--presence-gold)}
   nav a:last-child:after{content:'→'}
   nav a+a{border-left:1px solid var(--presence-line)}
   nav a:hover,.marks a:hover{color:var(--presence-gold);background:#ffffff09}
+  .tracks{background:var(--presence-paper);color:var(--presence-ink);color-scheme:light;padding-block:clamp(48px,6vw,96px)}
+  .tracks .eyebrow,.tracks h2 span{color:#2946c9}
+  .tracks h2{font-size:clamp(2.3rem,4.5vw,4.5rem);letter-spacing:-.06em;line-height:1.08;margin:20px 0 16px}
+  .tracks-intro{max-width:64ch;line-height:1.65;color:#424b60;margin-bottom:32px}
+  .track-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,38px)}
+  .track{--pad:clamp(20px,2.5vw,36px);--accent:#2946c9;display:flex;flex-direction:column;min-width:0;scroll-margin-top:20px;background:white;border:1px solid #d4d7df;border-radius:12px;padding:0 var(--pad) var(--pad)}
+  #coaching{--accent:#735110}
+  .track-cover{margin:0 calc(-1 * var(--pad)) 22px;position:relative;isolation:isolate;background:#0b0d17;color:white;display:flex;flex-direction:column;justify-content:end;min-height:clamp(195px,19vw,310px);padding:var(--pad);overflow:hidden;border-radius:11px 11px 0 0}
+  .track-cover img,.track-cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 41%;z-index:-2}
+  .track-cover:after{content:'';background:linear-gradient(0deg,#06102c 0%,#061639cc 29%,transparent 86%);z-index:-1}
+  #coaching .track-cover:after{background:linear-gradient(0deg,#20160f 0%,#251500cc 29%,transparent 86%)}
+  #coaching img{object-position:50% 32%}
+  .track-top{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:white;text-shadow:0 1px 3px #000}
+  .track-number{color:var(--presence-gold);font-variant-numeric:tabular-nums}
+  .track h3{font-size:clamp(1.75rem,3vw,2.65rem);line-height:1.12;letter-spacing:-.055em;margin:10px 0 0}
+  .track-summary,.audience,.track-experience{color:#424b60;line-height:1.6;font-size:15px}
+  .credential{font-size:13px;line-height:1.6;font-weight:700;margin:16px 0 22px;color:var(--accent)}
+  .track-topics{border-top:1px solid #d4d7df;padding-top:20px}
+  .track-topics h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#424b60}
+  .track-topics ul{display:grid;gap:16px;margin:16px 0 22px;padding:0;list-style:none}
+  .track-topics li{border-left:2px solid var(--accent);padding-left:13px}
+  .track-topics strong{display:block;line-height:1.35;font-size:16px}
+  .track-topics li span{display:block;line-height:1.55;font-size:14px;color:#424b60;margin-top:5px}
+  .track-experience{margin:12px 0 24px}
+  .track-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:auto;padding:12px 16px;border-radius:7px;background:var(--presence-bg);color:white;font-size:14px;font-weight:750;text-decoration:none}
+  .track-cta span{color:var(--presence-gold)}
+  .track-cta:hover{background:#2946c9}
+  .tracks a:focus-visible{outline:3px solid #2946c9;outline-offset:4px}
   #biografia{background:var(--presence-paper);color:var(--presence-ink);color-scheme:light}
   .bio{align-items:start;grid-template-columns:2fr 3fr}
   .bio h2,#logos h2{font-size:clamp(2.5rem,4.5vw,4.5rem)}
@@ -149,16 +257,24 @@ const bios = [
   #biografia :focus-visible{outline:3px solid #2946c9;outline-offset:4px}
   @media(max-width:960px){
     .marks{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .masthead{grid-template-columns:1fr 1fr}
+    .masthead{grid-template-columns:minmax(0,1.65fr) 1fr}
     .kit h1{font-size:6.8vw}
     nav a{padding:20px 10%}
   }
   @media(max-width:760px){
     .masthead,.bio{grid-template-columns:minmax(0,1fr);gap:28px}
-    .masthead{padding-block:36px 12px}
+    .masthead{padding-block:0 24px;gap:0}
+    .stage-photo,.stage:after{width:100%;height:clamp(245px,70vw,380px);object-position:50% 30%}
+    .stage:after{background:linear-gradient(0deg,#0b0d17 0%,#0b0d17a6 20%,transparent 58%)}
+    #video{grid-row:1;align-self:start;justify-self:start;margin-top:calc(clamp(245px,70vw,380px) - 88px);margin-bottom:22px;font-size:14px}
+    #video span{width:46px;height:46px}
+    .track-jumps a{flex:1 1 auto;justify-content:space-between}
+
     .kit h1{font-size:clamp(2.7rem,11.35vw,4.8rem);margin-top:16px}
-    h1 span:last-child{font-size:.9em}
-    .kit .summary{margin:16px 0 20px}
+    h1 span:last-child{font-size:.56em}
+    .positioning{margin-top:20px}
+    .track-grid{grid-template-columns:minmax(0,1fr)}
+    .kit .summary{margin:12px 0 16px}
     .kit .action{width:100%;padding-inline:12px;font-size:14px;gap:9px}
     .kit .sheet{margin-inline:auto;font-size:13px}
     .kit nav{grid-template-columns:1fr 1fr}
@@ -169,6 +285,5 @@ const bios = [
     .marks span{font-size:13px;gap:2px}
     .preview{aspect-ratio:1.2}
     .booking{flex-direction:column;align-items:flex-start;gap:4px}
-    figcaption{font-size:13px}
-  }
+    }
 </style>

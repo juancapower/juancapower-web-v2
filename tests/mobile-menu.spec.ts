@@ -8,7 +8,8 @@ test('Mobile menu exposes routes, dismisses on Escape and restores WhatsApp', as
   await expect(shortcut).toHaveCSS('position', 'fixed');
   await trigger.click();
   const nav = page.getByRole('navigation', { name: 'Navegación móvil' });
-  await expect(nav.getByRole('link')).toHaveCount(8);
+  await expect(nav.getByRole('link')).toHaveCount(9);
+  await expect(nav.getByRole('link', { name: 'Media Kit', exact: true })).toHaveAttribute('href', '/juancapower-web-v2/media-kit/');
   await expect(shortcut).toBeHidden();
   await page.screenshot({ path: info.outputPath('menu-390.png') });
   await page.keyboard.press('Escape');
