@@ -131,9 +131,14 @@ const bios = [
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       viewer.showModal();
-      video.play().catch(() => video.focus());
+      // Leave focus on the dialog controls if playback needs a manual retry.
+      video.play().catch(() => {});
     });
-    viewer.addEventListener('close', () => video.pause());
+    viewer.addEventListener('close', () => {
+      if (viewer.open) return;
+      video.pause();
+      play.focus({ preventScroll: true });
+    });
   }
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('#biografia [data-copy]')) {

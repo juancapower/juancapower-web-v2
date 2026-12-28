@@ -136,6 +136,7 @@ for(const width of [390,1440]){
     await page.locator('#video').click();
     await expect(page.getByRole('dialog',{name:'Video de presentación'})).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.locator('.kit dialog')).toBeHidden();
     await expect(page.locator('#video')).toBeFocused();
     await expect(page.locator('.kit video')).toHaveJSProperty('paused',true);
     const files=page.locator('.kit a[download], #logos a[download]');
