@@ -78,7 +78,7 @@ for (const width of [390, 1440]) {
     await expect(kit).toBeInViewport();
     await page.screenshot({path:info.outputPath('speaker-kit-'+width+'.jpg')});
     await kit.click();
-    await expect(page).toHaveURL(/\/juancapower-web-v2\/galeria\/$/);
+    await expect(page).toHaveURL(/\/juancapower-web-v2\/media-kit\/$/);
     await expect(page.getByRole('link', {name:/Descargar dossier/})).toBeVisible();
   });
 

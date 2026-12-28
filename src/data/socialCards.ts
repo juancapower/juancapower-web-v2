@@ -38,7 +38,7 @@ export const socialCards = [
     lines: ['Recursos', 'gratuitos'], caption: 'Mapa POWER 4 · Guías y herramientas',
   },
   {
-    route: 'galeria', photo: 'prensa/en-escena', width: 760, focus: 35,
+    route: 'media-kit', photo: 'prensa/en-escena', width: 760, focus: 35,
     lines: ['Media Kit', 'oficial.'], caption: 'Biografía · Fotos · Logos · Conferencias',
   },
   {
@@ -47,4 +47,4 @@ export const socialCards = [
   },
 ];
 
-export const cardFile = (route: string) => `images/social/${route || 'juanca-power'}-v${route === 'galeria' ? 2 : 1}.jpg`;
+export const cardFile = (route: string) => `images/social/${route === 'media-kit' ? 'galeria' : route || 'juanca-power'}-v${route === 'media-kit' ? 2 : 1}.jpg`;

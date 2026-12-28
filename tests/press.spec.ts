@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import photos from '../src/data/press-photos.json' with {type:'json'};
 import { encounters } from '../src/data/shared-stage';
 
-const route='/juancapower-web-v2/galeria/';
+const route='/juancapower-web-v2/media-kit/';
 for (const width of [360,390,768,1024,1440]) {
   test('Galería de prensa a '+width+'px',async({page},info)=>{
     await page.setViewportSize({width,height:844});
@@ -151,3 +151,23 @@ for(const width of [390,1440]){
     await page.screenshot({path:info.outputPath('galeria-logos-'+width+'.jpg')});
   });
 }
+
+test('Las dos líneas de ponencia tienen enlaces propios y una solicitud existente', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(route);
+  await expect(page.getByRole('heading',{level:1})).toContainText('Speaker & Media Kit');
+  for(const [id, title] of [['tecnologia','TI, IA y marketing'],['coaching','Mentalidad y propósito']]){
+    await page.locator('.track-jumps a[href="#'+id+'"]').click();
+    await expect(page).toHaveURL(new RegExp('#'+id+'$'));
+    const card=page.locator('#'+id);
+    await expect(card.locator('h3')).toHaveText(title);
+    await expect(card.locator('a.track-cta')).toHaveAttribute('href','/juancapower-web-v2/speaker/#solicitud');
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('La antigua galería conserva los enlaces profundos y parámetros', async ({page})=>{
+  await page.goto('/juancapower-web-v2/galeria/?ref=prensa#foto-en-escena');
+  await expect(page).toHaveURL(/\/media-kit\/\?ref=prensa#foto-en-escena$/);
+  await expect(page.getByRole('dialog').locator('img')).toHaveAttribute('src',/en-escena.jpg$/);
+});
