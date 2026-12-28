@@ -1,12 +1,12 @@
 export const movie = 'https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797375793/juancapower/presentacion-v4-3ebfcce2.mp4';
 export const sheet = 'ficha-conferencias-juanca-power.pdf';
 
-export const shortBio = 'Juan Carlos Cabrera Díaz, conocido como JuanCa Power, es ingeniero de Sistemas egresado de la UNT, conferencista, coach de PNL y fundador de Power Digital. Sus conferencias abordan dos líneas: tecnología, IA y marketing digital; y coaching, propósito y desarrollo humano. Creó el método POWER 4 para acompañar a personas y equipos a convertir sus prioridades en decisiones concretas.';
+export const shortBio = 'Juan Carlos Cabrera Díaz, JuanCa Power, es ingeniero de Sistemas de la Universidad Nacional de Trujillo, exjefe de Operaciones TI y CEO de Power Digital. También es coach de PNL y creador del Mapa POWER 4. Como conferencista, trabaja dos líneas: tecnología, inteligencia artificial y marketing, y desarrollo humano.';
 
 export const longBio = [
-  'Juan Carlos Cabrera Díaz, conocido como JuanCa Power, es ingeniero de sistemas, conferencista, coach de PNL y fundador de Power Digital. Es egresado de la Universidad Nacional de Trujillo y cuenta con más de diez años de experiencia corporativa, incluyendo liderazgo de equipos y operaciones críticas de TI. Como fundador de Power Digital, conecta la tecnología con la estrategia, la creatividad y el marketing. De esa trayectoria surgió una pregunta que hoy lleva al escenario. ¿Qué nos ayuda a tomar una buena decisión cuando estamos bajo presión?',
-  'En su vertical de desarrollo humano, esa pregunta atraviesa sus conferencias, talleres y procesos de coaching. Con el método POWER 4, invita a explorar cuatro dimensiones de la vida cotidiana. El espíritu y la mente son la base de la casa. El cuerpo y la emoción son las columnas que sostienen el camino hacia la plenitud y la abundancia.',
-  'En sus encuentros con empresas, universidades y comunidades, JuanCa parte de situaciones que la audiencia reconoce. Puede ser una iniciativa que se sigue postergando, un incidente crítico en un equipo de tecnología o la decisión de incorporar inteligencia artificial al trabajo. A partir de cada caso, propone identificar una acción que los participantes puedan poner en práctica.',
+  'Juan Carlos Cabrera Díaz, conocido como JuanCa Power, es ingeniero de Sistemas por la Universidad Nacional de Trujillo. Como jefe de Operaciones TI, lideró equipos responsables de servicios críticos. Hoy, como CEO de Power Digital, aplica la inteligencia artificial a decisiones de negocio y marketing.',
+  'En sus conferencias de tecnología, JuanCa lleva a la audiencia a una situación que conoce de cerca. Un servicio falla, los datos son incompletos y el equipo necesita decidir qué hacer primero. Desde ahí aborda el liderazgo tecnológico, la observabilidad y la gestión de incidentes. En sus ponencias sobre IA y marketing, propone partir de un problema del cliente antes de elegir una herramienta.',
+  'Como coach de PNL y creador del Mapa POWER 4, invita a mirar cuatro dimensiones de la vida cotidiana: espiritualidad, mente, cuerpo y emociones. En experiencias como Despierta tu Power y Libera tu Propósito, propone reconocer qué frena una decisión y elegir un primer paso para convertir el propósito en acción.',
 ];
 
 export const logos = [
@@ -20,31 +20,33 @@ export const speakerTracks = [
   {
     id: 'tecnologia',
     number: '01',
-    label: 'Tecnología · IA · Negocios',
+    label: 'Liderazgo tecnológico',
+    photo: 'ante-el-auditorio',
     title: 'TI, IA y marketing',
-    summary: 'Experiencia liderando equipos y operaciones críticas de TI, aplicada a las decisiones de negocio y a la transformación digital.',
-    credential: 'Ingeniero de Sistemas (UNT) · Fundador de Power Digital · Exjefe de Operaciones TI',
+    summary: '¿Qué haces cuando un servicio crítico se cae y tu equipo tiene que decidir con información incompleta?',
+    credential: 'Ingeniero de Sistemas (UNT) · Exjefe de Operaciones TI · CEO de Power Digital',
     topics: [
-      ['Incidentes críticos y decisiones inteligentes', 'Observabilidad, gestión de riesgos y comunicación bajo presión.'],
-      ['IA aplicada a la productividad', 'Cómo elegir casos de uso y conservar el criterio humano al automatizar.'],
-      ['Marketing con IA para crecer', 'Cómo convertir herramientas y creatividad en acciones que se puedan medir.'],
+      ['Liderar durante un incidente', 'Cómo usar la observabilidad para priorizar, coordinar al equipo y comunicar decisiones.'],
+      ['Inteligencia artificial aplicada al negocio', 'Qué tareas automatizar primero y dónde mantener la decisión en manos de una persona.'],
+      ['Marketing con IA', 'Del conocimiento del cliente a una campaña que el equipo pueda probar y medir.'],
     ],
-    audience: 'Congresos de tecnología, universidades, equipos de TI y líderes empresariales.',
-    experience: 'Experiencia como ponente en el ISACA Student Group de la Universidad Nacional de Trujillo y en el CIP Lima.',
+    audience: 'Equipos de TI y marketing, líderes de negocio y estudiantes universitarios.',
+    experience: 'Experiencia en el ISACA Student Group de la Universidad Nacional de Trujillo, CIP Lima e Inmobuild Capital.',
   },
   {
     id: 'coaching',
     number: '02',
-    label: 'Coaching · Desarrollo humano',
+    label: 'Coaching y desarrollo humano',
+    photo: 'caja-mesa',
     title: 'Mentalidad y propósito',
-    summary: 'Coaching y experiencias para reconocer qué nos frena y transformar una intención en una decisión concreta.',
-    credential: 'Coach de PNL · Conferencista · Creador del método POWER 4',
+    summary: '¿Qué te ayudaría a dar el primer paso hacia esa meta que llevas meses postergando?',
+    credential: 'Coach de PNL · Conferencista · Creador del Mapa POWER 4',
     topics: [
-      ['POWER 4: el equilibrio que sostiene tu vida', 'Espíritu, mente, cuerpo y emoción como dimensiones de autoconocimiento.'],
-      ['Mentalidad, creencias y acción', 'Reconocer patrones limitantes y dar el siguiente paso con intención.'],
-      ['Propósito, espiritualidad y gestión emocional', 'Conectar valores, emociones y decisiones conscientes con la vida cotidiana.'],
+      ['Propósito y espiritualidad', 'Reconocer qué da sentido a tus decisiones y cómo reflejarlo en tu agenda.'],
+      ['Mentalidad y determinación', 'Cuestionar lo que te frena y elegir una acción que puedas sostener cuando falte motivación.'],
+      ['Gestión emocional con el Mapa POWER 4', 'Explorar cómo se relacionan espiritualidad, mente, cuerpo y emociones en tu día a día.'],
     ],
-    audience: 'Comunidades, empresas, universidades y encuentros de desarrollo personal.',
-    experience: 'Experiencias en Libera tu Propósito, Despierta tu Power y talleres con equipos de trabajo.',
+    audience: 'Equipos de trabajo, líderes de personas, universidades y comunidades.',
+    experience: 'Encuentros como Libera tu Propósito y Despierta tu Power, y talleres con equipos de Caja Arequipa.',
   },
 ];

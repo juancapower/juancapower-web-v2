@@ -130,8 +130,14 @@ for(const width of [390,1440]){
     page.on('request',r=>{ if(r.url().endsWith('.mp4'))requests.push(r.url()); });
     await page.goto(route);
     await expect(page.getByRole('heading',{level:1})).toContainText('Media Kit');
-    await expect(page.locator('#video video[controls] track[kind=captions]')).toHaveCount(1);
+    await expect(page.locator('.kit dialog video[controls] track[kind=captions]')).toHaveCount(1);
     expect(requests).toEqual([]);
+    await page.route('**/*.mp4',route=>route.abort());
+    await page.locator('#video').click();
+    await expect(page.getByRole('dialog',{name:'Video de presentación'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#video')).toBeFocused();
+    await expect(page.locator('.kit video')).toHaveJSProperty('paused',true);
     const files=page.locator('.kit a[download], #logos a[download]');
     await expect(files).toHaveCount(6);
     for(const link of await files.all()){
@@ -163,6 +169,8 @@ test('Las dos líneas de ponencia tienen enlaces propios y una solicitud existen
     await expect(card.locator('h3')).toHaveText(title);
     await expect(card.locator('a.track-cta')).toHaveAttribute('href','/juancapower-web-v2/speaker/#solicitud');
   }
+  await expect(page.locator('#tecnologia')).toContainText('ISACA Student Group de la Universidad Nacional de Trujillo, CIP Lima e Inmobuild Capital');
+  await expect(page.locator('#coaching')).toContainText('Creador del Mapa POWER 4');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
