@@ -10,6 +10,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.goto('/juancapower-web-v2/agenda/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    const topics = page.locator('.appointment dt');
+    await expect(topics).toHaveText([/Tecnología y negocio/, /Desarrollo humano · POWER 4/]);
+    await expect(page.locator('.appointment dd').first()).toContainText('marketing con IA');
     await expect(page.locator('.appointment .lead')).toContainText('orientación de coaching es gratuita y no se descuenta');
     await expect(page.locator('.appointment .details')).toContainText('45 min');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -28,6 +31,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     source.pathname = source.pathname.replace('/calendar/u/0/', '/calendar/');
     source.searchParams.set('gv','true');
     const calendar = page.locator('#booking-calendar');
+    await expect(page.locator('main iframe')).toHaveCount(1);
     await expect(calendar).toHaveAttribute('src', source.href);
     await expect(calendar).toHaveAttribute('referrerpolicy', 'no-referrer');
     await expect(calendar).toHaveAccessibleDescription(/zona horaria.*Meet.*Google recibe/);
@@ -53,3 +57,19 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     }
   });
 }
+
+test('Agenda y Contacto admiten texto ampliado al 200 % en móvil', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('https://calendar.google.com/**', route => route.abort());
+  for (const route of ['agenda', 'contacto']) {
+    await page.goto('/juancapower-web-v2/' + route + '/');
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      await document.fonts.ready;
+    });
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+});

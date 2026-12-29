@@ -58,6 +58,15 @@ for (const width of [320, 390, 768, 1440]) {
     const book = main.getByRole('link', {name:'Agendar una cita'});
     await expect(book).toBeInViewport();
     await expect(book).toHaveAttribute('href', base + 'agenda/');
+    const tech = main.getByRole('article', { name: 'TI, IA y marketing' });
+    const human = main.getByRole('article', { name: 'Desarrollo humano' });
+    await expect(tech).toContainText('CEO de Power Digital');
+    await expect(human).toContainText('Creador del Mapa POWER 4');
+    await expect(tech.getByRole('link', { name: /Ponencias/ })).toHaveAttribute('href', base + 'speaker/#tecnologia');
+    await expect(human.getByRole('link', { name: /Ponencias/ })).toHaveAttribute('href', base + 'speaker/#coaching');
+    await expect(human.getByRole('link', { name: 'Coaching POWER 4' })).toHaveAttribute('href', base + 'coaching/');
+    await expect(main.getByRole('link', { name: 'Ver Media Kit' })).toHaveAttribute('href', base + 'media-kit/');
+    await expect(main.getByRole('link', { name: 'Conferencias y talleres' })).toHaveAttribute('href', base + 'speaker/');
     await expect(main.getByRole('link', {name:'Agendar orientación'})).toHaveAttribute('href', base + 'agenda/');
     await expect(main.getByRole('link', {name:'WhatsApp', exact:true})).toHaveAttribute('href', /^https:\/\/wa\.me\/51963335717\?/);
     await expect(main.getByRole('link', {name:'Proponer un evento'})).toHaveAttribute('href', base + 'speaker/#solicitud');

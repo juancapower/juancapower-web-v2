@@ -4,13 +4,15 @@ import SpeakerRequest from '../components/SpeakerRequest.astro';
 import Arrow from '../components/presence/Arrow.astro';
 import { leanRelease, orientationLive, speakerLive } from '../data/release';
 import { booking, path, speakerContact, whatsapp } from '../data/site';
+import { speakerTracks } from '../data/media-kit';
 import { socialIcons } from '../data/social-icons';
 
+const [technology, human] = speakerTracks;
 const orientationAvailable = orientationLive || !leanRelease;
 const speakerAvailable = speakerLive || !leanRelease;
 const portrait = path() + 'images/presence/contacto';
 ---
-<Platform title="Contacto para coaching y eventos" description="Reserva una cita con JuanCa Power, solicita orientación sobre Coaching POWER 4 o consulta por una conferencia o taller para tu equipo.">
+<Platform title="Contacto para tecnología, coaching y eventos" description="Escribe a JuanCa Power, CEO de Power Digital y coach con PNL. Consulta por IA y marketing, Coaching POWER 4 o una conferencia para tu organización.">
   <section class="contact-hero" aria-labelledby="contact-title">
     <img class="portrait" src={portrait + '-960.webp'}
       srcset={portrait + '-480.webp 480w, ' + portrait + '-960.webp 960w'}
@@ -19,7 +21,7 @@ const portrait = path() + 'images/presence/contacto';
     <div class="presence-wrap intro">
       <p class="presence-kicker">CONTACTO</p>
       <h1 id="contact-title">Hablemos de tu<br /><span>siguiente paso.</span></h1>
-      <p class="lead">¿Tienes una meta personal o un proyecto para tu equipo? {orientationAvailable ? <a href="#solicitud">Escríbeme aquí</a> : 'Escríbeme por WhatsApp'} o reserva una cita conmigo.</p>
+      <p class="lead">Soy ingeniero de Sistemas y coach con PNL. ¿Quieres aplicar IA en tu empresa o avanzar en una meta personal? {orientationAvailable ? <a href="#solicitud">Escríbeme aquí</a> : 'Escríbeme por WhatsApp'}.</p>
       <div class="actions">
         <a class="presence-button" href={booking}>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
@@ -35,30 +37,35 @@ const portrait = path() + 'images/presence/contacto';
   <div class="contact-body">
     <div class="presence-wrap">
       <section class="paths" aria-label="Canales de contacto">
-        <article>
-          <p class="presence-kicker">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
-            PARA TI
-          </p>
-          <h2><a href={path('coaching')}>Coaching POWER 4 <Arrow /></a></h2>
-          <p>Cuéntame qué quieres cambiar y veamos si el acompañamiento individual encaja contigo. El Mapa POWER 4 es opcional.</p>
+        <article aria-labelledby="tech-title">
+          <p class="presence-kicker"><span aria-hidden="true">{technology.number}</span> CEO de Power Digital</p>
+          <h2 id="tech-title">{technology.title}</h2>
+          <p>¿Tu equipo pierde tiempo respondiendo las mismas consultas? Hablemos de cómo usar IA para dar seguimiento a cada cliente.</p>
           <div class="options">
             {orientationAvailable && <a href="#solicitud">Solicitar contacto <span aria-hidden="true">↓</span></a>}
-            <a href={booking}>Agendar orientación <Arrow /></a>
+            <a href={path('speaker') + '#' + technology.id}>Ponencias de tecnología <Arrow /></a>
           </div>
         </article>
-        <article>
-          <p class="presence-kicker">
+        <article aria-labelledby="human-title">
+          <p class="presence-kicker"><span aria-hidden="true">{human.number}</span> Creador del Mapa POWER&nbsp;4</p>
+          <h2 id="human-title">{human.label}</h2>
+          <p>¿Qué decisión sigues postergando? En <a href={path('coaching')}>Coaching POWER 4</a> exploramos qué te frena y por dónde empezar. El Mapa POWER 4 es opcional.</p>
+          <div class="options">
+            <a href={booking}>Agendar orientación <Arrow /></a>
+            <a href={path('speaker') + '#' + human.id}>Ponencias de desarrollo humano <Arrow /></a>
+          </div>
+        </article>
+        <div class="events">
+          <h2><a href={path('speaker')}>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
-            PARA ORGANIZACIONES
-          </p>
-          <h2><a href={path('speaker')}>Conferencias y talleres <Arrow /></a></h2>
-          <p>¿Preparas un evento o buscas una colaboración? Cuéntame quiénes participarán y qué quieres que se lleven del encuentro.</p>
+            Conferencias y talleres <Arrow />
+          </a></h2>
           <div class="options">
             {speakerAvailable && <a href={path('speaker') + '#solicitud'}>Proponer un evento <Arrow /></a>}
+            <a href={path('media-kit')}>Ver Media Kit <Arrow /></a>
             <a href={speakerContact}>Consultar por WhatsApp <Arrow /></a>
           </div>
-        </article>
+        </div>
       </section>
       {orientationAvailable && <SpeakerRequest orientation />}
       <aside id="privacidad" aria-label="Privacidad y contacto">
@@ -138,13 +145,19 @@ const portrait = path() + 'images/presence/contacto';
     background: white;
     box-shadow: 0 14px 54px #0b0d170d, 0 0 0 1px #0b0d170b;
   }
-  .paths { display: grid; grid-template-columns: 1fr 1fr; padding: clamp(24px, 3vw, 44px) 0; }
-  .paths article { display: flex; flex-direction: column; padding-inline: clamp(24px, 3.3vw, 52px); }
+  .paths { --inset: clamp(24px, 3.3vw, 52px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: clamp(24px, 3vw, 44px) 20px; }
+  .paths article { display: flex; flex-direction: column; padding-inline: var(--inset); }
   .paths article + article { border-left: 1px solid var(--rule); }
-  .paths .presence-kicker { color: var(--action); letter-spacing: .14em; }
-  .paths .icon { width: 24px; height: 24px; }
-  .paths h2 { margin-block: 14px 10px; font-size: clamp(1.55rem, 2.3vw, 2.15rem); letter-spacing: -.045em; font-weight: 700; }
-  .paths a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+  .paths .presence-kicker { color: var(--action); letter-spacing: .12em; text-transform: uppercase; }
+  .paths .presence-kicker span { display: inline-flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+  .paths .presence-kicker span::after { content: ""; width: 24px; height: 1px; background: currentColor; }
+  .paths h2 { margin-block: 14px 12px; font-size: clamp(1.55rem, 2.8vw, 2.7rem); letter-spacing: -.05em; font-weight: 650; line-height: 1.16; overflow-wrap: anywhere; }
+  .paths h2 a, .options a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+  .paths article p a { color: var(--action); font-weight: 650; text-underline-offset: .18em; }
+  .events { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 30px var(--inset) 0; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .events .icon { color: var(--action); }
+  .events h2 { font-size: clamp(1.125rem, 1.65vw, 1.5rem); margin: 0; letter-spacing: -.035em; }
+  .events .options { padding: 0; margin: 0; }
   .paths h2 a { line-height: 1.2; }
   .paths a :global(svg) { flex: none; }
   .paths h2 a :global(svg) { color: #626b7d; }
@@ -160,7 +173,7 @@ const portrait = path() + 'images/presence/contacto';
   .contact-body :global(#solicitud h2) { font-size: clamp(2rem, 3.6vw, 3.55rem); letter-spacing: -.05em; font-weight: 650; text-wrap: balance; }
   .contact-body :global(#solicitud .presence-kicker) { color: var(--action); font-size: 11px; }
   .contact-body :global(#solicitud > div > p:not(.presence-kicker)) { max-width: 42ch; color: #424b60; line-height: 1.65; }
-  .contact-body :global(#solicitud > div a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .contact-body :global(#solicitud > div a) { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
   .contact-body :global(#solicitud form) { padding: clamp(20px, 3vw, 40px); }
   .contact-body :global(#solicitud input:not([type=checkbox])) { border-radius: 8px; min-height: 50px; padding-inline: 14px; }
   .contact-body :global(#solicitud input) { accent-color: var(--action); }
@@ -185,6 +198,7 @@ const portrait = path() + 'images/presence/contacto';
     .contact-body { --overlap: 36px; }
     .contact-body .presence-wrap { width: calc(100% - 32px); }
     .paths { display: block; padding: 0 22px; }
+    .events { margin: 0; padding-block: 20px; gap: 4px; }
     .paths article { padding: 26px 0 20px; }
     .paths article + article { border-left: 0; border-top: 1px solid var(--rule); }
     .paths h2 { margin-block: 9px 6px; }
@@ -198,6 +212,9 @@ const portrait = path() + 'images/presence/contacto';
   }
   @media (max-width: 359px) {
     :global(.presence-header .presence-brand span) { display: none; }
+    .intro h1 { font-size: 10.3vw; }
+    .paths .presence-kicker { letter-spacing: .08em; gap: 8px; }
+    .paths .presence-kicker span { gap: 8px; }
     .contact-body .presence-wrap { width: calc(100% - 20px); }
     .contact-body :global(#solicitud form) { padding-inline: 10px; }
   }
