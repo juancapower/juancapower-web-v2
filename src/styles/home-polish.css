@@ -9,13 +9,17 @@ body:has(.home-polish) .presence-menu nav a { min-height: 44px; }
 
 .home-polish .presence-choice,
 .home-polish .presence-method { padding-block: clamp(60px, 7vw, 100px); }
-.home-polish .chapter-heading { padding-bottom: clamp(22px, 4vw, 42px); }
+.home-polish .chapter-heading { align-items: center; padding-bottom: clamp(22px, 4vw, 42px); }
+.home-polish .chapter-heading .presence-kicker { padding: 0; }
+.home-polish .presence-choice h2 span { color: #2946c9; }
 .home-polish .choice-layout { column-gap: clamp(36px, 6vw, 80px); margin-top: clamp(24px, 4vw, 48px); }
-.home-polish .choice-layout article { display: grid; grid-template-rows: auto auto 1fr auto auto; justify-items: start; }
-.home-polish .choice-organizations { margin-top: 0; }
-.home-polish .choice-layout h3 { margin-block: 14px 18px; }
-.home-polish .choice-layout .presence-link { margin-top: 16px; font-size: .9375rem; font-weight: 700; }
-.home-polish .choice-note { margin-top: 12px; font-size: .8125rem; }
+.home-polish .choice-layout article { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; }
+.home-polish .choice-audience { color: #2946c9; line-height: 1.6; }
+.home-polish .choice-audience span { margin-right: 12px; font-variant-numeric: tabular-nums; }
+.home-polish .choice-layout h3 { margin-block: 14px 18px; font-size: clamp(1.8rem, 3.65vw, 3.5rem); font-weight: 600; text-wrap: balance; }
+.home-polish .choice-layout article > p:not(.choice-audience) { max-width: 50ch; line-height: 1.7; text-wrap: pretty; }
+.home-polish .presence-choice .presence-link { margin-top: 16px; font-size: .9375rem; font-weight: 700; }
+.home-polish .presence-choice a:is(:hover, :focus-visible) { color: #2946c9; outline-color: currentColor; }
 
 .home-polish .method-layout { gap: clamp(24px, 4vw, 56px); }
 .home-polish .drawing-roof { stroke-width: 3; }
@@ -34,7 +38,13 @@ body:has(.home-polish) .presence-menu nav a { min-height: 44px; }
 .home-polish .presence-close .presence-button { border-radius: 4px; }
 .home-polish .presence-close .presence-link:hover { border-color: #f1e5ac; background: #202637; }
 
+@media (min-width: 768px) and (max-width: 1024px) {
+  .home-polish .chapter-heading { grid-template-columns: 1fr 1fr; gap: 36px; }
+}
 @media (max-width: 767px) {
+  .home-polish .chapter-heading h2 { grid-row: 1; }
+  .home-polish .chapter-heading .presence-link { margin-top: 6px; }
+  .home-polish .choice-layout h3 { font-size: clamp(1.8rem, 8.8vw, 2.6rem); }
   .home-polish .stage-content .presence-actions { gap: 12px; }
   .home-polish .drawing-label.body { left: 0; }
   .home-polish .drawing-label.emotion { right: 0; }
