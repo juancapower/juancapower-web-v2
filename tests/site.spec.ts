@@ -34,7 +34,8 @@ test('keyboard, menu, navigation and reduced motion',async({page})=>{
   await page.locator('summary').focus();await page.keyboard.press('Enter');
   await expect(page.locator('.presence-menu')).toHaveAttribute('open','');
   await page.getByRole('navigation',{name:'Navegación móvil',exact:true}).getByRole('link',{name:'Speaker y talleres',exact:true}).click();
-  await expect(page).toHaveURL(/speaker\/$/); await expect(page.getByRole('heading',{level:1})).toContainText('Ideas');
+  await expect(page).toHaveURL(/speaker\/$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveAccessibleName('TI y propósito. Dos mundos unidos.');
   await expect(page.getByRole('link',{name:'Solicita una conferencia o taller'}).first()).toHaveAttribute('href','#solicitud');
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base);
   expect(await page.locator('.presence-button').first().evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
