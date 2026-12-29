@@ -1,8 +1,8 @@
 // Internal one-page drafts only. The published Media Kit comes from Entregas.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { formats, topics } from '../src/data/conferences.ts';
-import { shortBio } from '../src/data/media-kit.ts';
+import { formats } from '../src/data/conferences.ts';
+import { shortBio, speakerTracks } from '../src/data/media-kit.ts';
 
 const asset = (file, mime) => `data:${mime};base64,${readFileSync(file).toString('base64')}`;
 const font = asset('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2', 'font/woff2');
@@ -35,7 +35,7 @@ try {
   <main>
     <p>${shortBio}</p>
     <h2>Temas para tu audiencia</h2>
-    ${topics.map(([title,,text])=>`<section><h3>${title}</h3><p>${text}</p></section>`).join('')}
+    ${speakerTracks.map(track=>`<section><h3>${track.title}</h3><p>${track.topics.map(([name])=>name).join('<br>')}</p></section>`).join('')}
     <h2>Formatos</h2>
     <p class="formats">${formats.map(f=>f.title).join(' · ')}</p>
     <p>Presencial o virtual, previa coordinación. La duración y los requisitos técnicos se definen según el formato, el espacio y la audiencia.</p>

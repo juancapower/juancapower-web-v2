@@ -17,7 +17,7 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
   </div> : <div>
     <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
     <h2 id="evento-title">Preparemos<br/>tu evento.</h2>
-    <p>¿Quién estará en la sala y qué te gustaría que ese grupo pudiera hacer después del encuentro?</p>
+    <p>Cuéntame cuándo será y qué te gustaría que tu equipo haga distinto al día siguiente.</p>
     <a href={speakerContact}>Consultar por WhatsApp</a>
   </div>}
   {(enabled || !leanRelease) && <form method="dialog" data-action={action} data-api={enabled ? endpoint : undefined}
@@ -34,7 +34,7 @@ const endpoint = new URL('/v1/' + action, services.power4.api).href;
       </details>
     </> : <>
     <label>Tipo de actividad<select name="activity" required>
-      <option value="">Selecciona una opción</option><option>Conferencia</option><option>Taller</option><option>Otro</option>
+      <option value="">Selecciona una opción</option><option>Conferencia</option><option>Taller</option><option value="Otro">Panel, conversatorio, mentoría u otro</option>
     </select></label>
     <label class="wide">Tema y objetivo del encuentro<textarea name="goal" required maxlength="1500" rows="4"></textarea></label>
     <details class="wide">

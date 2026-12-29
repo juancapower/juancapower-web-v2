@@ -16,37 +16,39 @@ export const logos = [
   { file: 'horizontal-claro', label: 'Para fondo oscuro', dark: true },
 ];
 
+// Media Kit 2027 v06, pp. 12–13. Shared by the booking and press pages.
 export const speakerTracks = [
   {
     id: 'tecnologia',
     number: '01',
-    label: 'Liderazgo tecnológico',
+    label: 'Tecnología y negocio',
     photo: 'ante-el-auditorio',
     title: 'TI, IA y marketing',
     summary: '¿Qué haces cuando un servicio crítico se cae y tu equipo tiene que decidir con información incompleta?',
     credential: 'Ingeniero de Sistemas (UNT) · Exjefe de Operaciones TI · CEO de Power Digital',
     topics: [
-      ['Liderar durante un incidente', 'Cómo usar la observabilidad para priorizar, coordinar al equipo y comunicar decisiones.'],
-      ['Inteligencia artificial aplicada al negocio', 'Qué tareas automatizar primero y dónde mantener la decisión en manos de una persona.'],
-      ['Marketing con IA', 'Del conocimiento del cliente a una campaña que el equipo pueda probar y medir.'],
+      ['¿La IA me reemplazará?', 'Cada participante elige una tarea de su puesto, prueba cómo delegarla en la IA y decide qué debe revisar personalmente.'],
+      ['Incidentes críticos, decisiones inteligentes', 'El poder de la observabilidad, la gestión de riesgos y la gestión emocional en entornos de TI.'],
+      ['De la IA al resultado', 'Con un caso de negocio, el equipo diseña una prueba y define cómo medirá el ahorro de tiempo y los errores.'],
+      ['Marketing con IA para iniciar conversaciones', 'Partimos de una pregunta real de un cliente para crear una publicación y definir cómo darle seguimiento en el CRM.'],
     ],
-    audience: 'Equipos de TI y marketing, líderes de negocio y estudiantes universitarios.',
-    experience: 'Experiencia en el ISACA Student Group de la Universidad Nacional de Trujillo, CIP Lima e Inmobuild Capital.',
+    audience: 'Líderes de negocio y equipos de TI, marketing y ventas.',
+    experience: 'En el ISACA Student Group de la Universidad Nacional de Trujillo presenté «Incidentes críticos, decisiones inteligentes».',
   },
   {
     id: 'coaching',
     number: '02',
-    label: 'Coaching y desarrollo humano',
+    label: 'Desarrollo humano',
     photo: 'caja-mesa',
-    title: 'Mentalidad y propósito',
+    title: 'Propósito y determinación',
     summary: '¿Qué te ayudaría a dar el primer paso hacia esa meta que llevas meses postergando?',
     credential: 'Coach de PNL · Conferencista · Creador del Mapa POWER 4',
     topics: [
-      ['Propósito y espiritualidad', 'Reconocer qué da sentido a tus decisiones y cómo reflejarlo en tu agenda.'],
-      ['Mentalidad y determinación', 'Cuestionar lo que te frena y elegir una acción que puedas sostener cuando falte motivación.'],
-      ['Gestión emocional con el Mapa POWER 4', 'Explorar cómo se relacionan espiritualidad, mente, cuerpo y emociones en tu día a día.'],
+      ['La ingeniería del éxito', '¿Qué harías si tuvieras más tiempo? Lo convertimos en una meta con fecha y un hábito que cabe en tu agenda.'],
+      ['Construir una vida POWER depende de ti', 'Usamos el Mapa POWER 4 para elegir qué cuidar primero y acordar una acción para los próximos siete días.'],
+      ['Comunicación bajo presión', 'Ensayamos cómo responder a un «lo necesito urgente», precisar el pedido y llegar a un acuerdo que ambas partes puedan cumplir.'],
     ],
-    audience: 'Equipos de trabajo, líderes de personas, universidades y comunidades.',
-    experience: 'Encuentros como Libera tu Propósito y Despierta tu Power, y talleres con equipos de Caja Arequipa.',
+    audience: 'Líderes, equipos de trabajo y comunidades universitarias.',
+    experience: 'Presenté «Comunicación bajo presión» en el CIP Lima y «Crea tu Resultado 2027» en Inmobuild Capital.',
   },
-];
+] as const;
