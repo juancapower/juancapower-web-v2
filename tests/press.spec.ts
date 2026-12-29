@@ -172,14 +172,17 @@ test('Las dos líneas de ponencia tienen enlaces propios y una solicitud existen
   await page.setViewportSize({width:390,height:844});
   await page.goto(route);
   await expect(page.getByRole('heading',{level:1})).toContainText('Speaker & Media Kit');
-  for(const [id, title] of [['tecnologia','TI, IA y marketing'],['coaching','Mentalidad y propósito']]){
+  for(const [id, title] of [['tecnologia','TI, IA y marketing'],['coaching','Propósito y determinación']]){
     await page.locator('.track-jumps a[href="#'+id+'"]').click();
     await expect(page).toHaveURL(new RegExp('#'+id+'$'));
     const card=page.locator('#'+id);
     await expect(card.locator('h3')).toHaveText(title);
     await expect(card.locator('a.track-cta')).toHaveAttribute('href','/juancapower-web-v2/speaker/#solicitud');
   }
-  await expect(page.locator('#tecnologia')).toContainText('ISACA Student Group de la Universidad Nacional de Trujillo, CIP Lima e Inmobuild Capital');
+  await expect(page.locator('#tecnologia')).toContainText('ISACA Student Group de la Universidad Nacional de Trujillo');
+  await expect(page.locator('#coaching')).toContainText('CIP Lima');
+  await expect(page.locator('#coaching')).toContainText('Inmobuild Capital');
+  await expect(page.locator('.track-topics li')).toHaveCount(7);
   await expect(page.locator('#coaching')).toContainText('Creador del Mapa POWER 4');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

@@ -93,12 +93,14 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL(/\/speaker\/$/);
     const request = page.getByRole('link', { name:'Solicita una conferencia o taller' });
     await expect(request).toBeInViewport();
-    await expect(page.locator('.formats article')).toHaveCount(3);
+    await expect(page.locator('.formats h2')).toHaveText(['Conferencia','Taller','Panel o conversatorio','Mentoría']);
     const chat = page.locator('.stage .chat');
     await expect(chat).toHaveAttribute('href', /^https:\/\/wa\.me\/51963335717\?/);
     await expect(page.locator('#solicitud > div a')).toHaveAttribute('href', (await chat.getAttribute('href'))!);
     const topics = page.locator('.themes details');
-    await expect(topics).toHaveCount(4);
+    await expect(topics).toHaveCount(7);
+    await expect(page.locator('#tecnologia summary')).toHaveCount(4);
+    await expect(page.locator('#coaching summary')).toHaveCount(3);
     await expect(topics.first().locator('p')).toBeVisible();
     const toggle = topics.last().locator('summary');
     await toggle.press('Enter');
@@ -123,6 +125,27 @@ for (const width of [390, 1440]) {
     await page.locator('#solicitud').screenshot({path:info.outputPath('speaker-'+width+'.png')});
   });
 }
+test('Programa v06: el tema elegido se puede cambiar sin perder un objetivo escrito', async ({page}) => {
+  await page.goto('/juancapower-web-v2/speaker/');
+  await expect(page.locator('.themes summary')).toContainText([
+    '¿La IA me reemplazará?', 'Incidentes críticos, decisiones inteligentes',
+    'De la IA al resultado', 'Marketing con IA para iniciar conversaciones',
+    'La ingeniería del éxito', 'Construir una vida POWER depende de ti', 'Comunicación bajo presión',
+  ]);
+  await expect(page.locator('a.download')).toHaveAttribute('href','/juancapower-web-v2/media/juancapower/Media-Kit-JuanCa-Power-2027-v06.pdf');
+  const goal = page.getByLabel('Tema y objetivo del encuentro');
+  for (const [id, topic] of [['tecnologia','¿La IA me reemplazará?'],['coaching','La ingeniería del éxito']]) {
+    await page.locator('.program a[href="#'+id+'"]').click();
+    await expect(page).toHaveURL(new RegExp('#'+id+'$'));
+    await page.locator('#'+id+' [data-topic]').first().click();
+    await expect(page).toHaveURL(/#solicitud$/);
+    await expect(goal).toHaveValue(topic);
+  }
+  await goal.fill('Quiero trabajar un caso de mi equipo.');
+  await page.locator('#tecnologia [data-topic]').first().click();
+  await expect(goal).toHaveValue('Quiero trabajar un caso de mi equipo.');
+  await expect(page.locator('#solicitud select[name=activity] option[value=Otro]')).toContainText('mentoría');
+});
 test('Contact needs only email, message and consent, independently of the Map', async ({page}) => {
   const sent: string[] = [];
   page.on('request', req => { if (req.method() === 'POST') sent.push(req.url()); });

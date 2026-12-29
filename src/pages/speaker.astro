@@ -4,18 +4,24 @@ import SpeakerRequest from '../components/SpeakerRequest.astro';
 import Arrow from '../components/presence/Arrow.astro';
 import { path, speakerContact } from '../data/site';
 
-import { formats, topics } from '../data/conferences';
+import { formats } from '../data/conferences';
+import { mediaKitPdf, speakerTracks } from '../data/media-kit';
+const scenes = {
+  tecnologia: { id: 'ante-el-auditorio', alt: 'JuanCa Power en el escenario frente al auditorio' },
+  coaching: { id: 'participacion-en-vivo', alt: 'JuanCa Power invita al público a participar en Libera tu Propósito' },
+};
 const photo = (id: string) => path() + 'images/experience/' + id;
 const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.webp ${w}w`).join(', ');
 ---
-<Platform title="Conferencias y talleres para empresas" description="Elige una conferencia o un taller con JuanCa Power para tu empresa o universidad. Explora temas de liderazgo, decisiones, tecnología e IA y propón tu evento.">
+<Platform title="Conferencias y talleres de IA, TI y desarrollo humano" description="Elige entre siete ponencias de JuanCa Power sobre IA, marketing, gestión de incidentes, propósito y comunicación. Solicita un evento presencial o virtual.">
   <section class="stage" aria-labelledby="speaker-title">
     <img src={path() + 'images/presence/speaker-hero-1440.webp'} width="1440" height="810"
       alt="JuanCa Power frente al público, bajo las luces del auditorio" fetchpriority="high" />
     <div class="presence-wrap">
-      <p class="presence-kicker">SPEAKER Y TALLERES</p>
-      <h1 id="speaker-title">Ideas que despiertan.<br/><span>Decisiones que<br/> movilizan.</span></h1>
-      <p class="lead">¿Qué quieres que tu audiencia haga distinto al salir de la sala? Diseñemos una conferencia o un taller para tu empresa, universidad o evento.</p>
+      <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
+      <h1 id="speaker-title">TI y propósito.<br/><span>Dos mundos unidos.</span></h1>
+      <p class="lead">En una sala de crisis aprendí a decidir qué hacer primero. En mi vida tuve que aprender a preguntarme para qué.</p>
+      <p class="byline">Ingeniero de Sistemas · CEO de Power&nbsp;Digital · Coach con PNL</p>
       <div class="actions">
         <a href="#solicitud" class="presence-button">Solicita una conferencia o taller
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
@@ -43,32 +49,61 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
         ))}
       </section>
 
-      <section class="topics" aria-labelledby="topics-title">
-        <div>
-          <p class="presence-kicker">TEMAS PROPUESTOS</p>
-          <h2 id="topics-title">¿Qué conversación<br/> necesita tu equipo?</h2>
-          <img src={photo('participacion-en-vivo') + '-960.webp'} srcset={sources('participacion-en-vivo')}
-            sizes="(max-width: 800px) 100vw, (max-width: 1440px) 40vw, 540px" width="1440" height="960"
-            loading="lazy" alt="JuanCa Power invita a participar al público desde el escenario" />
-        </div>
-        <div class="themes">
-          {topics.map(([title, question, description], i) => (
-            <details open={i === 0}>
-              <summary><span aria-hidden="true">0{i+1}</span>{title}</summary>
-              <div><strong>{question}</strong><p>{description}</p></div>
-            </details>
-          ))}
-          <p class="note">Son propuestas para tu evento. Acordamos el contenido y el alcance con tu organización.</p>
-        </div>
-      </section>
+      <nav class="program" aria-label="Ponencias por audiencia">
+        {speakerTracks.map(track => <a href={'#'+track.id}>{track.title} <span aria-hidden="true">↓</span></a>)}
+      </nav>
+      {speakerTracks.map(track => {
+        const scene = scenes[track.id];
+        return (
+          <section id={track.id} class="topics" aria-labelledby={track.id+'-title'}>
+            <div class="track-intro">
+              <p class="presence-kicker">{track.number} / {track.label}</p>
+              <h2 id={track.id+'-title'}>{track.title}</h2>
+              <p>Para {track.audience.charAt(0).toLowerCase() + track.audience.slice(1)}</p>
+              <img src={photo(scene.id) + '-960.webp'} srcset={sources(scene.id)}
+                sizes="(max-width: 800px) 100vw, (max-width: 1440px) 40vw, 540px" width="1440" height="960"
+                loading="lazy" alt={scene.alt} />
+            </div>
+            <div class="themes">
+              {track.topics.map(([title, description], i) => (
+                <details open={i === 0}>
+                  <summary><span aria-hidden="true">0{i+1}</span>{title}</summary>
+                  <div>
+                    <p>{description}</p>
+                    <a href="#solicitud" data-topic={title} aria-label={'Consultar esta ponencia: '+title}>
+                      Consultar esta ponencia <span aria-hidden="true">↓</span>
+                    </a>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   </div>
 
   <section class="encounter presence-wrap" aria-labelledby="experience-title">
     <div>
-      <p class="presence-kicker">LA EXPERIENCIA</p>
-      <h2 id="experience-title">Del escenario<br/><span>al trabajo en equipo.</span></h2>
-      <p class="bio">Mi recorrido conecta la ingeniería de sistemas, el liderazgo y el desarrollo personal. Para preparar cada encuentro, empiezo por escuchar qué está viviendo tu equipo.</p>
+      <p class="presence-kicker">EN ESCENA</p>
+      <h2 id="experience-title">Del aula <span>al auditorio.</span></h2>
+      <p class="bio">Soy ingeniero de Sistemas por la Universidad Nacional de Trujillo y coach certificado en PNL por la ABNLP. Lideré equipos de respuesta a incidentes en Kyndryl Perú, Clínica Internacional, Interbank y Telefónica.</p>
+      <ul class="events">
+        <li><strong>ISACA Student Group de la Universidad Nacional de Trujillo</strong>Incidentes críticos, decisiones inteligentes · Presencial</li>
+        <li><strong>CIP Lima</strong>Comunicación bajo presión · Simposio de Salud Ambiental en el Perú · Virtual</li>
+        <li><strong>Inmobuild Capital</strong>Crea tu Resultado 2027 · Del objetivo de ventas al hábito que lo sostiene · Virtual</li>
+      </ul>
+      <a class="live-talk" href="https://www.youtube.com/watch?v=CsaPi88v-38" target="_blank" rel="noopener noreferrer">
+        Ver Libera tu Propósito · Lima 2026 <Arrow />
+      </a>
+    </div>
+    <div>
+      <figure>
+        <img src={photo('trabajo-con-equipos') + '-960.webp'} srcset={sources('trabajo-con-equipos')}
+          sizes="(max-width: 800px) 100vw, (max-width: 1440px) 46vw, 660px" width="1440" height="1080"
+          loading="lazy" alt="JuanCa Power facilita un taller presencial con el equipo de Caja Arequipa" />
+        <figcaption>Talleres presenciales con los equipos de siete agencias de Caja Arequipa en Piura.</figcaption>
+      </figure>
       <details>
         <summary>¿Se adapta el contenido a mi equipo?</summary>
         <p>Sí. Conversamos sobre quiénes participarán y qué buscas conseguir. A partir de ahí definimos ejemplos, dinámicas y duración.</p>
@@ -78,15 +113,29 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
         <p>Presencial o virtual, previa coordinación. Acordamos la sede, las necesidades técnicas y las condiciones de cada encuentro.</p>
       </details>
     </div>
-    <img src={photo('trabajo-con-equipos') + '-960.webp'} srcset={sources('trabajo-con-equipos')}
-      sizes="(max-width: 800px) 100vw, (max-width: 1440px) 46vw, 660px" width="1440" height="1080"
-      loading="lazy" alt="JuanCa Power facilita un taller con un equipo reunido en una sala" />
+    <a class="download" download href={path()+'media/juancapower/'+mediaKitPdf}>
+      Descargar Media Kit 2027 <small>PDF · 18 páginas <span aria-hidden="true">↓</span></small>
+    </a>
   </section>
 
   <div class="paper request">
     <div class="presence-wrap"><SpeakerRequest /></div>
   </div>
 </Platform>
+<script>
+  const goal = document.querySelector<HTMLTextAreaElement>('#solicitud textarea[name="goal"]');
+  if (goal) {
+    let suggestion = '';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-topic]')) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (goal.value.trim() && goal.value !== suggestion) return;
+        suggestion = link.dataset.topic!;
+        goal.value = suggestion;
+      });
+    }
+  }
+</script>
 <style>
   .stage, .paper, .encounter {
     --space: clamp(54px, 6vw, 96px);
@@ -132,6 +181,7 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
   h1 span, h2 span { color: var(--presence-gold); }
   .stage .lead, .encounter .bio { line-height: 1.6; text-wrap: pretty; font-size: clamp(1rem, 1.25vw, 1.125rem); }
   .stage .lead { max-width: min(49%, 505px); }
+  .byline { font-size: .875rem; color: #d4dbea; margin-top: 14px; max-width: 50%; line-height: 1.6; text-wrap: balance; }
   .actions { margin-top: 30px; display: flex; flex-wrap: wrap; max-width: 520px; gap: 10px 14px; }
   .actions a {
     display: inline-flex;
@@ -168,11 +218,18 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
     border-radius: 18px;
     box-shadow: 0 14px 54px #0b0d170d, 0 0 0 1px #0b0d170b;
   }
-  .formats { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: clamp(24px, 2.9vw, 44px); }
-  .formats article { padding-inline: clamp(20px, 2.85vw, 46px); }
+  .formats { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: clamp(24px, 2.9vw, 44px); }
+  .formats article { padding-inline: clamp(18px, 2vw, 36px); }
   .formats article + article { border-left: 1px solid var(--rule); }
   .formats svg { color: var(--action); }
-  .formats h2 { font-size: clamp(1.2rem, 1.74vw, 1.65rem); letter-spacing: -.04em; margin: 14px 0 9px; }
+  .formats h2 { font-size: clamp(1.125rem, 1.57vw, 1.5rem); letter-spacing: -.04em; margin: 14px 0 9px; }
+  .program { display: flex; justify-content: center; gap: 8px 36px; margin-top: 32px; }
+  .program a, .themes a, .live-talk, .download {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    font-weight: 700; text-underline-offset: 5px; font-size: .9375rem;
+  }
+  .program a, .themes a { color: var(--action); }
+  .program a:hover, .themes a:hover { color: var(--presence-ink); }
   .paper p:not(.presence-kicker) { line-height: 1.6; color: #424b60; text-wrap: pretty; }
   .topics, .encounter {
     display: grid;
@@ -181,9 +238,15 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
     gap: var(--space);
     padding-block: var(--space);
   }
-  .topics img, .encounter img { width: 100%; border-radius: 16px; }
-  .topics { align-items: start; }
-  .topics img { margin-top: 32px; }
+  .topics img, .encounter img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .topics { align-items: start; padding-block: calc(var(--space) * .7); }
+  .topics img { margin-top: 24px; aspect-ratio: 16/9; object-fit: cover; }
+  .topics .presence-kicker { text-transform: uppercase; }
+  #coaching { border-top: 1px solid #c8c9ce; --action: #77531b; }
+  @media (min-width: 801px) {
+    #coaching { grid-template-columns: 5fr 4fr; }
+    #coaching .track-intro { order: 2; }
+  }
   .topics h2, .encounter h2 { font-size: clamp(2rem, 4vw, 3.65rem); }
   .themes { --indent: clamp(36px, 4vw, 66px); }
   .themes details { border-bottom: 1px solid var(--rule); }
@@ -205,10 +268,20 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
   .themes summary { grid-template-columns: var(--indent) 1fr auto; font-size: clamp(1.2rem, 1.8vw, 1.7rem); }
   .themes summary span { font-size: 14px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
   .themes summary span, .themes summary::after, .themes summary:hover { color: var(--action); }
-  .themes details div { padding: 0 24px 24px var(--indent); line-height: 1.5; }
-  .themes details p { margin-top: 8px; }
-  .themes .note { margin-top: 24px; font-size: 14px; }
-  .encounter { grid-template-columns: 1fr 1.08fr; }
+  .themes details div { padding: 0 24px 12px var(--indent); line-height: 1.5; }
+  .themes a { margin-top: 6px; }
+  .encounter { grid-template-columns: 1fr 1.08fr; row-gap: 28px; }
+  .encounter figure { margin: 0; }
+  .encounter figcaption { color: var(--presence-muted); margin: 12px 0 22px; font-size: .875rem; line-height: 1.6; }
+  .events { list-style: none; margin: 0; padding: 0; font-size: .9375rem; line-height: 1.55; color: var(--presence-muted); }
+  .events li { padding: 14px 0; border-top: 1px solid var(--presence-line); }
+  .events strong { display: block; margin-bottom: 4px; color: var(--presence-white); }
+  .live-talk, .download { color: var(--presence-gold); }
+  .live-talk :global(svg) { width: 18px; flex: none; }
+  .download { grid-column: 1/-1; justify-content: space-between; flex-wrap: wrap; border-block: 1px solid var(--presence-line); padding: 20px 0; font-size: 1.15rem; }
+  .download small { color: var(--presence-white); font-weight: 500; }
+  .download span { color: var(--presence-gold); margin-left: 12px; }
+  .live-talk:hover, .download:hover { color: white; }
   .encounter .bio { margin-bottom: 28px; }
   .encounter details { border-top: 1px solid var(--presence-line); }
   .encounter summary { padding-block: 13px; }
@@ -222,8 +295,9 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
   .request :global(#solicitud form) { padding: clamp(20px,3vw,40px); accent-color: var(--action); }
   .request :global(#solicitud :is(input:not([type=checkbox]),select,textarea,button)) { border-radius: 8px; }
   .request :global(#solicitud summary) { cursor: pointer; padding-block: 10px; color: var(--action); }
-  @media (min-width: 701px) and (max-width: 900px) {
-    .formats h2 { min-height: 2.5em; line-height: 1.25; text-wrap: balance; }
+  @media (min-width: 701px) and (max-width: 1030px) {
+    .formats { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+    .formats article:nth-child(3) { border: 0; }
   }
   @media (max-width: 960px) {
     .actions { flex-direction: column; align-items: start; }
@@ -242,6 +316,9 @@ const sources = (id: string) => [480, 960, 1440].map(w => `${photo(id)}-${w}.web
     .stage .presence-wrap { padding-block: 44vw 62px; }
     .stage h1 { font-size: clamp(1.75rem, 8.45vw, 3.4rem); margin: 15px 0; }
     .stage .lead { max-width: 54ch; font-size: 15px; }
+    .byline { max-width: 45ch; font-size: 13px; }
+    .program { flex-direction: column; align-items: stretch; padding-inline: 8px; gap: 0; margin-top: 20px; }
+    .program a { justify-content: space-between; }
     .actions { align-items: stretch; margin-top: 22px; }
     .actions .presence-button { padding-inline: 10px; }
     .offering .presence-wrap, .request .presence-wrap { width: calc(100% - 32px); }
