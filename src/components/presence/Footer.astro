@@ -74,5 +74,8 @@ const year = new Date().getUTCFullYear();
   .footer-copyright, .footer-note { font-size: .8125rem; color: #d0d5e1; margin-top: 6px; }
   .editorial-footer a:hover, .editorial-footer button:hover { color: #f1e5ac; text-decoration: underline; }
   .editorial-footer :is(a, button):focus-visible { outline: 3px solid #f1e5ac; outline-offset: 3px; }
-  @media (max-width: 860px) { .footer-top { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); overflow-wrap: anywhere; }
+  }
 </style>

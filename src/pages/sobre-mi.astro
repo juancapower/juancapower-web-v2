@@ -3,12 +3,14 @@ import Platform from '../layouts/Platform.astro';
 import Arrow from '../components/presence/Arrow.astro';
 import Presentacion from '../components/presence/Presentacion.astro';
 import { booking, path } from '../data/site';
+import { speakerTracks } from '../data/media-kit';
 
 const images = path() + 'images/presence/';
+const [technology, human] = speakerTracks;
 ---
 <Platform
-  title="JuanCa Power | Mi historia como ingeniero y speaker"
-  description="Conoce a JuanCa Power, ingeniero de sistemas, speaker y facilitador. Descubre cómo conecta tecnología, liderazgo y desarrollo personal en POWER 4 y en el escenario."
+  title="Sobre JuanCa Power | Ingeniero de Sistemas y coach con PNL"
+  description="Conoce la historia de Juan Carlos Cabrera Díaz, exjefe de Operaciones TI, fundador de Power Digital, conferencista y creador del Mapa POWER 4."
 >
   <section class="bio">
     <img
@@ -22,7 +24,7 @@ const images = path() + 'images/presence/';
     <div class="presence-wrap intro">
       <p class="presence-kicker">SOBRE MÍ</p>
       <h1>Hola, soy<br/><span>JuanCa Power.</span></h1>
-      <p class="lead">Soy ingeniero de sistemas, speaker y facilitador. Me interesa lo que pasa entre tener una idea y decidir llevarla a la práctica.</p>
+      <p class="lead">Me llamo Juan Carlos Cabrera Díaz. Soy papá, ingeniero de Sistemas y coach con PNL. Fundé Power Digital y creé el Mapa POWER 4.</p>
       <div class="actions">
         <a class="presence-button" href={booking}>Conversemos <Arrow /></a>
         <a class="story-link" href="#trayectoria">
@@ -48,22 +50,24 @@ const images = path() + 'images/presence/';
           width="960" height="1422" loading="lazy" decoding="async"
           alt="JuanCa Power de perfil, en diálogo con el público durante una conferencia"
         />
+        <figcaption>«En una sala de crisis aprendí a decidir qué hacer primero. En mi vida tuve que aprender a preguntarme <em>para qué</em>».</figcaption>
       </figure>
       <div class="chapters">
         <div class="chapter">
-          <span aria-hidden="true">01</span>
+          <span aria-hidden="true">{technology.number}</span>
           <div>
-            <h3>Tecnología y liderazgo</h3>
-            <p>La ingeniería de sistemas me enseñó a ver cómo se conecta cada pieza. Al trabajar con equipos, esa curiosidad se amplió. ¿Cómo tomamos decisiones juntos? ¿Qué necesitamos aprender para trabajar mejor?</p>
-            <p>Esas preguntas guían mi trabajo en gestión, tecnología e inteligencia artificial.</p>
+            <h3>{technology.label}</h3>
+            <p>Estudié Ingeniería de Sistemas en la Universidad Nacional de Trujillo. En 2017, mientras esperaba mi primera entrevista en Lima, pensaba en mi familia y en lo que significaría vivir lejos de casa.</p>
+            <p>Trabajé en Telefónica, Interbank, Clínica Internacional y Kyndryl Perú. Como jefe de Operaciones TI lideré equipos que respondían a incidentes críticos.</p>
+            <p>Hoy soy CEO de Power Digital. Ayudo a equipos de marketing y ventas a usar la inteligencia artificial para responder mejor a sus clientes.</p>
           </div>
         </div>
         <div class="chapter">
-          <span aria-hidden="true">02</span>
+          <span aria-hidden="true">{human.number}</span>
           <div>
-            <h3>Desarrollo personal</h3>
-            <p>En el coaching, la conversación empieza contigo. ¿Qué es importante para ti y qué decisión estás postergando?</p>
-            <p>Con POWER 4 exploramos el Espíritu y la Mente como bases, el Cuerpo y la Emoción como columnas y la Plenitud y la Abundancia como horizonte.</p>
+            <h3>{human.label}</h3>
+            <p>Aprender a escucharme me tomó más tiempo. Recuperé espacio para mi familia y fortalecí mi relación con Dios.</p>
+            <p>Soy coach certificado en PNL por la ABNLP. Creé el Mapa POWER 4 para explorar contigo tu espiritualidad, tu mente, tu cuerpo y tus emociones. Tú eliges qué cuidar primero.</p>
             <a class="presence-link" href={path('coaching')}>Conoce Coaching POWER 4 <Arrow /></a>
           </div>
         </div>
@@ -76,8 +80,11 @@ const images = path() + 'images/presence/';
     <div class="presence-wrap">
       <p class="presence-kicker">CONFERENCIAS Y TALLERES</p>
       <h2 id="stage-title">Del escenario<br/><span>a tu equipo.</span></h2>
-      <p class="lead">En mis conferencias y talleres abro conversaciones sobre propósito, mentalidad y acción. ¿Qué tema quieres explorar con tu equipo?</p>
-      <a class="presence-button" href={path('speaker')}>Ver conferencias y talleres <Arrow /></a>
+      <p class="lead">En el ISACA Student Group de la Universidad Nacional de Trujillo presenté <a href={path('speaker') + '#' + technology.id}>«Incidentes críticos, decisiones inteligentes»</a>. En el CIP Lima, <a href={path('speaker') + '#' + human.id}>«Comunicación bajo presión»</a>.</p>
+      <div class="actions">
+        <a class="presence-button" href={path('speaker')}>Ver conferencias y talleres <Arrow /></a>
+        <a class="story-link" href={path('media-kit')}>Ver Media Kit <Arrow /></a>
+      </div>
     </div>
   </section>
 </Platform>
@@ -154,8 +161,20 @@ const images = path() + 'images/presence/';
   .headline { grid-area: heading; }
   .story .presence-kicker, .story h2 span, .chapter > span, .chapters .presence-link { color: #2845c7; }
   .story h2 { font-size: clamp(1.9rem, 3.95vw, 3.875rem); margin-bottom: 36px; line-height: 1.12; }
-  .story figure { grid-area: photo; position: relative; min-height: 100%; }
-  .story figure img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 74% 30%; border-radius: 12px; }
+  .story figure { grid-area: photo; position: relative; display: grid; align-items: end; overflow: hidden; border-radius: 12px; }
+  .story figure img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 74% 30%; }
+  .story figcaption {
+    position: relative;
+    padding: 112px clamp(22px, 3vw, 48px) clamp(24px, 3vw, 48px);
+    background: linear-gradient(transparent, #0b0d17eb 38%, var(--presence-bg));
+    color: var(--presence-white);
+    font-size: clamp(1.125rem, 1.8vw, 1.65rem);
+    font-weight: 550;
+    letter-spacing: -.028em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .story figcaption em { color: var(--presence-gold); font-style: normal; }
   .chapters { grid-area: chapters; }
   .chapter { display: grid; grid-template-columns: auto 1fr; gap: clamp(18px, 2vw, 32px); border-top: 1px solid #c5c9d3; padding: 28px 0; }
   .chapter:last-child { padding-bottom: 0; }
@@ -170,7 +189,8 @@ const images = path() + 'images/presence/';
   .stage::after { background: linear-gradient(90deg, var(--presence-bg) 15%, #0b0d17ef 32%, transparent 60%), linear-gradient(0deg, var(--presence-bg), transparent 44%); }
   .stage h2 { font-size: clamp(2.75rem, 5.4vw, 5.5rem); }
   .stage .lead { max-width: min(44%, 430px); }
-  .stage .presence-button { margin-top: 28px; }
+  .stage .lead a { color: var(--presence-gold); text-underline-offset: .2em; }
+  .stage .lead a:hover { color: white; }
   @media (max-width: 1024px) {
     .bio .portrait { right: min(-6%, 25% - 310px); }
     .bio::after { background: linear-gradient(0deg, var(--presence-bg), transparent 32%), linear-gradient(90deg, var(--presence-bg) 28%, #0b0d17ad 47%, transparent 66%); }
@@ -188,8 +208,9 @@ const images = path() + 'images/presence/';
     .actions .presence-button { padding: 12px 16px; min-height: 52px; }
     .spread { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "heading" "photo" "chapters"; }
     .story h2 { font-size: clamp(1.55rem, 7.2vw, 2.95rem); margin-block: 14px 24px; }
-    .story figure { width: 100%; min-height: 0; aspect-ratio: 1.2; margin-bottom: 24px; }
-    .story figure img { object-position: 50% 34%; }
+    .story figure { width: 100%; margin-bottom: 24px; }
+    .story figure img { object-position: 50% 24%; }
+    .story figcaption { margin-top: min(65vw, 350px); padding-top: 76px; }
     .chapter { gap: 12px; padding-block: 22px; }
     .chapter > span { margin-top: 3px; }
     .chapter p { font-size: .9375rem; }
@@ -197,7 +218,7 @@ const images = path() + 'images/presence/';
     .stage { padding-block: 56vw 56px; }
     .stage img { right: 0; width: 100%; height: auto; mask-image: linear-gradient(black 60%, transparent 99%); }
     .stage::after { background: none; }
-    .stage h2 { font-size: clamp(2.6rem, 11vw, 4.25rem); margin: 16px 0; }
+    .stage h2 { font-size: clamp(2.6rem, 11vw, 4.25rem); margin: 16px 0; hyphens: auto; overflow-wrap: anywhere; }
   }
   @media (max-width: 359px) {
     :global(.presence-header .presence-brand span) { display: none; }

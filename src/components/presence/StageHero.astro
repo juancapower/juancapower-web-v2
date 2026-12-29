@@ -9,9 +9,11 @@ const { live = false } = Astro.props;
       <figure class="stage-image"><img src={`${path()}images/presence/stage-1066.webp`} srcset={`${path()}images/presence/stage-480.webp 480w, ${path()}images/presence/stage-768.webp 768w, ${path()}images/presence/stage-1066.webp 1066w`} sizes="(max-width:700px) 100vw, 65vw" width="1066" height="1600" alt="JuanCa Power en un escenario, de perfil, hablando con un micrófono de diadema." fetchpriority="high" loading="eager" /><figcaption>JUANCA POWER · EN ESCENA</figcaption></figure>
       <div class="stage-shade" aria-hidden="true"></div>
       <div class="stage-content presence-wrap">
-        <p class="presence-kicker">COACHING PERSONAL · SPEAKER Y TALLERES</p>
+        <p class="presence-kicker">{live ? 'TECNOLOGÍA · DESARROLLO HUMANO' : 'COACHING PERSONAL · SPEAKER Y TALLERES'}</p>
         <h1 id="stage-title"><span class="stage-lead">No esperes<br />motivación.</span><span class="stage-result">Crea el<br />resultado.</span></h1>
-        <p class="stage-intro">Soy JuanCa Power. Coaching personalizado con <strong>POWER 4</strong> para conectar propósito, mente, cuerpo y emociones con decisiones y acciones reales.</p>
+        {live
+          ? <p class="stage-intro">Soy JuanCa Power, ingeniero de Sistemas y coach con PNL. Dirijo <strong>Power Digital</strong> y creé el <strong>Mapa POWER 4</strong>.</p>
+          : <p class="stage-intro">Soy JuanCa Power. Coaching personalizado con <strong>POWER 4</strong> para conectar propósito, mente, cuerpo y emociones con decisiones y acciones reales.</p>}
         <div class="presence-actions"><a class="presence-button" href={live ? path('test-power4') : booking}>{live ? '¿Qué te está impidiendo avanzar?' : 'Agenda una sesión de orientación'} <Arrow /></a><a class="presence-link" href={path(live ? 'comunidad' : 'conceptos/wireframes/speaker')}>{live ? 'Únete a la Comunidad Power' : 'Contrátame como speaker'} <Arrow /></a></div>
         {!live && <p class="presence-disclosure">Elige un horario disponible en la agenda.</p>}
       </div>
@@ -22,13 +24,16 @@ const { live = false } = Astro.props;
 
 <style>
 .stage-hero-live .stage-content h1 { text-shadow: 0 2px 24px #0b0d17; }
-.stage-hero-live .stage-intro { color: #f8f9fa; max-width: 650px; font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.65; text-shadow: 0 1px 12px #0b0d17; }
+.stage-hero-live .stage-intro { color: #f8f9fa; max-width: 650px; font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.65; text-shadow: 0 1px 12px #0b0d17; text-wrap: balance; }
 .stage-hero-live .presence-actions > a { padding: 16px 20px; min-height: 56px; border-radius: 4px; font-size: .92rem; }
 .stage-hero-live .presence-button { background: #4361ee; min-height: 58px; border-color: #8b9bff; }
 .stage-hero-live .presence-button:hover { background: #324dd4; }
 .stage-hero-live .presence-link { background: #0b0d17; border: 1px solid #81889d; }
 .stage-hero-live .presence-link:hover { background: #202637; border-color: #f1e5ac; }
 .stage-hero-live .presence-actions > a:focus-visible { outline: 3px solid #f1e5ac; outline-offset: 4px; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .stage-hero-live .stage-intro { max-width: 55%; }
+}
 @media (min-width: 1200px) {
   .stage-hero-live .stage-intro { min-block-size: 2lh; }
 }
