@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { mediaKitPdf } from '../src/data/media-kit.ts';
 const base = (process.env.BASE_PATH ?? '/juancapower-web-v2').replace(/\/$/, '');
 const lean = process.env.GO_LIVE_LEAN === '1';
 const site = process.env.SITE_URL || 'https://juancapower.github.io';
@@ -112,6 +113,12 @@ assert(oldKit.includes('name="robots" content="noindex,follow"'));
 assert(oldKit.includes('rel="canonical" href="'+site+base+'/media-kit/"'));
 assert(oldKit.includes(base+'/media-kit/') && /http-equiv="refresh"/i.test(oldKit));
 assert.match(oldKit, /location\.search\s*\+\s*location\.hash/);
+const kitDir = 'media/juancapower';
+const approvedKit = readFileSync(join('public', kitDir, mediaKitPdf));
+assert.equal(approvedKit.subarray(0,5).toString(), '%PDF-');
+for (const file of [mediaKitPdf, 'juanca-power-dossier.pdf', 'ficha-conferencias-juanca-power.pdf']) {
+  assert(readFileSync(join('dist', kitDir, file)).equals(approvedKit), 'Unexpected Media Kit: ' + file);
+}
 const robots = readFileSync('dist/robots.txt', 'utf8');
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), indexedUrls.sort(), 'Canonical sitemap URLs');
