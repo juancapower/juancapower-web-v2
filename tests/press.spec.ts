@@ -2,6 +2,7 @@ import {test,expect} from './returning';
 import AxeBuilder from '@axe-core/playwright';
 import photos from '../src/data/press-photos.json' with {type:'json'};
 import { encounters } from '../src/data/shared-stage';
+import { mediaKitPdf } from '../src/data/media-kit';
 
 const route='/juancapower-web-v2/media-kit/';
 for (const width of [360,390,768,1024,1440]) {
@@ -140,11 +141,19 @@ for(const width of [390,1440]){
     await expect(page.locator('#video')).toBeFocused();
     await expect(page.locator('.kit video')).toHaveJSProperty('paused',true);
     const files=page.locator('.kit a[download], #logos a[download]');
-    await expect(files).toHaveCount(6);
+    await expect(files).toHaveCount(5);
+    const pdf = page.locator('a[href$=".pdf"]');
+    await expect(pdf).toHaveCount(1);
+    await expect(pdf).toHaveAccessibleName('Descargar Media Kit PDF · 18 páginas');
+    await expect(pdf).toHaveAttribute('href','/juancapower-web-v2/media/juancapower/'+mediaKitPdf);
     for(const link of await files.all()){
       const [download]=await Promise.all([page.waitForEvent('download'),link.click()]);
       expect(await download.failure()).toBeNull();
-      expect(download.suggestedFilename()).toMatch(/\.(pdf|png)$/);
+      if (download.suggestedFilename().endsWith('.pdf')) {
+        expect(download.suggestedFilename()).toBe(mediaKitPdf);
+      } else {
+        expect(download.suggestedFilename()).toMatch(/\.png$/);
+      }
     }
     await page.locator('.kit nav a[href="#biografia"]').click();
     await page.locator('details:has(.copy) summary').last().click();

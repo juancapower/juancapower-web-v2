@@ -1,5 +1,5 @@
 export const movie = 'https://res.cloudinary.com/ddn6qh7ve/video/upload/v1797375793/juancapower/presentacion-v4-3ebfcce2.mp4';
-export const sheet = 'ficha-conferencias-juanca-power.pdf';
+export const mediaKitPdf = 'Media-Kit-JuanCa-Power-2027-v06.pdf';
 
 export const shortBio = 'Juan Carlos Cabrera Díaz, JuanCa Power, es ingeniero de Sistemas de la Universidad Nacional de Trujillo, exjefe de Operaciones TI y CEO de Power Digital. También es coach de PNL y creador del Mapa POWER 4. Como conferencista, trabaja dos líneas: tecnología, inteligencia artificial y marketing, y desarrollo humano.';
 

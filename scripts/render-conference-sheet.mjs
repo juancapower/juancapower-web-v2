@@ -1,8 +1,8 @@
-// Regenerate the single-page handout with Node 24 and Playwright after copy changes.
-import { readFileSync } from 'node:fs';
+// Internal one-page drafts only. The published Media Kit comes from Entregas.
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { formats, topics } from '../src/data/conferences.ts';
-import { shortBio, sheet } from '../src/data/media-kit.ts';
+import { shortBio } from '../src/data/media-kit.ts';
 
 const asset = (file, mime) => `data:${mime};base64,${readFileSync(file).toString('base64')}`;
 const font = asset('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2', 'font/woff2');
@@ -45,7 +45,8 @@ try {
     <nav><a href="mailto:hola@juancapower.com">hola@juancapower.com</a><a href="https://wa.me/51963335717">+51 963 335 717</a><a href="https://www.juancapower.com/speaker/">www.juancapower.com/speaker/</a></nav>
   </footer></html>`);
   await page.evaluate(()=>document.fonts.ready);
-  const pdf = await page.pdf({path: 'public/media/juancapower/' + sheet, preferCSSPageSize:true, printBackground:true, tagged:true});
+  mkdirSync('.private', {recursive:true});
+  const pdf = await page.pdf({path: '.private/ficha-conferencias-borrador.pdf', preferCSSPageSize:true, printBackground:true, tagged:true});
   if (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length !== 1) throw new Error('Revisar la extensión de la ficha');
 } finally {
   await browser.close();

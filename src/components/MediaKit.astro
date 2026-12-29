@@ -1,6 +1,6 @@
 ---
 import { path } from '../data/site';
-import { logos, movie, sheet, shortBio, longBio, speakerTracks } from '../data/media-kit';
+import { logos, movie, mediaKitPdf, shortBio, longBio, speakerTracks } from '../data/media-kit';
 
 const media = path() + 'media/juancapower/';
 const press = path('images/prensa');
@@ -22,13 +22,10 @@ const bios = [
           <a href="#tecnologia">TI, IA y marketing <span aria-hidden="true">↓</span></a>
           <a href="#coaching">Coaching y desarrollo humano <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="downloads">
-          <a class="action" href={media + 'juanca-power-dossier.pdf'} download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>
-            Descargar dossier <small>PDF</small>
-          </a>
-          <a class="sheet" href={media + sheet} download>Ficha de conferencias (PDF)</a>
-        </div>
+        <a class="action" href={media + mediaKitPdf} download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download"/></svg>
+          Descargar Media Kit <small>PDF · 18 páginas</small>
+        </a>
       </div>
       <a href={movie} id="video" target="_blank" rel="noopener noreferrer">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span>
@@ -162,7 +159,6 @@ const bios = [
   .stage{position:relative;isolation:isolate;background:var(--presence-bg)}
   .stage-photo,.stage:after{position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:cover;object-position:52% 39%;z-index:-2}
   .stage:after{content:'';z-index:-1;background:linear-gradient(90deg,#0b0d17 0%,rgba(11,13,23,.76) 18%,transparent 55%),linear-gradient(0deg,#0b0d17,transparent 36%)}
-  .downloads{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
   #video{display:flex;align-items:center;gap:14px;align-self:end;justify-self:end;min-height:58px;text-decoration:none;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
   #video span{display:grid;place-items:center;border-radius:50%;width:56px;height:56px;border:1px solid var(--presence-gold);background:#0b0d17a8;color:var(--presence-gold);transition:color .2s,background .2s}
   #video:is(:hover,:focus-visible) span{background:var(--presence-gold);color:var(--presence-ink)}
@@ -189,9 +185,7 @@ const bios = [
   .track-jumps a:hover{border-color:var(--presence-gold);color:var(--presence-gold)}
   .kit .action,button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;font:inherit;gap:12px;min-height:54px;background:var(--presence-blue);padding:0 22px;border-radius:7px;text-decoration:none;color:white;font-size:15px;font-weight:750;transition:background-color .2s}
   .action:hover{background:#324ed7}
-  .kit .sheet{display:block;width:fit-content;padding:14px 0;font-weight:600;font-size:14px;text-underline-offset:5px}
-  .kit .sheet:hover{color:var(--presence-gold)}
-  .action small{letter-spacing:.08em;border-left:1px solid #ffffff80;padding-left:12px;font-size:11px}
+  .action small{letter-spacing:.02em;border-left:1px solid #ffffff80;padding-left:10px;font-size:12px;white-space:nowrap}
   svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;flex:none;stroke-linecap:round;stroke-linejoin:round}
   video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:black}
   .marks span,.booking{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -276,7 +270,6 @@ const bios = [
     .track-grid{grid-template-columns:minmax(0,1fr)}
     .kit .summary{margin:12px 0 16px}
     .kit .action{width:100%;padding-inline:12px;font-size:14px;gap:9px}
-    .kit .sheet{margin-inline:auto;font-size:13px}
     .kit nav{grid-template-columns:1fr 1fr}
     nav a{padding:16px 10px}
     nav a+a:nth-child(3){border-left:0}
