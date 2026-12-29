@@ -218,7 +218,7 @@ const [technology, human] = speakerTracks;
     .stage { padding-block: 56vw 56px; }
     .stage img { right: 0; width: 100%; height: auto; mask-image: linear-gradient(black 60%, transparent 99%); }
     .stage::after { background: none; }
-    .stage h2 { font-size: clamp(2.6rem, 11vw, 4.25rem); margin: 16px 0; }
+    .stage h2 { font-size: clamp(2.6rem, 11vw, 4.25rem); margin: 16px 0; hyphens: auto; overflow-wrap: anywhere; }
   }
   @media (max-width: 359px) {
     :global(.presence-header .presence-brand span) { display: none; }

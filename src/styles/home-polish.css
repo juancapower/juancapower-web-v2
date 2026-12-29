@@ -22,11 +22,19 @@ body:has(.home-polish) .presence-menu nav a { min-height: 44px; }
 .home-polish .presence-choice a:is(:hover, :focus-visible) { color: #2946c9; outline-color: currentColor; }
 
 .home-polish .method-layout { gap: clamp(24px, 4vw, 56px); }
+.home-polish .power-drawing { container-type: inline-size; }
 .home-polish .drawing-roof { stroke-width: 3; }
 .home-polish .drawing-pillar, .home-polish .drawing-base { stroke-width: 2.5; }
 .home-polish .drawing-label small { font-size: clamp(.625rem, 1vw, .8125rem); margin-bottom: 4px; }
 .home-polish .drawing-label strong { font-size: clamp(1rem, 2vw, 1.75rem); font-weight: 700; }
 .home-polish .drawing-label.body, .home-polish .drawing-label.emotion { width: 26%; }
+
+/* Reflow the same labels when enlarged text no longer fits the house. */
+@container (width < 17rem) {
+  .home-polish .power-drawing-canvas { aspect-ratio: auto; }
+  .home-polish .power-drawing svg { display: none; }
+  .home-polish .power-drawing .drawing-label { position: static; width: auto; border-top: 1px solid var(--presence-line); padding: 16px 0; }
+}
 
 .home-polish .presence-close {
   background: #151c2c;

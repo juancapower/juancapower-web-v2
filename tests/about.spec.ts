@@ -2,6 +2,22 @@ import { expect, test } from './returning';
 
 const base = '/juancapower-web-v2/';
 
+test('Inicio y Sobre mí admiten texto al 200 % en móvil', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const route of ['', 'sobre-mi/']) {
+    await page.goto(base + route);
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      await document.fonts.ready;
+    });
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect(page.locator('footer').getByRole('link', { name: 'Conversaciones que Despiertan' })).toBeVisible();
+    }
+  }
+});
+
 for (const width of [390, 1440]) {
   test(`Dos perfiles · de la portada a la trayectoria y las ponencias a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
