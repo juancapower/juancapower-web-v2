@@ -2,8 +2,10 @@
 import Platform from '../layouts/Platform.astro';
 import Arrow from '../components/presence/Arrow.astro';
 import { googleCalendarBooking, path, whatsapp } from '../data/site';
+import { speakerTracks } from '../data/media-kit';
 import { leanRelease, orientationLive } from '../data/release';
 
+const [technology, human] = speakerTracks;
 const calendar = new URL(googleCalendarBooking);
 calendar.pathname = calendar.pathname.replace('/calendar/u/0/', '/calendar/');
 calendar.searchParams.set('gv', 'true');
@@ -12,7 +14,7 @@ const contact = path('contacto') + (orientationLive || !leanRelease ? '#solicitu
 const scheduleHelp = new URL(whatsapp);
 scheduleHelp.searchParams.set('text', 'Hola, JuanCa. No encontré un horario en tu agenda. ¿Podemos coordinar otra opción?');
 ---
-<Platform title="Agenda una cita con JuanCa Power" description="Reserva una videollamada con JuanCa Power para conversar sobre coaching, conferencias o talleres. Elige tu horario en Google Calendar.">
+<Platform title="Agenda con JuanCa Power | Tecnología y desarrollo humano" description="Reserva 45 minutos por Google Meet para conversar sobre TI, IA y marketing, preparar una conferencia o recibir orientación gratuita de Coaching POWER 4.">
   <section class="appointment" aria-labelledby="agenda-title">
     <img class="stage" src={portrait + '-960.webp'}
       srcset={[480, 960, 1440].map(w => `${portrait}-${w}.webp ${w}w`).join(', ')}
@@ -21,7 +23,16 @@ scheduleHelp.searchParams.set('text', 'Hola, JuanCa. No encontré un horario en 
     <div class="presence-wrap intro">
       <p class="presence-kicker">CITAS POWER</p>
       <h1 id="agenda-title">Tu cita con<br /><span>JuanCa Power.</span></h1>
-      <p class="lead">La orientación de coaching es gratuita y no se descuenta de tus horas. También puedes reservar para conversar sobre una conferencia o taller.</p>
+      <dl class="lead" aria-label="Temas para tu cita">
+        <div>
+          <dt><span aria-hidden="true">{technology.number}</span>{technology.label}</dt>
+          <dd>Hablemos de un reto de TI, de marketing con IA o de una conferencia para tu equipo.</dd>
+        </div>
+        <div>
+          <dt><span aria-hidden="true">{human.number}</span>{human.label} · POWER 4</dt>
+          <dd>La orientación de coaching es gratuita y no se descuenta de tu bolsa de horas.</dd>
+        </div>
+      </dl>
       <div class="actions">
         <a class="presence-button" href="#horarios">Ver horarios
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
@@ -89,7 +100,12 @@ scheduleHelp.searchParams.set('text', 'Hola, JuanCa. No encontré un horario en 
   .intro .presence-kicker::before { content: ""; width: 36px; height: 1px; background: currentColor; }
   .intro h1 { margin: 20px 0; font-size: clamp(3rem, 5.65vw, 5.65rem); letter-spacing: -.06em; line-height: 1.04; font-weight: 650; }
   .intro h1 span { color: var(--presence-gold); }
-  .intro .lead { max-width: min(48%, 505px); font-size: clamp(1rem, 1.26vw, 1.125rem); line-height: 1.6; color: #e1e5f2; text-wrap: pretty; }
+  .lead { max-width: min(51%, 550px); margin: 0; }
+  .lead div { position: relative; padding-left: 40px; }
+  .lead div + div { margin-top: 16px; padding-top: 16px; border-top: 1px solid #ffffff38; }
+  .lead dt { display: flex; align-items: center; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); font-weight: 700; line-height: 1.35; letter-spacing: -.025em; }
+  .lead dt span { position: absolute; left: 0; color: var(--presence-gold); font-size: .8125rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+  .lead dd { margin: 5px 0 0; color: #e1e5f2; font-size: clamp(1rem, 1.16vw, 1.0625rem); line-height: 1.5; text-wrap: pretty; }
   .actions, .details, .details li, .toolbar, .toolbar h2, .toolbar a, .privacy, .help, .help a { display: flex; align-items: center; }
   .actions { margin-top: 30px; gap: 20px 30px; flex-wrap: wrap; }
   .actions .presence-button { border-radius: 8px; font-size: 15px; padding: 16px 23px; gap: 30px; }
@@ -128,8 +144,11 @@ scheduleHelp.searchParams.set('text', 'Hola, JuanCa. No encontré un horario en 
     .intro { padding-block: 40vw 74px; }
     .intro .presence-kicker { font-size: 10px; }
     .intro h1 { font-size: clamp(2.35rem, 10.3vw, 3.5rem); margin: 12px 0 16px; }
-    .intro .lead { max-width: 100%; font-size: 15px; }
-    .actions { gap: 22px; }
+    .lead { max-width: 100%; }
+    .lead div { padding-left: 30px; }
+    .lead div + div { margin-top: 12px; padding-top: 12px; }
+    .lead dd { font-size: .9375rem; }
+    .actions { gap: 14px; margin-top: 18px; }
     .details { font-size: 13px; gap: 22px; }
     .actions .presence-button { width: 100%; }
     .schedule { --overlap: 36px; }
@@ -147,6 +166,8 @@ scheduleHelp.searchParams.set('text', 'Hola, JuanCa. No encontré un horario en 
   @media (max-width: 359px) {
     :global(.presence-header .presence-brand span) { display: none; }
     .intro h1 { font-size: 11vw; }
+    .intro { padding-top: 38vw; }
+    .lead dd { font-size: .9rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .actions svg, .toolbar a :global(svg), .help a :global(svg) { transition: transform .2s ease-out; }
