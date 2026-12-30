@@ -28,8 +28,8 @@ if (process.env.GO_LIVE_LEAN === '1') {
   }
   if (process.env.TRACKING_LEGAL_APPROVED === '1') {
     const disclosure = process.env.TRACKING_PRIVACY_DISCLOSURE?.trim();
-    if (process.env.LEAN_REHEARSAL === '1' || process.env.PUBLIC_CONSENT_VERSION !== 'cookies-2026-12-v1'
-      || !disclosure || /pendiente|borrador|por confirmar|prueba/i.test(disclosure)) {
+    if (process.env.LEAN_REHEARSAL === '1' || process.env.PUBLIC_CONSENT_VERSION !== 'cookies-analytics-v2'
+      || !disclosure?.includes('Google Analytics 4') || /pendiente|borrador|por confirmar|prueba/i.test(disclosure)) {
       throw new Error('Tracking requires the reviewed version and approved provider disclosure.');
     }
   }

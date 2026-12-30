@@ -18,6 +18,10 @@ const descriptions = new Set();
 const socialImages = new Set();
 const policy = readFileSync('dist/privacidad/index.html','utf8');
 const measurement = readFileSync('dist/medicion/index.html','utf8');
+// CI also runs without live tracking. Detect a stale release guard before merging.
+const version = readFileSync('.github/workflows/production.yml','utf8').match(/PUBLIC_CONSENT_VERSION:\s*([\w-]+)/)?.[1];
+assert.ok(version && ['astro.config.mjs','src/data/legal.ts','src/pages/medicion.astro'].every(file =>
+  readFileSync(file,'utf8').includes("'"+version+"'")), 'Consent version mismatch in production');
 assert.match(measurement,/name="robots" content="noindex,nofollow"/);
 assert(!/<script[^>]+src=/i.test(measurement));
 if (lean && process.env.TRACKING_LEGAL_APPROVED === '1') {
