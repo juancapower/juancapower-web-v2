@@ -1,3 +1,4 @@
+import {analytics} from './analytics';
 type Choice={version:string;at:number;analytics:boolean;advertising:boolean};
 type Pixel=((...args:unknown[])=>void)&{queue:unknown[][];loaded:boolean;version:string;push:unknown;callMethod?:(...args:unknown[])=>void};
 declare global {interface Window {fbq?:Pixel;_fbq?:Pixel;beTracker?:{t:(data:{hash:string})=>void}}}
@@ -40,7 +41,12 @@ if(root){
     && !location.search && !location.hash && safeReferrer();
  };
  const script=(src:string,onload:()=>void)=>{const el=document.createElement('script');el.src=preview ? '/__test/providers/'+src.slice('https://'.length) : src;el.async=true;el.referrerPolicy='no-referrer';el.onload=onload;document.head.append(el)};
- const load=()=>{if(!enabled||!safe()||!choice)return;
+ const ga=analytics(base,()=>enabled && choice?.analytics===true && read()?.analytics===true);
+ const canAsk=()=>ga.eligible && !location.hash && location.pathname!==base+'test-power4/';
+ const load=()=>{
+  if(!enabled)return;
+  if(choice?.analytics) ga.start(); else ga.stop();
+  if(!safe()||!choice)return;
   if(choice.analytics&&!analyticsLoaded){analyticsLoaded=true;script('https://tracker.metricool.com/resources/be.js',()=>{if(choice?.analytics&&safe()&&read()?.analytics)window.beTracker?.t({hash:'1869759eb0570e8f4999143cf4d7caf2'})})}
   if(choice.advertising&&!advertisingLoaded){advertisingLoaded=true;const q=function(...args:unknown[]){if(q.callMethod)q.callMethod(...args);else q.queue.push(args)} as Pixel;q.queue=[];q.loaded=true;q.version='2.0';q.push=q;window.fbq=q;window._fbq=q;q('set','autoConfig',false,'949820287954925');q('consent','grant');q('init','949820287954925');q('track','PageView');script('https://connect.facebook.net/en_US/fbevents.js',()=>{})}
  };
@@ -55,7 +61,7 @@ if(root){
      syncChoice();
    },Math.min(Math.max(left,1),2_000_000_000));
  };
- const save=(analytics:boolean,advertising:boolean)=>{const next={version,at:Date.now(),analytics,advertising};try{storage().setItem(key,JSON.stringify(next))}catch{choice=undefined;window.fbq?.('consent','revoke');clearMeta();try{storage().removeItem(key)}catch{}if(analyticsLoaded||advertisingLoaded){location.replace(location.pathname+'?privacy=off');return}status.textContent='No pudimos guardar tu elección. Los proveedores opcionales permanecen bloqueados.';return}const reload=(analyticsLoaded&&!analytics)||(advertisingLoaded&&!advertising);choice=next;scheduleExpiry();banner.hidden=true;dialog.close();if(!advertising){window.fbq?.('consent','revoke');clearMeta()}if(reload){location.replace(location.pathname);return}status.textContent=enabled?'Preferencias guardadas. Puedes cambiarlas en Configurar cookies.':'Preferencias guardadas. Los proveedores siguen desactivados en esta versión de staging.';load()};
+ const save=(analytics:boolean,advertising:boolean)=>{const next={version,at:Date.now(),analytics,advertising};try{storage().setItem(key,JSON.stringify(next))}catch{choice=undefined;ga.stop();window.fbq?.('consent','revoke');clearMeta();try{storage().removeItem(key)}catch{}if(analyticsLoaded||advertisingLoaded){location.replace(location.pathname+'?privacy=off');return}status.textContent='No pudimos guardar tu elección. Los proveedores opcionales permanecen bloqueados.';return}const reload=(analyticsLoaded&&!analytics)||(advertisingLoaded&&!advertising);choice=next;if(!analytics)ga.stop();scheduleExpiry();banner.hidden=true;dialog.close();if(!advertising){window.fbq?.('consent','revoke');clearMeta()}if(reload){location.replace(location.pathname);return}status.textContent=enabled?'Preferencias guardadas. Puedes cambiarlas en Configurar cookies.':'Preferencias guardadas. Los proveedores siguen desactivados en esta versión de staging.';load()};
  document.querySelectorAll<HTMLButtonElement>('[data-cookie-settings]').forEach(button=>button.addEventListener('click',()=>{field('analytics').checked=choice?.analytics||false;field('advertising').checked=choice?.advertising||false;document.querySelector('#consent-environment')!.textContent=enabled?'Elige qué permitir durante 90 días. Rechazar es igual de válido que aceptar.':'Proveedores desactivados en staging hasta aprobar la revisión legal y técnica.';dialog.showModal()}));
  document.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach(button=>button.addEventListener('click',()=>save(button.dataset.consent==='all',button.dataset.consent==='all')));
  form.addEventListener('submit',e=>{e.preventDefault();save(field('analytics').checked,field('advertising').checked)});document.querySelector('#consent-close')!.addEventListener('click',()=>dialog.close());
@@ -64,6 +70,7 @@ if(root){
  const syncChoice=()=>{
   if(!enabled)return;
   const current=read();
+  if(!current?.analytics)ga.stop();
   if(current?.analytics===choice?.analytics && current?.advertising===choice?.advertising){
    choice=current;scheduleExpiry();
    return;
@@ -71,7 +78,7 @@ if(root){
   if(!analyticsLoaded && !advertisingLoaded){
    choice=current;scheduleExpiry();
    if(!current?.advertising)clearMeta();
-   banner.hidden=!!choice||!safe();
+   banner.hidden=!!choice||!canAsk();
    if(dialog.open)dialog.close();
    load();
    return;
@@ -85,7 +92,7 @@ if(root){
  addEventListener('pageshow',event=>{if(event.persisted)syncChoice()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncChoice()});
  if(enabled && !choice?.advertising)clearMeta();
- banner.hidden=!enabled||!!choice||!safe();
+ banner.hidden=!enabled||!!choice||!canAsk();
  scheduleExpiry();
  load();
 }

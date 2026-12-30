@@ -1,0 +1,71 @@
+---
+import {consentConfig} from '../data/legal';
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content={`default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' ${consentConfig.preview ? 'http://127.0.0.1:4323' : 'https://www.googletagmanager.com'}; connect-src https://*.google-analytics.com https://*.analytics.google.com; img-src https://*.google-analytics.com; form-action 'none'`} />
+  <title>Medición · JuanCa Power</title>
+</head>
+<body data-live={String(consentConfig.enabled)} data-test={String(consentConfig.preview)}>
+  <script is:inline>
+    // Only a top-level first party page can supply a port. A direct visit loads nothing.
+    addEventListener('message', e => {
+      const site = 'https://www.juancapower.com';
+      const test = document.body.dataset.test === 'true' && e.origin === 'http://127.0.0.1:4323';
+      if (parent === window || parent !== top || e.source !== parent || !e.ports[0] ||
+          (!test && (document.body.dataset.live !== 'true' || e.origin !== site))) return;
+      const {route} = e.data || {};
+      const titles = new Map([['','Inicio'],['coaching/','Coaching'],['speaker/','Conferencias'],
+        ['comunidad/','Comunidad'],['conversaciones-que-despiertan/','Conversaciones'],
+        ['agenda/','Agenda'],['contacto/','Contacto'],['sobre-mi/','Sobre mí'],['media-kit/','Media Kit'],
+        ['test-power4/','Mapa POWER 4'],['recursos/','Recursos']]);
+      if (!titles.has(route) || location.search || location.hash || e.origin !== location.origin) return;
+      const permitted = () => {
+        try {
+          const consent = JSON.parse(localStorage.getItem('juancapower.consent.v1'));
+          const age = Date.now()-consent.at;
+          return consent.version === (test ? 'preview-cookies-90-v2' : 'cookies-analytics-v2') &&
+            consent.analytics === true && Number.isSafeInteger(consent.at) && age >= 0 && age < 7776000000 &&
+            parent.location.pathname === location.pathname.replace(/medicion\/$/,route) && !parent.location.search;
+        } catch { return false; }
+      };
+      if (!permitted()) return;
+      const id = 'G-MD90SVMK2K';
+      const steps = {
+        view:['page_view','coaching_view','conference_view','community_view','resources_view'],
+        interest:['conference_click','coaching_click','power4_start','resource_start','conference_start','contact_start'],
+        intent:['booking_start','booking_slots','calendar_open','whatsapp_click','community_join_click'],
+        complete:['contact_sent','conference_sent','resource_requested','resource_download','power4_complete']
+      };
+      const options = {send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false,
+        page_location:site+'/'+route, page_title:titles.get(route)+' | JuanCa Power', page_referrer:'',
+        ignore_referrer:true, cookie_domain:'none', cookie_prefix:'jcp', cookie_path:location.pathname,
+        cookie_expires:7776000, cookie_update:false, cookie_flags:'SameSite=Lax;Secure'};
+      window.dataLayer = [];
+      function gtag(){ window.dataLayer.push(arguments); }
+      gtag('consent','default',{analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+      gtag('set',options);
+      gtag('js',new Date());
+      gtag('config',id,options);
+      e.ports[0].onmessage = ({data}) => {
+        if (!permitted()) return;
+        const {name,line,resource} = data;
+        const stage = Object.keys(steps).find(key => steps[key].includes(name));
+        if (!stage || !['tecnologia','desarrollo_humano','general','conferencias','comunidad','recursos'].includes(line)) return;
+        const params = {send_to:id,business_line:line,funnel_stage:stage};
+        if (['media_kit','crea2027','smart','abundancia','kit','guia'].includes(resource)) params.resource_id = resource;
+        gtag('event',name,params);
+      };
+      const script = document.createElement('script');
+      script.async = true;
+      script.referrerPolicy = 'no-referrer';
+      script.src = (test ? e.origin+'/__test/providers/' : 'https://')+'www.googletagmanager.com/gtag/js?id='+id;
+      document.head.append(script);
+    },{once:true});
+  </script>
+</body>
+</html>
