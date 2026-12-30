@@ -5,10 +5,10 @@ const preview = import.meta.env.CONSENT_PREVIEW === '1';
 const enabled = import.meta.env.GO_LIVE_LEAN === '1'
   && import.meta.env.LEAN_REHEARSAL !== '1'
   && import.meta.env.TRACKING_LEGAL_APPROVED === '1'
-  && import.meta.env.PUBLIC_CONSENT_VERSION === 'cookies-2026-12-v1'
+  && import.meta.env.PUBLIC_CONSENT_VERSION === 'cookies-analytics-v2'
   && !!import.meta.env.TRACKING_PRIVACY_DISCLOSURE?.trim();
 export const consentConfig = {
   enabled, preview,
   days: enabled || preview ? 90 : 0,
-  version: enabled ? 'cookies-2026-12-v1' : 'preview-cookies-90-v1'
+  version: enabled ? 'cookies-analytics-v2' : 'preview-cookies-90-v2'
 };

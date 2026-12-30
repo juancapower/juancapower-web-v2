@@ -204,6 +204,7 @@ form.reset();
 if (start) {
   start.disabled = false;
   start.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('jc:action', {detail:'power4_start'}));
     document.querySelector('.power-hero')!.classList.add('started');
     document.getElementById('map-intro')!.hidden = true;
     form.hidden = false;
@@ -244,6 +245,7 @@ form.addEventListener('submit', event => {
   const size = synthetic ? 4 : 3;
   if ([...data.keys()].length !== 4 * size) return;
   if (!synthetic && [...data.values()].some(value => !/^[1-5]$/.test(String(value)))) return;
+  if (!synthetic) document.dispatchEvent(new CustomEvent('jc:action', {detail:'power4_complete'}));
   const groups = Array.from({length:4}, (_, group) =>
     Array.from({length:size}, (_, index) => Number(data.get('q' + (group * size + index)))));
   const totals = groups.map(answers => answers.reduce((total, answer) => total + answer, 0));

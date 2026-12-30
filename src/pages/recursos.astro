@@ -136,6 +136,7 @@ const guideProfiles = socialProfiles.filter(({icon}) => icon === 'instagram' || 
       link.href = URL.createObjectURL(await res.blob());
       link.download = direct.dataset.file!;
       link.click();
+      document.dispatchEvent(new CustomEvent('jc:action', {detail:'resource_download'}));
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       status.textContent = 'Descarga iniciada. Revisa tus descargas.';
     } catch {

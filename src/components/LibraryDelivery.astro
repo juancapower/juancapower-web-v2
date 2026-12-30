@@ -111,6 +111,7 @@ const live = leanRelease && !leanRehearsal;
       } catch { failed(); }
     }
     open.addEventListener('click', () => {
+      modal.dispatchEvent(new CustomEvent('jc:action', {bubbles:true,detail:'resource_start'}));
       modal.showModal();
       if (!busy && !form.hidden) verify();
     });
@@ -141,6 +142,7 @@ const live = leanRelease && !leanRehearsal;
         });
         const result = await response.json();
         if (response.ok && result.status === 'ACCEPTED') {
+          modal.dispatchEvent(new CustomEvent('jc:action', {bubbles:true,detail:'resource_requested'}));
           title.textContent = preview ? 'Simulación completada.' : '¡Tu PDF está en camino!';
           status.textContent = preview ? 'Probamos la solicitud sin enviar correos reales.' :
             'Lo enviamos a ' + email + '.' + weeklyMessage(result.weekly);

@@ -23,9 +23,9 @@ jobs:
       SITE_URL: https://www.juancapower.com
       GO_LIVE_LEAN: '1'
       TRACKING_LEGAL_APPROVED: ${{ vars.TRACKING_LEGAL_APPROVED }}
-      PUBLIC_CONSENT_VERSION: cookies-2026-12-v1
+      PUBLIC_CONSENT_VERSION: cookies-analytics-v2
       TRACKING_PRIVACY_DISCLOSURE: >-
-        Solo con tu consentimiento, tu navegador transfiere datos técnicos de la visita a Metricool Software, S.L. (España) para elaborar estadísticas o a Meta Platforms, Inc. (Estados Unidos) para medir anuncios, según tu elección. Puedes usar la web sin aceptar y retirar cada permiso en «Configurar cookies». No compartimos con estas herramientas formularios, datos de contacto, respuestas ni resultados del Mapa POWER 4.
+        Solo con tu consentimiento, tu navegador transfiere datos técnicos de la visita a Google Analytics 4 (Google LLC, Estados Unidos) y Metricool Software, S.L. (España) para elaborar estadísticas o a Meta Platforms, Inc. (Estados Unidos) para medir anuncios, según tu elección. Puedes usar la web sin aceptar y retirar cada permiso en «Configurar cookies». No compartimos con estas herramientas formularios, datos de contacto, respuestas ni resultados del Mapa POWER 4.
       SPEAKER_REQUESTS_ENABLED: ${{ vars.SPEAKER_REQUESTS_ENABLED }}
       ORIENTATION_REQUESTS_ENABLED: ${{ vars.ORIENTATION_REQUESTS_ENABLED }}
       MAP_PDF_ENABLED: ${{ vars.MAP_PDF_ENABLED }}

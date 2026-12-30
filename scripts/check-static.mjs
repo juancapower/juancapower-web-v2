@@ -17,6 +17,14 @@ const titles = new Set();
 const descriptions = new Set();
 const socialImages = new Set();
 const policy = readFileSync('dist/privacidad/index.html','utf8');
+const measurement = readFileSync('dist/medicion/index.html','utf8');
+assert.match(measurement,/name="robots" content="noindex,nofollow"/);
+assert(!/<script[^>]+src=/i.test(measurement));
+if (lean && process.env.TRACKING_LEGAL_APPROVED === '1') {
+  assert.match(measurement,/data-live="true" data-test="false"/);
+  assert.match(readFileSync('dist/index.html','utf8'),/name="google-site-verification"/);
+  assert.match(policy,/Google Analytics 4/);
+}
 assert.ok(policy.includes('PJ-2026-7093'));
 for (const email of ['juan.cabrera@powerdigital.pe', 'hola@juancapower.com']) {
   assert.ok(policy.split('Derechos y retiro</h2>').pop().includes(`href="mailto:${email}"`));
@@ -39,7 +47,7 @@ for (const file of pages) {
     assert(html.includes(`rel="canonical" href="${site}${route}"`), `Canonical ${file}`);
     assert.doesNotMatch(html, /data-capture-panel|class="footer-note"/, file);
     if (process.env.TRACKING_LEGAL_APPROVED === '1') {
-      assert.match(html,/id="consent-root"[^>]*data-enabled="true"[^>]*data-version="cookies-2026-12-v1"[^>]*data-days="90"/,file);
+      assert.match(html,/id="consent-root"[^>]*data-enabled="true"[^>]*data-version="cookies-analytics-v2"[^>]*data-days="90"/,file);
       assert.match(html,/<footer[^>]*>[\s\S]*?data-cookie-settings[\s\S]*?<\/footer>/,file);
     } else {
       assert.doesNotMatch(html,/id="consent-root"|data-cookie-settings/,file);

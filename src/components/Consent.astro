@@ -5,7 +5,7 @@ import '../styles/consent.css';
 ---
 <div id="consent-root" data-enabled={config.enabled} data-preview={config.preview} data-version={config.version} data-days={config.days} data-base={path()} style={{'--consent-logo': `url("${path()}images/isotipo.png")`}}>
   <section id="consent-banner" class="consent-banner" aria-labelledby="cookie-title" hidden>
-    <p><strong id="cookie-title">Cookies</strong> · ¿Aceptas enviar datos al exterior para medir visitas y anuncios? <a href={path('cookies')}>Más información</a></p>
+    <p><strong id="cookie-title">Cookies</strong> · ¿Aceptas enviar datos al exterior para medir visitas, acciones y anuncios? <a href={path('cookies')}>Más información</a></p>
     <div class="consent-actions">
       <button type="button" data-consent="all">Aceptar</button>
       <button type="button" data-consent="none">Rechazar</button>
@@ -16,11 +16,11 @@ import '../styles/consent.css';
     <h2 class="consent-title" id="consent-title">Tus preferencias</h2>
     <p id="consent-environment"></p>
     <form method="dialog" id="consent-form">
-      <label><input type="checkbox" name="analytics" aria-describedby="cookie-analytics" /> Analítica · Metricool</label>
-      <p id="cookie-analytics">Metricool Software, S.L. (España) recibe la página visitada y datos técnicos como tu IP para elaborar estadísticas.</p>
+      <label><input type="checkbox" name="analytics" aria-describedby="cookie-analytics" /> Analítica · Google Analytics y Metricool</label>
+      <p id="cookie-analytics">Google Analytics 4 (EE. UU.) mide visitas y acciones, como iniciar o terminar el Mapa. Metricool Software, S.L. (España) mide visitas. Reciben datos técnicos como tu IP, sin campos de formularios, respuestas ni resultados.</p>
       <label><input type="checkbox" name="advertising" aria-describedby="cookie-advertising" /> Publicidad · Meta Pixel</label>
       <p id="cookie-advertising">Meta Platforms, Inc. (Estados Unidos) puede relacionar la visita con anuncios mediante identificadores del navegador.</p>
-      <p>El Mapa POWER 4 y los formularios quedan fuera. Puedes cambiar tu elección desde el pie de página. Retirar el permiso detiene las próximas mediciones y puede recargar la página.</p>
+      <p>Las respuestas, los resultados y los campos de los formularios quedan fuera. Puedes retirar tu permiso en el pie de página. Se detendrán las próximas mediciones y la página puede recargarse.</p>
       <a href={path('cookies')}>Ver política de cookies</a> · <a href={path('privacidad')}>Privacidad y derechos</a>
       <div class="consent-actions">
         <button type="submit">Guardar preferencias</button>
